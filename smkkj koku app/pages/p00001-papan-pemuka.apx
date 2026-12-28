@@ -57,6 +57,220 @@ page 1 (
         }
     )
 
+    region carta-kategori-keahlian (
+        name: Keahlian Aktif Mengikut Kategori
+        type: chart
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+            authorizationScheme: @administration-rights
+        }
+        chart {
+            type: pie
+        }
+        performance {
+            lazyLoading: true
+        }
+        value {
+            format: decimal
+            decimalPlaces: 0
+        }
+        legend {
+            show: true
+        }
+
+        series series (
+            name: Siri 1
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select case g.category_code
+                               when 'KELAB' then 'Kelab / Persatuan'
+                               when 'BADAN_BERUNIFORM' then 'Badan Beruniform'
+                               when 'SUKAN_PERMAINAN' then 'Sukan / Permainan'
+                               else g.category_code
+                           end as label,
+                           count(*) as value
+                    from KOKU_STUDENT_MEMBERSHIP m
+                    join KOKU_COCURRICULAR_GROUP g on g.group_id = m.group_id
+                    where m.record_status = 'AKTIF'
+                    group by g.category_code
+                    order by 2 desc
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+    )
+
+    region carta-status-kehadiran (
+        name: Pecahan Status Kehadiran
+        type: chart
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+            authorizationScheme: @administration-rights
+        }
+        chart {
+            type: pie
+        }
+        performance {
+            lazyLoading: true
+        }
+        value {
+            format: decimal
+            decimalPlaces: 0
+        }
+        legend {
+            show: true
+        }
+
+        series series (
+            name: Siri 1
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select case r.attendance_status
+                               when 'HADIR' then 'Hadir'
+                               when 'TIDAK_HADIR' then 'Tidak Hadir'
+                               when 'BERSEBAB' then 'Bersebab'
+                               else r.attendance_status
+                           end as label,
+                           count(*) as value
+                    from KOKU_ATTENDANCE_RECORD r
+                    group by r.attendance_status
+                    order by 2 desc
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+    )
+
+    region carta-ahli-kumpulan (
+        name: Ahli Aktif Mengikut Kumpulan
+        type: chart
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+            authorizationScheme: @administration-rights
+        }
+        performance {
+            lazyLoading: true
+        }
+        legend {
+            show: false
+        }
+
+        series series (
+            name: Siri 1
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select g.group_name as label,
+                           count(m.membership_id) as value
+                    from KOKU_COCURRICULAR_GROUP g
+                    left join KOKU_STUDENT_MEMBERSHIP m
+                      on m.group_id = g.group_id
+                     and m.record_status = 'AKTIF'
+                    where g.record_status = 'AKTIF'
+                    group by g.group_name
+                    order by 2 desc, g.group_name
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            majorTicks {
+                show: auto
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+            }
+            majorTicks {
+                show: auto
+            }
+        )
+
+    )
+
     region aktiviti-akan-datang (
         name: Aktiviti Akan Datang
         type: cards
@@ -73,7 +287,7 @@ page 1 (
                 ```
         }
         layout {
-            sequence: 20
+            sequence: 50
             slot: body
         }
         appearance {

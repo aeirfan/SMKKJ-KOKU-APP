@@ -1,0 +1,224 @@
+page 91 (
+    name: Laporan Keahlian
+    alias: LAPORAN-KEAHLIAN
+    title: Laporan Keahlian
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @app-access-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region laporan-keahlian (
+        name: Laporan Keahlian Murid
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select m.membership_id,
+                       s.student_code,
+                       s.student_name,
+                       s.class_name,
+                       case g.category_code
+                           when 'KELAB' then 'Kelab / Persatuan'
+                           when 'BADAN_BERUNIFORM' then 'Badan Beruniform'
+                           when 'SUKAN_PERMAINAN' then 'Sukan / Permainan'
+                           else g.category_code
+                       end as kategori_paparan,
+                       g.group_name,
+                       t.teacher_name as guru_penasihat,
+                       m.membership_start,
+                       m.membership_end,
+                       case m.record_status
+                           when 'AKTIF' then 'Aktif'
+                           when 'TAMAT' then 'Tamat'
+                           when 'BATAL' then 'Batal'
+                           else m.record_status
+                       end as status_paparan
+                from KOKU_STUDENT_MEMBERSHIP m
+                join KOKU_STUDENT s on s.student_id = m.student_id
+                join KOKU_COCURRICULAR_GROUP g on g.group_id = m.group_id
+                left join KOKU_TEACHER t on t.teacher_id = g.advisor_teacher_id
+                order by g.category_code, g.group_name, s.student_name, m.membership_start desc
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Tiada rekod keahlian ditemui.
+        }
+        actionsMenu {
+            subscription: false
+        }
+
+        column MEMBERSHIP_ID (
+            type: hidden
+            heading {
+                heading: ID Keahlian
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column STUDENT_CODE (
+            type: plainText
+            heading {
+                heading: Kod Murid
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STUDENT_NAME (
+            type: plainText
+            heading {
+                heading: Nama Murid
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column CLASS_NAME (
+            type: plainText
+            heading {
+                heading: Kelas
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column KATEGORI_PAPARAN (
+            type: plainText
+            heading {
+                heading: Kategori
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column GROUP_NAME (
+            type: plainText
+            heading {
+                heading: Kumpulan
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column GURU_PENASIHAT (
+            type: plainText
+            heading {
+                heading: Guru Penasihat
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column MEMBERSHIP_START (
+            type: plainText
+            heading {
+                heading: Tarikh Mula
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: date
+            }
+        )
+
+        column MEMBERSHIP_END (
+            type: plainText
+            heading {
+                heading: Tarikh Tamat
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: date
+            }
+        )
+
+        column STATUS_PAPARAN (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+    )
+
+)

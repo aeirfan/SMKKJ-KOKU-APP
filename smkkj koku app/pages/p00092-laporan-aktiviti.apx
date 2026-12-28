@@ -1,0 +1,238 @@
+page 92 (
+    name: Laporan Aktiviti
+    alias: LAPORAN-AKTIVITI
+    title: Laporan Aktiviti
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @app-access-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region laporan-aktiviti (
+        name: Laporan Aktiviti dan Jadual
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select sch.schedule_id,
+                       case g.category_code
+                           when 'KELAB' then 'Kelab / Persatuan'
+                           when 'BADAN_BERUNIFORM' then 'Badan Beruniform'
+                           when 'SUKAN_PERMAINAN' then 'Sukan / Permainan'
+                           else g.category_code
+                       end as kategori_paparan,
+                       g.group_name,
+                       a.activity_name,
+                       sch.starts_at,
+                       sch.ends_at,
+                       sch.location,
+                       (select count(*)
+                        from KOKU_ATTENDANCE_RECORD r
+                        where r.schedule_id = sch.schedule_id
+                          and r.attendance_status = 'HADIR') as bil_hadir,
+                       (select count(*)
+                        from KOKU_ATTENDANCE_RECORD r
+                        where r.schedule_id = sch.schedule_id) as bil_direkod,
+                       case a.record_status
+                           when 'AKTIF' then 'Aktif'
+                           when 'SELESAI' then 'Selesai'
+                           when 'BATAL' then 'Batal'
+                           else a.record_status
+                       end as status_aktiviti
+                from KOKU_ACTIVITY_SCHEDULE sch
+                join KOKU_ACTIVITY a on a.activity_id = sch.activity_id
+                join KOKU_COCURRICULAR_GROUP g on g.group_id = sch.group_id
+                order by sch.starts_at desc, g.group_name
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Tiada rekod aktiviti dan jadual ditemui.
+        }
+        actionsMenu {
+            subscription: false
+        }
+
+        column SCHEDULE_ID (
+            type: hidden
+            heading {
+                heading: ID Jadual
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column KATEGORI_PAPARAN (
+            type: plainText
+            heading {
+                heading: Kategori
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column GROUP_NAME (
+            type: plainText
+            heading {
+                heading: Kumpulan
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column ACTIVITY_NAME (
+            type: plainText
+            heading {
+                heading: Aktiviti
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STARTS_AT (
+            type: plainText
+            heading {
+                heading: Mula
+            }
+            layout {
+                sequence: 50
+            }
+            appearance {
+                formatMask: DD-MM-YYYY HH24:MI
+            }
+            source {
+                dataType: date
+            }
+        )
+
+        column ENDS_AT (
+            type: plainText
+            heading {
+                heading: Tamat
+            }
+            layout {
+                sequence: 60
+            }
+            appearance {
+                formatMask: DD-MM-YYYY HH24:MI
+            }
+            source {
+                dataType: date
+            }
+        )
+
+        column LOCATION (
+            type: plainText
+            heading {
+                heading: Lokasi
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column BIL_HADIR (
+            type: plainText
+            heading {
+                heading: Bil. Hadir
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column BIL_DIREKOD (
+            type: plainText
+            heading {
+                heading: Jumlah Direkod
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column STATUS_AKTIVITI (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+    )
+
+)

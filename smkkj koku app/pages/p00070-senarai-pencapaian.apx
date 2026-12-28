@@ -1,0 +1,231 @@
+page 70 (
+    name: Senarai Pencapaian
+    alias: SENARAI-PENCAPAIAN
+    title: Senarai Pencapaian
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region senarai-pencapaian (
+        name: Senarai Pencapaian
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.achievement_id,
+                       case when a.membership_id is null then 'Kumpulan' else 'Individu' end as jenis,
+                       g.group_name,
+                       s.student_name,
+                       a.achievement_title,
+                       a.achievement_level,
+                       a.achieved_on
+                from KOKU_ACHIEVEMENT a
+                join KOKU_COCURRICULAR_GROUP g on g.group_id = a.group_id
+                left join KOKU_STUDENT_MEMBERSHIP m on m.membership_id = a.membership_id
+                left join KOKU_STUDENT s on s.student_id = m.student_id
+                order by a.achieved_on desc, g.group_name
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 71
+                items: {
+                    P71_ACHIEVEMENT_ID: \#ACHIEVEMENT_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Tiada rekod pencapaian ditemui.
+        }
+        actionsMenu {
+            subscription: false
+        }
+
+        column ACHIEVEMENT_ID (
+            type: hidden
+            heading {
+                heading: ID Pencapaian
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column JENIS (
+            type: plainText
+            heading {
+                heading: Jenis
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column GROUP_NAME (
+            type: plainText
+            heading {
+                heading: Kumpulan
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STUDENT_NAME (
+            type: plainText
+            heading {
+                heading: Nama Murid
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column ACHIEVEMENT_TITLE (
+            type: plainText
+            heading {
+                heading: Tajuk Pencapaian
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column ACHIEVEMENT_LEVEL (
+            type: plainText
+            heading {
+                heading: Tahap
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column ACHIEVED_ON (
+            type: plainText
+            heading {
+                heading: Tarikh
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: date
+            }
+        )
+
+    )
+
+    button rekod-pencapaian (
+        buttonName: CREATE
+        label: Rekod Pencapaian
+        layout {
+            sequence: 10
+            region: @senarai-pencapaian
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 71
+                clearCache: 71
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction dialog-closed-refresh (
+        name: Segar Semula Selepas Dialog Ditutup
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @senarai-pencapaian
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @senarai-pencapaian
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

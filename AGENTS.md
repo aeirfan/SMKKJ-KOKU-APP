@@ -6,13 +6,20 @@ These instructions apply to automation agents and developers working on the **SM
 
 1. Read [docs/PRD.md](./docs/PRD.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/ARCHITECTURE-ESSENTIALS.md](./docs/ARCHITECTURE-ESSENTIALS.md), [docs/DATABASE.md](./docs/DATABASE.md), and [docs/APEX-PAGES.md](./docs/APEX-PAGES.md).
 2. Inspect the existing `.apx` export files under `smkkj koku app/` before editing pages, shared components, or supporting objects.
-3. Validate requirements against the ICT501 proposal ("SMK Kampung Jawa"). Do not invent unconfirmed school policies.
-4. When a change affects registration fees, user roles, student access, or entity cardinality (such as teacher-to-group relationships), request confirmation or keep it explicitly marked as an open decision.
+3. Consult the bundled Oracle skills in `.github/skills/` (auto-registered for Antigravity via `.agents/skills.json`):
+   - Before editing `.apx` files, check `apexlang-router`, `apexlang-26-2-inventory`, and `apexlang-26-2-example-applications`.
+   - Before writing Oracle DDL, triggers, or PL/SQL, check the relevant `db/` category (`design`, `plsql`, `sql-dev`, `security`, `devops`, `agent`, `sqlcl`, `features`).
+4. Validate requirements against the ICT501 proposal ("SMK Kampung Jawa"). Do not invent unconfirmed school policies.
+5. When a change affects registration fees, user roles, student access, or entity cardinality (such as teacher-to-group relationships), request confirmation or keep it explicitly marked as an open decision.
 
 ## Repository Layout & Source of Truth
 
 ```text
 .
+├── .agents/
+│   └── skills.json                 # Registers .github/skills and .github/skills/apex for Antigravity
+├── .github/
+│   └── skills/                     # Curated oracle/skills subset (APEXLang 26.2 + 8 DB categories)
 ├── AGENTS.md                       # This guide
 ├── docs/                           # Planning and technical documentation
 │   ├── README.md

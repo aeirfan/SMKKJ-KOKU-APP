@@ -26,6 +26,7 @@ Documentation index for **SMKKJ KOKU** (`SMKKJ_KOKU_APP`), the official co-curri
 
 ## Repository Structure
 
+- `.github/skills/` holds the curated `oracle/skills` subset (APEXLang 26.2 + 8 Oracle Database categories), and `.agents/skills.json` registers `.github/skills` and `.github/skills/apex` for Antigravity auto-discovery alongside GitHub Copilot.
 - `AGENTS.md` and `docs/` live at the repository root alongside the APEXLang project folder.
 - `smkkj koku app/` holds the tracked APEXLang source (`application.apx`, `pages/`, `shared-components/`, `supporting-objects/`, `deployments/default.json`) and pre-import SQL backups (`apex-exports/`).
 

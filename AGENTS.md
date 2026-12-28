@@ -39,13 +39,13 @@ These instructions apply to automation agents and developers working on the **SM
     ├── application.apx             # App-level configuration
     ├── page-groups.apx
     ├── deployments/default.json    # Target workspace and app ID mapping
-    ├── pages/                      # Page definitions (currently Pages 0, 1, 9999)
-    ├── shared-components/          # Auth, authorizations, lists, LOVs, theme, static files
-    ├── supporting-objects/         # Install/deinstall scripts (no install scripts yet)
+    ├── pages/                      # Page definitions (Pages 0, 1 Papan Pemuka, 9999 Log Masuk)
+    ├── shared-components/          # Auth, ACL roles, authorizations, lists, LOVs, theme, static files
+    ├── supporting-objects/         # Mirrors database/01_INSTALL.sql and 03_DROP_ALL.sql (no seed data)
     └── apex-exports/               # SQL backup exports taken prior to APEXLang import (e.g. f109-9.sql)
 ```
 
-- Treat the APEXLang files under `smkkj koku app/`, standalone lifecycle scripts under `database/`, and (once wired) repeatable DDL scripts under `smkkj koku app/supporting-objects/` as the tracked source of truth.
+- Treat the APEXLang files under `smkkj koku app/`, standalone lifecycle scripts under `database/`, and repeatable DDL scripts under `smkkj koku app/supporting-objects/` as the tracked source of truth.
 - `database/02_SEED_DATA.sql` is **strictly for development/staging verification** — never run it in production and never wire it into `smkkj koku app/supporting-objects/`.
 - Do not make unrecorded manual changes directly in a target database without reconciling them back into the APEXLang export and deployment scripts.
 
@@ -59,9 +59,9 @@ These instructions apply to automation agents and developers working on the **SM
 ## Security & Data Integrity
 
 - Enforce authorization **server-side** on every page, process, button, report query, and DML operation. Never treat hidden menus or UI-only conditions as security controls.
-- **Current starter gap:** `smkkj koku app/shared-components/authorizations.apx` defines `administration-rights` as a placeholder stub returning `return true;`. Replace this with real role-checking logic before shipping any protected page or process.
+- Keep `app-access-rights` (`apex_acl.has_user_any_roles`) and role schemes in `smkkj koku app/shared-components/authorizations.apx` fail-closed. Never revert them to `return true;`.
 - Scope data access strictly by role and assigned co-curricular group(s).
-- Review starter app flags in `smkkj koku app/application.apx` (such as `allowBotAccess: true` and `allowFeedback: true`) before staging or production deployment.
+- Keep `allowBotAccess: false` and `allowFeedback: false` in `smkkj koku app/application.apx` unless school administration approves changing them.
 - Never log passwords, tokens, connection credentials, or unnecessary personal data.
 - Never commit secrets, real student data dumps, or production exports to Git.
 - Preserve PK/FK constraints and all documented integrity rules for memberships, schedules, attendance, and achievements.

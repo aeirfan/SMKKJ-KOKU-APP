@@ -17,9 +17,11 @@ breadcrumb breadcrumb (
     entry senarai-murid (
         name: Senarai Murid
         pageNumber: 10
+        appearance {
+            parentEntry: @home
+        }
         execution {
             sequence: 10
-            parentEntry: @home
         }
         link {
             target: {
@@ -31,9 +33,11 @@ breadcrumb breadcrumb (
     entry senarai-guru (
         name: Senarai Guru
         pageNumber: 20
+        appearance {
+            parentEntry: @home
+        }
         execution {
             sequence: 10
-            parentEntry: @home
         }
         link {
             target: {
@@ -45,9 +49,11 @@ breadcrumb breadcrumb (
     entry kumpulan-kokurikulum (
         name: Kumpulan Kokurikulum
         pageNumber: 30
+        appearance {
+            parentEntry: @home
+        }
         execution {
             sequence: 10
-            parentEntry: @home
         }
         link {
             target: {
@@ -59,9 +65,11 @@ breadcrumb breadcrumb (
     entry keahlian-murid (
         name: Keahlian Murid
         pageNumber: 40
+        appearance {
+            parentEntry: @home
+        }
         execution {
             sequence: 10
-            parentEntry: @home
         }
         link {
             target: {
@@ -73,9 +81,11 @@ breadcrumb breadcrumb (
     entry senarai-aktiviti (
         name: Senarai Aktiviti
         pageNumber: 50
+        appearance {
+            parentEntry: @home
+        }
         execution {
             sequence: 10
-            parentEntry: @home
         }
         link {
             target: {
@@ -87,9 +97,11 @@ breadcrumb breadcrumb (
     entry kalendar-jadual (
         name: Kalendar dan Jadual
         pageNumber: 52
+        appearance {
+            parentEntry: @home
+        }
         execution {
             sequence: 10
-            parentEntry: @home
         }
         link {
             target: {
@@ -101,9 +113,11 @@ breadcrumb breadcrumb (
     entry rekod-kehadiran (
         name: Rekod Kehadiran
         pageNumber: 60
+        appearance {
+            parentEntry: @home
+        }
         execution {
             sequence: 10
-            parentEntry: @home
         }
         link {
             target: {
@@ -115,9 +129,11 @@ breadcrumb breadcrumb (
     entry senarai-pencapaian (
         name: Senarai Pencapaian
         pageNumber: 70
+        appearance {
+            parentEntry: @home
+        }
         execution {
             sequence: 10
-            parentEntry: @home
         }
         link {
             target: {
@@ -129,9 +145,11 @@ breadcrumb breadcrumb (
     entry pusat-laporan (
         name: Pusat Laporan
         pageNumber: 90
+        appearance {
+            parentEntry: @home
+        }
         execution {
             sequence: 10
-            parentEntry: @home
         }
         link {
             target: {
@@ -143,9 +161,11 @@ breadcrumb breadcrumb (
     entry laporan-kehadiran (
         name: Laporan Kehadiran
         pageNumber: 61
+        appearance {
+            parentEntry: @pusat-laporan
+        }
         execution {
             sequence: 10
-            parentEntry: @pusat-laporan
         }
         link {
             target: {
@@ -157,9 +177,11 @@ breadcrumb breadcrumb (
     entry laporan-keahlian (
         name: Laporan Keahlian
         pageNumber: 91
+        appearance {
+            parentEntry: @pusat-laporan
+        }
         execution {
             sequence: 10
-            parentEntry: @pusat-laporan
         }
         link {
             target: {
@@ -171,9 +193,11 @@ breadcrumb breadcrumb (
     entry laporan-aktiviti (
         name: Laporan Aktiviti
         pageNumber: 92
+        appearance {
+            parentEntry: @pusat-laporan
+        }
         execution {
             sequence: 10
-            parentEntry: @pusat-laporan
         }
         link {
             target: {
@@ -185,9 +209,11 @@ breadcrumb breadcrumb (
     entry laporan-pencapaian (
         name: Laporan Pencapaian
         pageNumber: 93
+        appearance {
+            parentEntry: @pusat-laporan
+        }
         execution {
             sequence: 10
-            parentEntry: @pusat-laporan
         }
         link {
             target: {
@@ -199,9 +225,11 @@ breadcrumb breadcrumb (
     entry pentadbiran (
         name: Pentadbiran
         pageNumber: 100
+        appearance {
+            parentEntry: @home
+        }
         execution {
             sequence: 10
-            parentEntry: @home
         }
         link {
             target: {
@@ -213,9 +241,11 @@ breadcrumb breadcrumb (
     entry akaun-pengguna (
         name: Akaun Pengguna
         pageNumber: 101
+        appearance {
+            parentEntry: @pentadbiran
+        }
         execution {
             sequence: 10
-            parentEntry: @pentadbiran
         }
         link {
             target: {
@@ -227,9 +257,11 @@ breadcrumb breadcrumb (
     entry aktiviti-pengguna (
         name: Aktiviti Pengguna
         pageNumber: 103
+        appearance {
+            parentEntry: @pentadbiran
+        }
         execution {
             sequence: 10
-            parentEntry: @pentadbiran
         }
         link {
             target: {

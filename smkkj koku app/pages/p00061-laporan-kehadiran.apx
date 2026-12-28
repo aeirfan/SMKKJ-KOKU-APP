@@ -229,7 +229,7 @@ page 61 (
                 sequence: 110
             }
             source {
-                dataType: timestamp
+                dataType: date
             }
         )
 

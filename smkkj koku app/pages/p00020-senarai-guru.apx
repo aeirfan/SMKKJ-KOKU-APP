@@ -166,7 +166,7 @@ page 20 (
                 sequence: 60
             }
             source {
-                dataType: timestamp
+                dataType: date
             }
         )
 

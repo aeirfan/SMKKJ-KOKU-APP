@@ -196,7 +196,7 @@ page 60 (
                 sequence: 80
             }
             source {
-                dataType: timestamp
+                dataType: date
             }
         )
 
@@ -372,8 +372,8 @@ page 60 (
         }
         when {
             event: change
-            selectionType: item
-            item: @P60_SCHEDULE_ID
+            selectionType: items
+            items: P60_SCHEDULE_ID
         }
 
         action native-refresh (
@@ -477,6 +477,9 @@ page 60 (
         execution {
             sequence: 10
         }
+        advanced {
+            executionMappingIdentifier: 9006001
+        }
         successMessage {
             successMessage: Rekod kehadiran berjaya disimpan.
         }
@@ -526,6 +529,9 @@ page 60 (
         }
         execution {
             sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 9006002
         }
         successMessage {
             successMessage: Semua ahli aktif yang belum direkod telah ditandakan HADIR.

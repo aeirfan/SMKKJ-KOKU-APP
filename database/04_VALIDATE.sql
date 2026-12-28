@@ -1,0 +1,281 @@
+-- ============================================================================
+-- SMKKJ KOKU — Schema & Integrity Validation Script (04_VALIDATE.sql)
+-- ============================================================================
+-- Purpose     : Verifies installed KOKU_ objects and exercises all documented
+--               integrity/boundary rules safely without leaving test data.
+-- Safety      : Part 1 is strictly read-only.
+--               Part 2 uses SAVEPOINT + guaranteed ROLLBACK TO SAVEPOINT so
+--               zero __VAL_% synthetic rows remain in the schema.
+-- Enable Output: In SQLcl / SQL Developer, run: SET SERVEROUTPUT ON
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- PART 1: Read-Only Object Inventory
+-- ----------------------------------------------------------------------------
+
+SELECT TABLE_NAME, NUM_ROWS, STATUS
+  FROM USER_TABLES
+ WHERE TABLE_NAME LIKE 'KOKU\_%' ESCAPE '\'
+ ORDER BY TABLE_NAME;
+
+SELECT VIEW_NAME, TEXT_LENGTH
+  FROM USER_VIEWS
+ WHERE VIEW_NAME LIKE 'KOKU\_%' ESCAPE '\'
+ ORDER BY VIEW_NAME;
+
+SELECT TRIGGER_NAME, TABLE_NAME, STATUS
+  FROM USER_TRIGGERS
+ WHERE TRIGGER_NAME LIKE 'KOKU\_%' ESCAPE '\'
+ ORDER BY TRIGGER_NAME;
+
+SELECT INDEX_NAME, TABLE_NAME, UNIQUENESS, STATUS
+  FROM USER_INDEXES
+ WHERE INDEX_NAME LIKE 'IX\_KOKU\_%' ESCAPE '\'
+ ORDER BY INDEX_NAME;
+
+SELECT OBJECT_TYPE, OBJECT_NAME, STATUS
+  FROM USER_OBJECTS
+ WHERE OBJECT_NAME LIKE 'KOKU\_%' ESCAPE '\'
+   AND STATUS <> 'VALID'
+ ORDER BY OBJECT_TYPE, OBJECT_NAME;
+
+-- ----------------------------------------------------------------------------
+-- PART 2: Automated Structural & Boundary-Case Assertions (Rollback-Safe)
+-- ----------------------------------------------------------------------------
+
+-- Autonomous Database HIGH/MEDIUM services enable Parallel DML by default.
+-- Disable it so sequential parent/child DML in one transaction avoids ORA-12839.
+ALTER SESSION DISABLE PARALLEL DML;
+
+DECLARE
+    v_pass          PLS_INTEGER := 0;
+    v_fail          PLS_INTEGER := 0;
+    v_count         PLS_INTEGER;
+
+    v_student_id    NUMBER;
+    v_g_kelab_1     NUMBER;
+    v_g_kelab_2     NUMBER;
+    v_g_sukan       NUMBER;
+
+    v_m_kelab_1     NUMBER;
+    v_m_sukan       NUMBER;
+    v_act_kelab_1   NUMBER;
+    v_act_sukan     NUMBER;
+    v_sch_kelab_1   NUMBER;
+    v_sch_sukan     NUMBER;
+
+    PROCEDURE record_pass(p_label IN VARCHAR2) IS
+    BEGIN
+        v_pass := v_pass + 1;
+        DBMS_OUTPUT.PUT_LINE('[PASS] ' || p_label);
+    END record_pass;
+
+    PROCEDURE record_fail(p_label IN VARCHAR2, p_detail IN VARCHAR2) IS
+    BEGIN
+        v_fail := v_fail + 1;
+        DBMS_OUTPUT.PUT_LINE('[FAIL] ' || p_label || ' -> ' || p_detail);
+    END record_fail;
+
+    PROCEDURE assert_count(p_label IN VARCHAR2, p_actual IN NUMBER, p_expected IN NUMBER) IS
+    BEGIN
+        IF p_actual = p_expected THEN
+            record_pass(p_label || ' (' || p_actual || ')');
+        ELSE
+            record_fail(p_label, 'expected ' || p_expected || ', got ' || p_actual);
+        END IF;
+    END assert_count;
+BEGIN
+    -- Structural checks (before SAVEPOINT)
+    SELECT COUNT(*) INTO v_count FROM USER_TABLES WHERE TABLE_NAME LIKE 'KOKU\_%' ESCAPE '\';
+    assert_count('12 KOKU_ tables exist', v_count, 12);
+
+    SELECT COUNT(*) INTO v_count FROM USER_VIEWS WHERE VIEW_NAME LIKE 'KOKU\_%' ESCAPE '\';
+    assert_count('2 KOKU_ views exist', v_count, 2);
+
+    SELECT COUNT(*) INTO v_count
+      FROM USER_TRIGGERS
+     WHERE TRIGGER_NAME LIKE 'KOKU\_%' ESCAPE '\'
+       AND STATUS = 'ENABLED';
+    assert_count('4 KOKU_ triggers enabled', v_count, 4);
+
+    SELECT COUNT(*) INTO v_count FROM USER_INDEXES WHERE INDEX_NAME LIKE 'IX\_KOKU\_%' ESCAPE '\';
+    assert_count('8 IX_KOKU_ indexes exist', v_count, 8);
+
+    SELECT COUNT(*) INTO v_count
+      FROM USER_OBJECTS
+     WHERE (OBJECT_NAME LIKE 'KOKU\_%' ESCAPE '\' OR OBJECT_NAME LIKE 'IX\_KOKU\_%' ESCAPE '\')
+       AND STATUS <> 'VALID';
+    assert_count('0 invalid KOKU_ objects', v_count, 0);
+
+    -- Functional & boundary-case checks (isolated under SAVEPOINT)
+    SAVEPOINT sp_koku_validate;
+
+    BEGIN
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_STUDENT (STUDENT_CODE, STUDENT_NAME, CLASS_NAME)
+        VALUES ('__VAL_S1', 'Validation Student', '4 Val')
+        RETURNING STUDENT_ID INTO v_student_id;
+
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_COCURRICULAR_GROUP (GROUP_NAME, CATEGORY_CODE)
+        VALUES ('__VAL_KELAB_1', 'KELAB')
+        RETURNING GROUP_ID INTO v_g_kelab_1;
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_CLUB (GROUP_ID, CATEGORY_CODE) VALUES (v_g_kelab_1, 'KELAB');
+
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_COCURRICULAR_GROUP (GROUP_NAME, CATEGORY_CODE)
+        VALUES ('__VAL_KELAB_2', 'KELAB')
+        RETURNING GROUP_ID INTO v_g_kelab_2;
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_CLUB (GROUP_ID, CATEGORY_CODE) VALUES (v_g_kelab_2, 'KELAB');
+
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_COCURRICULAR_GROUP (GROUP_NAME, CATEGORY_CODE)
+        VALUES ('__VAL_SUKAN_1', 'SUKAN_PERMAINAN')
+        RETURNING GROUP_ID INTO v_g_sukan;
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_SPORTS_TEAM (GROUP_ID, CATEGORY_CODE) VALUES (v_g_sukan, 'SUKAN_PERMAINAN');
+
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_STUDENT_MEMBERSHIP (STUDENT_ID, GROUP_ID, MEMBERSHIP_START, MEMBERSHIP_END, RECORD_STATUS)
+        VALUES (v_student_id, v_g_kelab_1, DATE '2026-01-01', DATE '2026-06-30', 'TAMAT')
+        RETURNING MEMBERSHIP_ID INTO v_m_kelab_1;
+
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ACTIVITY (GROUP_ID, ACTIVITY_NAME)
+        VALUES (v_g_kelab_1, '__VAL_ACT_K1')
+        RETURNING ACTIVITY_ID INTO v_act_kelab_1;
+
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ACTIVITY (GROUP_ID, ACTIVITY_NAME)
+        VALUES (v_g_sukan, '__VAL_ACT_S1')
+        RETURNING ACTIVITY_ID INTO v_act_sukan;
+
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ACTIVITY_SCHEDULE (ACTIVITY_ID, GROUP_ID, STARTS_AT, ENDS_AT, LOCATION)
+        VALUES (v_act_kelab_1, v_g_kelab_1, DATE '2026-02-01' + 14/24, DATE '2026-02-01' + 16/24, 'Val Room')
+        RETURNING SCHEDULE_ID INTO v_sch_kelab_1;
+
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ACTIVITY_SCHEDULE (ACTIVITY_ID, GROUP_ID, STARTS_AT, ENDS_AT, LOCATION)
+        VALUES (v_act_sukan, v_g_sukan, DATE '2026-02-02' + 14/24, DATE '2026-02-02' + 16/24, 'Val Field')
+        RETURNING SCHEDULE_ID INTO v_sch_sukan;
+
+        -- Test 1: Overlapping membership in the SAME category must fail with -20004
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_STUDENT_MEMBERSHIP (STUDENT_ID, GROUP_ID, MEMBERSHIP_START, MEMBERSHIP_END, RECORD_STATUS)
+            VALUES (v_student_id, v_g_kelab_2, DATE '2026-06-01', NULL, 'AKTIF');
+            record_fail('Test 1: Overlapping same-category membership rejected', 'insert unexpectedly succeeded');
+        EXCEPTION
+            WHEN OTHERS THEN
+                IF SQLCODE = -20004 THEN
+                    record_pass('Test 1: Overlapping same-category membership rejected (-20004)');
+                ELSE
+                    record_fail('Test 1: Overlapping same-category membership rejected', 'unexpected SQLCODE ' || SQLCODE);
+                END IF;
+        END;
+
+        -- Test 2: Non-overlapping same category AND concurrent different category must succeed
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_STUDENT_MEMBERSHIP (STUDENT_ID, GROUP_ID, MEMBERSHIP_START, MEMBERSHIP_END, RECORD_STATUS)
+            VALUES (v_student_id, v_g_kelab_2, DATE '2026-07-01', NULL, 'AKTIF');
+
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_STUDENT_MEMBERSHIP (STUDENT_ID, GROUP_ID, MEMBERSHIP_START, MEMBERSHIP_END, RECORD_STATUS)
+            VALUES (v_student_id, v_g_sukan, DATE '2026-01-01', NULL, 'AKTIF')
+            RETURNING MEMBERSHIP_ID INTO v_m_sukan;
+
+            record_pass('Test 2: Non-overlapping same-category and concurrent cross-category memberships allowed');
+        EXCEPTION
+            WHEN OTHERS THEN
+                record_fail('Test 2: Valid memberships allowed', SQLERRM);
+        END;
+
+        -- Test 3: Cross-group attendance (KELAB membership + SUKAN schedule) must fail with -2291
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ATTENDANCE_RECORD (MEMBERSHIP_ID, SCHEDULE_ID, GROUP_ID, ATTENDANCE_STATUS)
+            VALUES (v_m_kelab_1, v_sch_sukan, v_g_sukan, 'HADIR');
+            record_fail('Test 3: Cross-group attendance rejected', 'insert unexpectedly succeeded');
+        EXCEPTION
+            WHEN OTHERS THEN
+                IF SQLCODE = -2291 THEN
+                    record_pass('Test 3: Cross-group attendance rejected (-2291)');
+                ELSE
+                    record_fail('Test 3: Cross-group attendance rejected', 'unexpected SQLCODE ' || SQLCODE);
+                END IF;
+        END;
+
+        -- Test 4: Valid attendance accepted, then duplicate (MEMBERSHIP_ID, SCHEDULE_ID) fails with -1
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ATTENDANCE_RECORD (MEMBERSHIP_ID, SCHEDULE_ID, GROUP_ID, ATTENDANCE_STATUS)
+            VALUES (v_m_kelab_1, v_sch_kelab_1, v_g_kelab_1, 'HADIR');
+
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ATTENDANCE_RECORD (MEMBERSHIP_ID, SCHEDULE_ID, GROUP_ID, ATTENDANCE_STATUS)
+            VALUES (v_m_kelab_1, v_sch_kelab_1, v_g_kelab_1, 'BERSEBAB');
+
+            record_fail('Test 4: Duplicate attendance rejected', 'second insert unexpectedly succeeded');
+        EXCEPTION
+            WHEN DUP_VAL_ON_INDEX THEN
+                record_pass('Test 4: Duplicate attendance rejected (-1)');
+            WHEN OTHERS THEN
+                record_fail('Test 4: Duplicate attendance rejected', 'unexpected SQLCODE ' || SQLCODE);
+        END;
+
+        -- Test 5a: Group achievement without MEMBERSHIP_ID allowed
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ACHIEVEMENT (GROUP_ID, MEMBERSHIP_ID, ACHIEVEMENT_TITLE, ACHIEVED_ON)
+            VALUES (v_g_kelab_1, NULL, '__VAL_GRP_ACH', DATE '2026-03-01');
+            record_pass('Test 5a: Group achievement without MEMBERSHIP_ID allowed');
+        EXCEPTION
+            WHEN OTHERS THEN
+                record_fail('Test 5a: Group achievement without MEMBERSHIP_ID allowed', SQLERRM);
+        END;
+
+        -- Test 5b: Cross-group MEMBERSHIP_ID achievement must fail with -2291
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ACHIEVEMENT (GROUP_ID, MEMBERSHIP_ID, ACHIEVEMENT_TITLE, ACHIEVED_ON)
+            VALUES (v_g_kelab_1, v_m_sukan, '__VAL_BAD_ACH', DATE '2026-03-01');
+            record_fail('Test 5b: Cross-group achievement membership rejected', 'insert unexpectedly succeeded');
+        EXCEPTION
+            WHEN OTHERS THEN
+                IF SQLCODE = -2291 THEN
+                    record_pass('Test 5b: Cross-group achievement membership rejected (-2291)');
+                ELSE
+                    record_fail('Test 5b: Cross-group achievement membership rejected', 'unexpected SQLCODE ' || SQLCODE);
+                END IF;
+        END;
+
+        -- Test 6a: Mismatched subtype insert (KELAB group into KOKU_SPORTS_TEAM) fails with -20003
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_SPORTS_TEAM (GROUP_ID, CATEGORY_CODE)
+            VALUES (v_g_kelab_1, 'SUKAN_PERMAINAN');
+            record_fail('Test 6a: Mismatched subtype insert rejected', 'insert unexpectedly succeeded');
+        EXCEPTION
+            WHEN OTHERS THEN
+                IF SQLCODE = -20003 THEN
+                    record_pass('Test 6a: Mismatched subtype insert rejected (-20003)');
+                ELSE
+                    record_fail('Test 6a: Mismatched subtype insert rejected', 'unexpected SQLCODE ' || SQLCODE);
+                END IF;
+        END;
+
+        -- Test 6b: Schedule with ENDS_AT <= STARTS_AT must fail with -2290
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ACTIVITY_SCHEDULE (ACTIVITY_ID, GROUP_ID, STARTS_AT, ENDS_AT)
+            VALUES (v_act_kelab_1, v_g_kelab_1, DATE '2026-04-01' + 16/24, DATE '2026-04-01' + 14/24);
+            record_fail('Test 6b: Invalid schedule time range rejected', 'insert unexpectedly succeeded');
+        EXCEPTION
+            WHEN OTHERS THEN
+                IF SQLCODE = -2290 THEN
+                    record_pass('Test 6b: Invalid schedule time range rejected (-2290)');
+                ELSE
+                    record_fail('Test 6b: Invalid schedule time range rejected', 'unexpected SQLCODE ' || SQLCODE);
+                END IF;
+        END;
+
+        ROLLBACK TO sp_koku_validate;
+    EXCEPTION
+        WHEN OTHERS THEN
+            ROLLBACK TO sp_koku_validate;
+            record_fail('Unexpected validation harness error', SQLERRM);
+    END;
+
+    DBMS_OUTPUT.PUT_LINE('--- SUMMARY: ' || v_pass || ' passed, ' || v_fail || ' failed (all test rows rolled back) ---');
+
+    IF v_fail > 0 THEN
+        RAISE_APPLICATION_ERROR(-20999, 'SMKKJ KOKU validation failed: ' || v_fail || ' check(s) failed.');
+    END IF;
+END;
+/
+
+-- ============================================================================
+-- End of 04_VALIDATE.sql
+-- ============================================================================

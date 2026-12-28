@@ -1,0 +1,149 @@
+# Oracle APEX Page Map — SMKKJ KOKU
+
+**Status:** Proposed page inventory for planning  
+**UI Language:** Bahasa Melayu  
+**Platform:** Oracle APEX 26.2 APEXLang (`mmdVersion: 26.2.0+3479`)  
+**Application:** `SMKKJ_KOKU_APP` (App ID `109`, Workspace `SMKKJ_KOKU`)  
+**References:** [PRD.md](./PRD.md), [ARCHITECTURE.md](./ARCHITECTURE.md), and [DATABASE.md](./DATABASE.md)
+
+## 1. Purpose & Current Starter State
+
+This document inventories the pages needed for SMKKJ KOKU. Page IDs below are planning proposals and may be adjusted during APEX development.
+
+### Current Files in `smkkj koku app/`
+
+| File | Current State | Planned Action |
+| --- | --- | --- |
+| `pages/p00000-global-page.apx` | Page `0` (`Global Page`), empty shell | Keep as global system page for shared UI elements (no sensitive data). |
+| `pages/p00001-home.apx` | Page `1` (`Home`, alias `HOME`), single hero static region | Keep ID `1`; convert into `Papan Pemuka` (Dashboard) in Bahasa Melayu. |
+| `pages/p09999-login.apx` | Page `9999` (`Login Page`, alias `LOGIN`), English labels, `APEX_AUTHENTICATION.LOGIN` | Keep ID `9999` and auth flow; localize labels and messages to Bahasa Melayu. |
+| `shared-components/lists/navigation-menu.apx` | Single English `Home` entry | Replace with role-scoped Bahasa Melayu primary navigation. |
+| `shared-components/lists/navigation-bar.apx` | `&APP_USER.` and `Sign Out` (English) | Localize `Sign Out` to Bahasa Melayu (e.g., `Log Keluar`). |
+| `shared-components/breadcrumbs/breadcrumb.apx` | Single English `Home` entry | Localize to `Papan Pemuka` and expand as pages are added. |
+| `shared-components/lovs/boolean.apx` | `Yes` / `No` (English) | Localize display values to Bahasa Melayu (`Ya` / `Tidak`) or keep separate BM LOV as needed. |
+| `shared-components/authorizations.apx` | `administration-rights` placeholder returning `return true;` | **Replace stub** with real server-side authorization logic before protecting pages. |
+
+Keep system page IDs `0`, `1`, and `9999`.
+
+## 2. Proposed Primary Navigation
+
+1. **Papan Pemuka** *(Dashboard)*
+2. **Murid** *(Students)*
+3. **Guru** *(Teachers)*
+4. **Kumpulan Kokurikulum** *(Co-Curricular Groups)*
+5. **Keahlian** *(Memberships)*
+6. **Aktiviti dan Jadual** *(Activities & Schedules)*
+7. **Kehadiran** *(Attendance)*
+8. **Pencapaian** *(Achievements)*
+9. **Bayaran** *(Payments)* — display **only** after school policy is confirmed
+10. **Laporan** *(Reports)*
+11. **Pentadbiran** *(Administration)* — administrators only
+
+Navigation items should reflect user roles, while true access control is always enforced server-side on pages, processes, and data.
+
+## 3. System Pages
+
+| ID | Page Name (BM) | APEX Type | Access | Purpose |
+| --- | --- | --- | --- | --- |
+| `0` | `Halaman Global` | Global Page | Authenticated users | Shared cross-page UI components (navigation helpers, global messages). Do not place sensitive data here. |
+| `1` | `Papan Pemuka` | Cards, summary reports, charts | All signed-in users (data-scoped) | Landing page after login showing role- and group-scoped summaries. |
+| `9999` | `Log Masuk` | Authentication page | Unauthenticated users | Retain existing `APEX_AUTHENTICATION.LOGIN` flow; localize labels and messages to Bahasa Melayu. |
+
+## 4. Core Functional Pages
+
+| ID | Page Name (BM) | APEX Type | Primary Access | Content / Actions |
+| --- | --- | --- | --- | --- |
+| `10` | `Senarai Murid` | Interactive Report / Faceted Search | Admin; teachers within approved scope | Search and filter students; link to profile and memberships. |
+| `11` | `Profil Murid` | Form / detail | Admin; teacher view as approved | View/maintain minimum student profile; link to membership, attendance, and achievement history. |
+| `20` | `Senarai Guru` | Interactive Report | Admin | Search teachers and inspect assigned groups. |
+| `21` | `Profil Guru` | Form / detail | Admin | Maintain teacher profile and group assignments (once cardinality is confirmed). |
+| `30` | `Kumpulan Kokurikulum` | Interactive Report / Cards | Admin; teachers (own group[s]) | List groups by category: `Kelab/Persatuan`, `Badan Beruniform`, and `Sukan/Permainan`. |
+| `31` | `Butiran Kumpulan` | Form / detail | Admin; assigned advisor teacher | View group details, category, advisor(s), members, activities, and achievements. |
+| `40` | `Keahlian Murid` | Interactive Report | Admin; teachers (scoped by group) | Search current and historical memberships by student, group, category, and period. |
+| `41` | `Rekod Keahlian` | Form | Admin; teachers if authorized | Enroll, end, or correct membership periods; validate non-overlap before saving. |
+| `50` | `Senarai Aktiviti` | Interactive Report | Admin; teachers (own group[s]) | Search activities by group, status, and period. |
+| `51` | `Butiran Aktiviti` | Form / detail | Admin; teachers (own group[s]) | Create/maintain activity and inspect related schedules. |
+| `52` | `Kalendar dan Jadual` | Calendar / Interactive Report | Admin; teachers (own group[s]) | Display schedules by date and group; link to schedule detail. |
+| `53` | `Rekod Jadual` | Form | Admin; teachers (own group[s]) | Set date, start/end time, location, and activity; reject end time before start time. |
+| `60` | `Rekod Kehadiran` | Interactive Grid / batch form | Teachers (own group[s]); admin | Select an activity schedule and record attendance for valid members of that group. |
+| `61` | `Laporan Kehadiran` | Interactive Report | Admin; teachers (scoped by group) | Filter attendance by student, group, activity, date, and status. |
+| `70` | `Senarai Pencapaian` | Interactive Report | Admin; teachers (own group[s]) | Search individual and group achievements by level and date. |
+| `71` | `Rekod Pencapaian` | Form | Admin; teachers (own group[s]) | Record group or individual achievements; membership is optional for group awards. |
+| `90` | `Pusat Laporan` | Cards / report hub | All authorized roles | Entry point to permitted reports only; do not expose links to restricted reports. |
+| `91` | `Laporan Keahlian` | Interactive Report | Admin; teachers (scoped by group) | Summary of active and historical memberships. |
+| `92` | `Laporan Aktiviti` | Interactive Report / Calendar | Admin; teachers (scoped by group) | Activities and schedules by period, group, and status. |
+| `93` | `Laporan Pencapaian` | Interactive Report | Admin; teachers (scoped by group) | Individual and group achievement report. |
+
+Use modal dialogs for compact forms where appropriate instead of proliferating unnecessary pages. Every report query must enforce server-side access filtering.
+
+## 5. Conditional Payment Pages
+
+Keep these pages **hidden from navigation and disabled** until school administration confirms the registration fee policy.
+
+| ID | Page Name (BM) | APEX Type | Primary Access | Content / Actions |
+| --- | --- | --- | --- | --- |
+| `80` | `Rekod Bayaran` | Interactive Report | Approved administrators | Search and filter payment records once policy, fields, and financial access are confirmed. |
+| `81` | `Butiran Bayaran` | Form / detail | Approved administrators | Record/review payment and receipt reference; no card or online gateway processing in initial scope. |
+| `94` | `Laporan Bayaran` | Interactive Report | Approved administrators | Payment status and summary reporting once approved. |
+
+> **Open decision:** The RM10 amount, meaning of "one-time" (`sekali sahaja`), exemptions, cancellations, and receipt process are not finalized.
+
+## 6. Administration Pages
+
+| ID | Page Name (BM) | APEX Type | Access | Purpose |
+| --- | --- | --- | --- | --- |
+| `100` | `Pentadbiran` | Cards / index page | App administrators | Entry point to approved account management and admin tools. |
+| `101` | `Akaun Pengguna` | Interactive Report | App administrators | List, search, activate, and deactivate user accounts. |
+| `102` | `Butiran Pengguna dan Peranan` | Form | App administrators | Manage user access and roles; audit sensitive changes per school policy. |
+| `103` | `Aktiviti Pengguna` | Interactive Report | App administrators only | Review administrative activity logs if permitted by school privacy/retention policy. |
+
+Protect all pages and processes in this section with a real server-side authorization scheme (replacing the starter `return true;` stub in `shared-components/authorizations.apx`).
+
+## 7. Dashboard Content (`Page 1 — Papan Pemuka`)
+
+Show actionable daily information rather than decorative counters:
+
+- counts of students and groups visible to the current user;
+- upcoming activities and schedules;
+- attendance summary for the agreed reporting window;
+- quick links to permitted tasks (e.g., recording attendance);
+- actionable data alerts, once alert rules are defined.
+
+Advisor teachers must see summaries only for their assigned group(s). Do not expose student PII or school-wide totals to unauthorized roles.
+
+## 8. Core User Flows
+
+1. **Manage master data:** Admin creates students, teachers, and groups and assigns approved user access.
+2. **Enroll membership:** Select student, group, and period; system rejects overlapping periods within the same category.
+3. **Prepare activities:** Advisor selects an assigned group and creates an activity plus schedule(s).
+4. **Record attendance:** Advisor selects a schedule; system lists valid members of that group only and prevents duplicate entries.
+5. **Record achievement:** Advisor selects a group; link a student membership only for individual achievements.
+6. **Review reports:** Users filter reports strictly within their role and group scope.
+7. **Manage payments *(conditional)*:** Enable only after school confirmation of payment policy.
+
+## 9. Excluded from Initial Version
+
+- Application setup wizards or sample/demo data upload workflows.
+- Unrelated sample-app entities (customers, products, orders).
+- Public account self-registration, student accounts, or guardian portals without school approval.
+- Online payment gateways.
+- Generic configuration pages unrelated to co-curricular tasks.
+
+## 10. Page Security & Acceptance Criteria
+
+- All labels, buttons, confirmations, validations, and error messages are in **Bahasa Melayu**.
+- Every page, process, sensitive button, and report source binds to an appropriate server-side authorization scheme.
+- Advisor teachers cannot read or modify records belonging to unassigned groups.
+- Test both navigation and direct URL access for allowed and denied roles.
+- Interactive reports cannot bypass scoping via user filters, downloads, or record links.
+- Verify integrity rules: membership non-overlap, same-group attendance, duplicate attendance prevention, and group achievements without membership.
+- Payment pages stay hidden and inaccessible until the school policy decision is recorded and approved.
+
+## 11. Phased Page Delivery
+
+1. System pages (`0`, `1`, `9999`), Bahasa Melayu localization, and real server-side authorization schemes.
+2. Students, teachers, co-curricular groups, and memberships (`10`–`41`).
+3. Activities, schedules, and attendance (`50`–`61`).
+4. Achievements and core reports (`70`–`71`, `90`–`93`).
+5. User administration and approved activity logs (`100`–`103`).
+6. Conditional payment pages (`80`–`81`, `94`) after policy confirmation.

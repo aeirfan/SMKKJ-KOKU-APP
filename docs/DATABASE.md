@@ -1,0 +1,116 @@
+# Database Design — SMKKJ KOKU
+
+**Status:** Initial logical design & planned physical blueprint — verify physical attributes against the ICT501 proposal PDF and school administration before production DDL  
+**Platform:** Oracle Database (planned DDL targets Oracle Database `19c` or newer)
+
+## 1. Scope & Assumptions
+
+The ICT501 proposal identifies **12 logical entities**: `STUDENT`, `TEACHER`, `COCURRICULAR_GROUP`, three category subtypes, `STUDENT_MEMBERSHIP`, `ACTIVITY`, `ACTIVITY_SCHEDULE`, `ATTENDANCE_RECORD`, `ACHIEVEMENT`, and `PAYMENT`.
+
+Attributes listed below represent the minimum proposed set supporting the proposal summary. Exact PDF attributes, school ID formats, teacher–group cardinality, and payment policies must be confirmed before finalizing production DDL. Proposed subtype names (`CLUB`, `UNIFORMED_BODY`, `SPORTS_TEAM`) should be aligned to official proposal or school terminology if different.
+
+## 2. Entity-Relationship Overview
+
+```text
+STUDENT 1 --- * STUDENT_MEMBERSHIP * --- 1 COCURRICULAR_GROUP
+TEACHER 1 --- * COCURRICULAR_GROUP                 (proposed default: one primary advisor)
+COCURRICULAR_GROUP 1 --- 0..1 CLUB
+COCURRICULAR_GROUP 1 --- 0..1 UNIFORMED_BODY
+COCURRICULAR_GROUP 1 --- 0..1 SPORTS_TEAM
+COCURRICULAR_GROUP 1 --- * ACTIVITY 1 --- * ACTIVITY_SCHEDULE
+STUDENT_MEMBERSHIP 1 --- * ATTENDANCE_RECORD * --- 1 ACTIVITY_SCHEDULE
+COCURRICULAR_GROUP 1 --- * ACHIEVEMENT
+STUDENT_MEMBERSHIP 0..1 --- * ACHIEVEMENT
+STUDENT 1 --- * PAYMENT
+```
+
+- **Subtype specialization:** Each subtype row shares its `PK`, which is also an `FK` to `COCURRICULAR_GROUP`. Every group must belong to **exactly one** category subtype. Enforce via controlled database transaction/API and category discriminator validation.
+- **Teacher–group cardinality:** One primary advisor teacher per group (`1:N`) is a minimum proposal default, not a confirmed school policy. If multiple teachers may advise a single group (`M:N`), introduce a junction table after approval and update the entity count accordingly.
+
+## 3. Proposed Minimum Tables & Attributes
+
+| Logical Table | Minimum / Proposed Attributes | Keys & Purpose |
+| --- | --- | --- |
+| `STUDENT` | `student_id`, `full_name`, `class_name`, record status | PK `student_id`; student profile. Add identifier fields only if necessary and approved. |
+| `TEACHER` | `teacher_id`, `full_name`, record status | PK `teacher_id`; teacher profile. |
+| `COCURRICULAR_GROUP` | `group_id`, `group_name`, `category_code`, `advisor_teacher_id` | PK `group_id`; FK to primary advisor if `1:N` is confirmed. |
+| `CLUB` | `group_id`, school-defined club attributes | PK/FK `group_id`; club/association subtype. |
+| `UNIFORMED_BODY` | `group_id`, school-defined uniformed body attributes | PK/FK `group_id`; uniformed body subtype. |
+| `SPORTS_TEAM` | `group_id`, school-defined sports/games attributes | PK/FK `group_id`; sports/games subtype. |
+| `STUDENT_MEMBERSHIP` | `membership_id`, `student_id`, `group_id`, `start_date`, `end_date`, status | PK `membership_id`; FKs to student and group; preserves membership history. |
+| `ACTIVITY` | `activity_id`, `group_id`, activity name, status | PK `activity_id`; FK to group. |
+| `ACTIVITY_SCHEDULE` | `schedule_id`, `activity_id`, `group_id`, event date, start/end time, location | PK `schedule_id`; composite FK `(activity_id, group_id)` guarantees consistency. |
+| `ATTENDANCE_RECORD` | `attendance_id`, `membership_id`, `schedule_id`, `group_id`, attendance status, recorded timestamp, recorded by | PK `attendance_id`; composite FKs ensure membership group matches schedule group. |
+| `ACHIEVEMENT` | `achievement_id`, `group_id`, `membership_id` (nullable), title, level, date | PK `achievement_id`; group required, membership optional for group awards. |
+| `PAYMENT` | `payment_id`, `student_id`, payment type, amount, date, status, receipt reference (optional) | PK `payment_id`; FK to student; one-time rule and amount pending confirmation. |
+
+Technical audit columns (`created_at`, `created_by`, `updated_at`, `updated_by`) may be added if aligned with school standards; they do **not** replace an access-controlled audit log with an approved retention policy.
+
+## 4. Integrity Constraints & Business Rules
+
+### Memberships
+
+- `STUDENT_MEMBERSHIP.student_id` and `group_id` are mandatory FKs.
+- `end_date` is nullable for active/ongoing memberships; when populated, `end_date >= start_date`.
+- No two membership periods for the **same student** within the **same co-curricular category** may overlap. Because these are date ranges, a plain `UNIQUE` constraint is insufficient; enforce via a transactional PL/SQL API/package (or carefully locked trigger logic) that checks overlapping ranges under appropriate locking.
+- If the school confirms a rule of one active group per category, derive category from the group and check overlap across all groups sharing that category.
+
+### Activities & Attendance
+
+- Every `ACTIVITY_SCHEDULE` must reference an `ACTIVITY` and `COCURRICULAR_GROUP` that belong together (via composite unique/FK key).
+- Store composite unique/FK keys so `ATTENDANCE_RECORD` structurally proves the membership's group matches the schedule's group.
+- Enforce `UNIQUE (membership_id, schedule_id)` to prevent duplicate attendance entries.
+- Restrict attendance status to a school-confirmed controlled list (e.g., present, absent, excused).
+
+### Achievements
+
+- `group_id` is mandatory on every achievement.
+- `membership_id` is nullable to allow group-level awards; when non-null, its membership must belong to the same `group_id`.
+
+### Payments (Conditional)
+
+- The RM10 amount and "one-time" rule are **not** finalized by this design.
+- If the school confirms a one-time RM10 registration fee per student, enforce approved payment type, amount, and uniqueness consistently, and separately define cancellation, exemption, and adjustment handling.
+- Do not store card details or implement online payment processing in this scope.
+
+## 5. Oracle Physical Design Guidelines
+
+- Use explicit named `PK`, `FK`, `CHECK`, and `UNIQUE` constraints; index frequently queried FKs.
+- Match data types to the confirmed target Oracle version (e.g., `DATE` or timestamp types for schedule times; identity columns or sequences as confirmed).
+- Use `CHECK` constraints for local status/value domains and PL/SQL packages/procedures for date-range and context-sensitive authorization rules.
+- Apply least-privilege database grants; separate schema ownership from runtime privileges where deployment architecture permits.
+- Deliver repeatable install and upgrade scripts tested on staging before production.
+
+## 6. Proposed Reporting Views
+
+Read-only views should support dashboards and reports for active memberships, upcoming schedules, attendance summaries by period, achievements, and (when approved) payment status. Keep definitions of "active", "current", and date windows consistent across all views. Note that views are **not** authorization controls by themselves; every query/report must still enforce server-side access checks.
+
+## 7. Pending Schema Decisions
+
+1. Cross-check entity names, columns, and subtypes against the original ICT501 proposal PDF.
+2. Confirm student/teacher ID formats, minimum profile attributes, and data retention periods.
+3. Confirm whether teachers may advise multiple groups and whether groups may have multiple advisors.
+4. Confirm whether only one active membership per category is allowed and how group transfers are recorded.
+5. Confirm controlled value lists for attendance statuses and achievement levels.
+6. Confirm the RM10 payment policy, scope of "one-time", receipt numbering, exemptions, and cancellations.
+7. Confirm target Oracle Database and APEX versions before finalizing DDL syntax and deployment strategy.
+
+## 8. Planned Initial Physical Schema Blueprint (`supporting-objects`)
+
+> **Current repository state:** `smkkj koku app/supporting-objects/` currently contains only `supporting-objects.apx` and an empty `deinstall-script.sql`. **No install scripts (such as `001_create_koku_schema.sql`) exist in this repository yet.**
+
+Planned physical implementation conventions for the first install script:
+
+- **Planned script path:** `smkkj koku app/supporting-objects/install-scripts/001_create_koku_schema.sql`
+- **Table naming prefix:** Use `KOKU_` to avoid colliding with existing objects in a shared APEX schema:
+  - `KOKU_STUDENT`, `KOKU_TEACHER`, `KOKU_COCURRICULAR_GROUP`
+  - `KOKU_CLUB`, `KOKU_UNIFORMED_BODY`, `KOKU_SPORTS_TEAM`
+  - `KOKU_STUDENT_MEMBERSHIP`, `KOKU_ACTIVITY`, `KOKU_ACTIVITY_SCHEDULE`, `KOKU_ATTENDANCE_RECORD`, `KOKU_ACHIEVEMENT`, `KOKU_PAYMENT`
+- **Planned dashboard views:** `KOKU_DASHBOARD_SUMMARY_V` and `KOKU_UPCOMING_ACTIVITY_V`.
+- **Planned indexes & triggers:** FK/lookup indexes plus triggers validating subtype category matching and membership overlap. Note that `category_code` on `KOKU_COCURRICULAR_GROUP` is authoritative: APEX processes must insert the matching subtype row inside the same transaction, because a subtype trigger rejects mismatched rows without enforcing the subtype row's existence.
+- **Technical keys & target version:** Identity columns targeting Oracle Database `19c+` (verify before running DDL). No seed or demo records should be inserted.
+- **Planned Bahasa Melayu domain codes (pending confirmation):**
+  - Categories: `KELAB`, `BADAN_BERUNIFORM`, `SUKAN_PERMAINAN`
+  - Record/lifecycle statuses: `AKTIF`, `TAMAT`, `BATAL`
+  - Attendance statuses: `HADIR`, `TIDAK_HADIR`, `BERSEBAB`
+- **Supporting objects wiring:** Before enabling auto-install on import via `supporting-objects.apx`, review the target schema and confirm backups exist.

@@ -1,0 +1,210 @@
+page 103 (
+    name: Aktiviti Pengguna
+    alias: AKTIVITI-PENGGUNA
+    title: Aktiviti Pengguna
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administration-rights
+        deepLinking: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region aktiviti-pengguna (
+        name: Log Aktiviti Pengguna
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select step_id || '. ' || (select page_name
+                                            from apex_application_pages p
+                                            where p.page_id = l.step_id
+                                              and p.application_id = :APP_ID) as page_name,
+                       userid_lc as user_id,
+                       time_stamp as timestamp,
+                       elap as elapsed,
+                       step_id as page,
+                       decode(page_mode, 'P', 'Separa', 'D', 'Penuh', page_mode) as page_mode,
+                       component_name,
+                       num_rows,
+                       sqlerrm as error
+                from apex_activity_log l
+                where flow_id = :APP_ID
+                  and userid is not null
+                  and step_id is not null
+                order by time_stamp desc
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Tiada rekod aktiviti pengguna ditemui.
+        }
+        actionsMenu {
+            subscription: false
+        }
+
+        column PAGE_NAME (
+            type: plainText
+            heading {
+                heading: Halaman
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column USER_ID (
+            type: plainText
+            heading {
+                heading: Pengguna
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Masa
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: date
+            }
+        )
+
+        column ELAPSED (
+            type: plainText
+            heading {
+                heading: Tempoh (s)
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column PAGE (
+            type: plainText
+            heading {
+                heading: No. Halaman
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column PAGE_MODE (
+            type: plainText
+            heading {
+                heading: Mod
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column COMPONENT_NAME (
+            type: plainText
+            heading {
+                heading: Komponen
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column NUM_ROWS (
+            type: plainText
+            heading {
+                heading: Bil. Baris
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column ERROR (
+            type: plainText
+            heading {
+                heading: Ralat
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+    )
+
+)

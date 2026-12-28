@@ -21,12 +21,14 @@ Documentation index for **SMKKJ KOKU** (`SMKKJ_KOKU_APP`), the official co-curri
 | [PRD.md](./PRD.md) | Product requirements, roles, scope, `FR-01`–`FR-10`, acceptance criteria, open decisions, delivery phases | Planning document |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | System architecture, layers, authentication/authorization, reporting, integrity, environments | Proposed — pending confirmation |
 | [ARCHITECTURE-ESSENTIALS.md](./ARCHITECTURE-ESSENTIALS.md) | Concise 1-page quick reference for core decisions and non-negotiable rules | Active quick reference |
-| [DATABASE.md](./DATABASE.md) | Logical ERD (12 entities), minimum attributes, integrity rules, and planned physical DDL blueprint | Initial logical design / planned blueprint |
+| [DATABASE.md](./DATABASE.md) | Logical ERD (12 entities), minimum attributes, integrity rules, and `database/` physical DDL scripts | Active logical & physical design |
+| [IMPLEMENTATION-PLAN.md](./IMPLEMENTATION-PLAN.md) | Step-by-step build roadmap, `database/` SQL runbook, and APEX phasing | Active plan |
 | [APEX-PAGES.md](./APEX-PAGES.md) | Current starter pages, proposed Bahasa Melayu page map, user flows, security criteria, phased build plan | Proposed page inventory |
 
 ## Repository Structure
 
 - `.github/skills/` holds the curated `oracle/skills` subset (APEXLang 26.2 + 8 Oracle Database categories), and `.agents/skills.json` registers `.github/skills` and `.github/skills/apex` for Antigravity auto-discovery alongside GitHub Copilot.
+- `database/` contains the standalone Oracle `19c+` SQL lifecycle scripts (`01_INSTALL.sql`, `02_SEED_DATA.sql` [DEV/STAGING only], `03_DROP_ALL.sql` [reset only], `04_VALIDATE.sql`).
 - `AGENTS.md` and `docs/` live at the repository root alongside the APEXLang project folder.
 - `smkkj koku app/` holds the tracked APEXLang source (`application.apx`, `pages/`, `shared-components/`, `supporting-objects/`, `deployments/default.json`) and pre-import SQL backups (`apex-exports/`).
 

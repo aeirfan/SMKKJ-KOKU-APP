@@ -95,22 +95,25 @@ Read-only views should support dashboards and reports for active memberships, up
 6. Confirm the RM10 payment policy, scope of "one-time", receipt numbering, exemptions, and cancellations.
 7. Confirm target Oracle Database and APEX versions before finalizing DDL syntax and deployment strategy.
 
-## 8. Planned Initial Physical Schema Blueprint (`supporting-objects`)
+## 8. Initial Physical Schema Scripts (`database/` vs `supporting-objects/`)
 
-> **Current repository state:** `smkkj koku app/supporting-objects/` currently contains only `supporting-objects.apx` and an empty `deinstall-script.sql`. **No install scripts (such as `001_create_koku_schema.sql`) exist in this repository yet.**
+> **Current repository state:** Standalone SQL lifecycle scripts now exist under `database/` at the repository root. `smkkj koku app/supporting-objects/` has **not** been wired yet and still holds only `supporting-objects.apx` and an empty `deinstall-script.sql` pending target-database verification.
 
-Planned physical implementation conventions for the first install script:
+| Script | Scope | Notes |
+| --- | --- | --- |
+| `database/01_INSTALL.sql` | Dev / Staging / Production | Idempotent creation of 12 `KOKU_` tables, 8 `IX_KOKU_` indexes, 4 triggers, and 2 views (`KOKU_DASHBOARD_SUMMARY_V`, `KOKU_UPCOMING_ACTIVITY_V`). Inserts **zero** rows. |
+| `database/02_SEED_DATA.sql` | **Dev / Staging only** | Idempotent (`MERGE` / existence check) synthetic SMK Kampung Jawa test records. **Zero** real PII, **zero** `KOKU_PAYMENT` rows, and **never** wired into APEX `supporting-objects`. |
+| `database/03_DROP_ALL.sql` | **Dev / Staging reset only** | Idempotent teardown in reverse dependency order without `PURGE` (preserves Oracle Recycle Bin recovery). |
+| `database/04_VALIDATE.sql` | Dev / Staging / Production | Read-only inventory plus rollback-safe (`SAVEPOINT` / `ROLLBACK TO`) structural and boundary-case test suite (raises `-20999` on failure). |
 
-- **Planned script path:** `smkkj koku app/supporting-objects/install-scripts/001_create_koku_schema.sql`
-- **Table naming prefix:** Use `KOKU_` to avoid colliding with existing objects in a shared APEX schema:
-  - `KOKU_STUDENT`, `KOKU_TEACHER`, `KOKU_COCURRICULAR_GROUP`
-  - `KOKU_CLUB`, `KOKU_UNIFORMED_BODY`, `KOKU_SPORTS_TEAM`
-  - `KOKU_STUDENT_MEMBERSHIP`, `KOKU_ACTIVITY`, `KOKU_ACTIVITY_SCHEDULE`, `KOKU_ATTENDANCE_RECORD`, `KOKU_ACHIEVEMENT`, `KOKU_PAYMENT`
-- **Planned dashboard views:** `KOKU_DASHBOARD_SUMMARY_V` and `KOKU_UPCOMING_ACTIVITY_V`.
-- **Planned indexes & triggers:** FK/lookup indexes plus triggers validating subtype category matching and membership overlap. Note that `category_code` on `KOKU_COCURRICULAR_GROUP` is authoritative: APEX processes must insert the matching subtype row inside the same transaction, because a subtype trigger rejects mismatched rows without enforcing the subtype row's existence.
-- **Technical keys & target version:** Identity columns targeting Oracle Database `19c+` (verify before running DDL). No seed or demo records should be inserted.
-- **Planned Bahasa Melayu domain codes (pending confirmation):**
+Physical implementation conventions used in `database/01_INSTALL.sql`:
+
+- **Table naming prefix:** `KOKU_` avoids collisions in shared APEX schemas (`KOKU_STUDENT`, `KOKU_TEACHER`, `KOKU_COCURRICULAR_GROUP`, `KOKU_CLUB`, `KOKU_UNIFORMED_BODY`, `KOKU_SPORTS_TEAM`, `KOKU_STUDENT_MEMBERSHIP`, `KOKU_ACTIVITY`, `KOKU_ACTIVITY_SCHEDULE`, `KOKU_ATTENDANCE_RECORD`, `KOKU_ACHIEVEMENT`, `KOKU_PAYMENT`).
+- **Declarative + trigger subtype enforcement:** Each subtype table includes `CATEGORY_CODE` with a `CHECK` constraint and a composite FK `(GROUP_ID, CATEGORY_CODE)` referencing `KOKU_COCURRICULAR_GROUP`, paired with triggers (`-20001`, `-20002`, `-20003`) for clear Bahasa Melayu error messages. `category_code` on `KOKU_COCURRICULAR_GROUP` remains authoritative; APEX processes must insert the matching subtype row in the same transaction.
+- **Technical keys & audit columns:** Identity columns target Oracle Database `19c+`. Tables include `CREATED_AT` / `CREATED_BY` (defaulting to `COALESCE(SYS_CONTEXT('APEX$SESSION', 'APP_USER'), USER)`) and nullable `UPDATED_AT` / `UPDATED_BY`.
+- **Initial Bahasa Melayu domain codes (pending confirmation):**
   - Categories: `KELAB`, `BADAN_BERUNIFORM`, `SUKAN_PERMAINAN`
-  - Record/lifecycle statuses: `AKTIF`, `TAMAT`, `BATAL`
+  - Record/lifecycle statuses: `AKTIF`, `TIDAK_AKTIF`, `TAMAT`, `SELESAI`, `BATAL`
   - Attendance statuses: `HADIR`, `TIDAK_HADIR`, `BERSEBAB`
-- **Supporting objects wiring:** Before enabling auto-install on import via `supporting-objects.apx`, review the target schema and confirm backups exist.
+  - Payment statuses: `DIREKOD`, `DISAHKAN`, `DIBATALKAN`
+- **Next step:** See [IMPLEMENTATION-PLAN.md](./IMPLEMENTATION-PLAN.md) for the run order and how `01_INSTALL.sql` / `03_DROP_ALL.sql` will later be mirrored into `smkkj koku app/supporting-objects/`.

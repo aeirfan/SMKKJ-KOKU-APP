@@ -28,7 +28,7 @@ Quick-reference guide for developers and agents maintaining **SMKKJ KOKU** (`SMK
 - Duplicate attendance for the same `(membership_id, schedule_id)` pair is forbidden.
 - Group achievements may exist without an individual membership link.
 - Hidden menus are **not** security controls — protect pages, processes, reports, and data server-side.
-- The starter `administration-rights` authorization stub in `smkkj koku app/shared-components/authorizations.apx` currently returns `true` and **must be replaced** before shipping protected functionality.
+- Access is fail-closed via `app-access-rights` (`apex_acl.has_user_any_roles`) and role schemes in `smkkj koku app/shared-components/authorizations.apx` — assign an initial `Pentadbir Kokurikulum` role after import.
 - The proposed RM10 one-time registration fee is **unconfirmed** — do not enforce or expose payment modules until approved.
 
 ## Pre-Change Checklist

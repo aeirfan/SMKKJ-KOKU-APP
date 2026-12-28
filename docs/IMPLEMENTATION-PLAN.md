@@ -61,21 +61,24 @@ All standalone SQL lifecycle scripts live in `database/` so they can be verified
 
 ---
 
-## Phase 2 — APEX Supporting Objects, Security & Localization
+## Phase 2 — APEX Supporting Objects, Security & Localization *(Implemented in `.apx` — Pending Import)*
 
-After `01_INSTALL.sql` and `04_VALIDATE.sql` pass against your target schema:
+Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have **not** been run from this workspace yet (SQLcl is not installed on `PATH`).
 
-1. **Wire Supporting Objects (`smkkj koku app/supporting-objects/`):**
-   - Mirror `database/01_INSTALL.sql` into `supporting-objects/install-scripts.apx` (`installScript` component, per `.github/skills/apex/apexlang-26-2-inventory/assets/app/supporting-object/install-script-4970/install-script-4970.md`).
-   - Mirror `database/03_DROP_ALL.sql` into `supporting-objects/deinstall-script.sql`.
-   - Update `supporting-objects/supporting-objects.apx` with `prerequisites`, `installation.objectNames`, and `advanced.includeInAppExport: autoInstall` (only after verifying backups on the target schema).
-   - **Never** add `02_SEED_DATA.sql` to supporting objects.
-2. **Replace Starter Security Stubs:**
-   - Replace `administration-rights` (`return true;`) in `smkkj koku app/shared-components/authorizations.apx` with real server-side role checks.
-   - Add authorization schemes for advisor teachers (scoped to assigned group[s]) and approved read-only users.
-   - Review `allowBotAccess: true` and `allowFeedback: true` in `smkkj koku app/application.apx`.
-3. **Localize Starter UI to Bahasa Melayu:**
-   - Update `pages/p00001-home.apx` (rename to `Papan Pemuka`), `pages/p09999-login.apx`, `shared-components/lists/navigation-menu.apx`, `navigation-bar.apx`, `breadcrumbs/breadcrumb.apx`, and `lovs/boolean.apx`.
+1. **Supporting Objects (`smkkj koku app/supporting-objects/`):**
+   - Mirrored `database/01_INSTALL.sql` into `supporting-objects/install-scripts.apx` (`installScript` component, zero seed rows).
+   - Mirrored `database/03_DROP_ALL.sql` into `supporting-objects/deinstall-script.sql` (no `PURGE`).
+   - Updated `supporting-objects/supporting-objects.apx` with `prerequisites`, `installation.objectNames`, and `advanced.includeInAppExport: autoInstall`.
+   - `database/02_SEED_DATA.sql` is **not** wired into supporting objects.
+2. **ACL Roles, Server-Side Authorization & App Hardening:**
+   - Added `smkkj koku app/shared-components/acl-roles.apx` (`Pentadbir Kokurikulum`, `Guru Penasihat`, `Pembaca`).
+   - Replaced the starter `return true;` stub in `smkkj koku app/shared-components/authorizations.apx` with real role-based schemes (`administration-rights`, `advisor-or-admin-rights`, and fail-closed `app-access-rights` via `apex_acl.has_user_any_roles`).
+   - Hardened `smkkj koku app/application.apx`: app name `SMKKJ KOKU`, `authorization { scheme: @app-access-rights }`, `allowBotAccess: false`, `allowFeedback: false`, `globalization { primaryLanguage: ms }`.
+3. **Bahasa Melayu Localization of Starter Pages & Shared Components:**
+   - Replaced `pages/p00001-home.apx` with `pages/p00001-papan-pemuka.apx` (`Papan Pemuka`, hero + `Ringkasan Kokurikulum` [admin-only] + `Aktiviti Akan Datang`).
+   - Localized `pages/p09999-login.apx`, `shared-components/lists/navigation-menu.apx`, `navigation-bar.apx`, `breadcrumbs/breadcrumb.apx`, and `lovs/boolean.apx`.
+4. **Required Post-Import Step (Fail-Closed ACL):**
+   - After importing App `109`, assign your own username the `Pentadbir Kokurikulum` role in **APEX App Builder → Shared Components → Application Access Control → User Role Assignments** (or run `APEX_ACL.ADD_USER_ROLE` in SQLcl/SQL Workshop) before signing in.
 
 ---
 

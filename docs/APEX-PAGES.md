@@ -12,16 +12,17 @@ This document inventories the pages needed for SMKKJ KOKU. Page IDs below are pl
 
 ### Current Files in `smkkj koku app/`
 
-| File | Current State | Planned Action |
+| File | Current State | Next Step |
 | --- | --- | --- |
 | `pages/p00000-global-page.apx` | Page `0` (`Global Page`), empty shell | Keep as global system page for shared UI elements (no sensitive data). |
-| `pages/p00001-home.apx` | Page `1` (`Home`, alias `HOME`), single hero static region | Keep ID `1`; convert into `Papan Pemuka` (Dashboard) in Bahasa Melayu. |
-| `pages/p09999-login.apx` | Page `9999` (`Login Page`, alias `LOGIN`), English labels, `APEX_AUTHENTICATION.LOGIN` | Keep ID `9999` and auth flow; localize labels and messages to Bahasa Melayu. |
-| `shared-components/lists/navigation-menu.apx` | Single English `Home` entry | Replace with role-scoped Bahasa Melayu primary navigation. |
-| `shared-components/lists/navigation-bar.apx` | `&APP_USER.` and `Sign Out` (English) | Localize `Sign Out` to Bahasa Melayu (e.g., `Log Keluar`). |
-| `shared-components/breadcrumbs/breadcrumb.apx` | Single English `Home` entry | Localize to `Papan Pemuka` and expand as pages are added. |
-| `shared-components/lovs/boolean.apx` | `Yes` / `No` (English) | Localize display values to Bahasa Melayu (`Ya` / `Tidak`) or keep separate BM LOV as needed. |
-| `shared-components/authorizations.apx` | `administration-rights` placeholder returning `return true;` | **Replace stub** with real server-side authorization logic before protecting pages. |
+| `pages/p00001-papan-pemuka.apx` | Page `1` (`Papan Pemuka`, alias `PAPAN_PEMUKA`), hero + `Ringkasan Kokurikulum` (`@administration-rights`) + `Aktiviti Akan Datang` | Add advisor-scoped metrics once teacher-to-APEX-user mapping is confirmed. |
+| `pages/p09999-login.apx` | Page `9999` (`Log Masuk`, alias `LOGIN`), localized to Bahasa Melayu, `APEX_AUTHENTICATION.LOGIN` | Retain auth flow; verify UX on import. |
+| `shared-components/lists/navigation-menu.apx` | Localized `Papan Pemuka` entry | Expand with role-scoped Bahasa Melayu primary navigation as pages are built. |
+| `shared-components/lists/navigation-bar.apx` | `&APP_USER.` and `Log Keluar` | Complete for Phase 2. |
+| `shared-components/breadcrumbs/breadcrumb.apx` | Localized `Papan Pemuka` entry | Expand as pages are added. |
+| `shared-components/lovs/boolean.apx` | `Ya` / `Tidak` (returns `TRUE` / `FALSE`) | Complete for Phase 2. |
+| `shared-components/acl-roles.apx` | Roles: `Pentadbir Kokurikulum`, `Guru Penasihat`, `Pembaca` | Assign initial admin user after import. |
+| `shared-components/authorizations.apx` | Real ACL schemes: `administration-rights`, `advisor-or-admin-rights`, `app-access-rights` (fail-closed) | Add group-scoped advisor authorization when building Phases 3–4. |
 
 Keep system page IDs `0`, `1`, and `9999`.
 
@@ -97,7 +98,7 @@ Keep these pages **hidden from navigation and disabled** until school administra
 | `102` | `Butiran Pengguna dan Peranan` | Form | App administrators | Manage user access and roles; audit sensitive changes per school policy. |
 | `103` | `Aktiviti Pengguna` | Interactive Report | App administrators only | Review administrative activity logs if permitted by school privacy/retention policy. |
 
-Protect all pages and processes in this section with a real server-side authorization scheme (replacing the starter `return true;` stub in `shared-components/authorizations.apx`).
+Protect all pages and processes in this section with the `@administration-rights` server-side authorization scheme (`shared-components/authorizations.apx`).
 
 ## 7. Dashboard Content (`Page 1 — Papan Pemuka`)
 

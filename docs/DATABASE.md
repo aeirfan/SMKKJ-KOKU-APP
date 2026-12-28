@@ -97,7 +97,7 @@ Read-only views should support dashboards and reports for active memberships, up
 
 ## 8. Initial Physical Schema Scripts (`database/` vs `supporting-objects/`)
 
-> **Current repository state:** Standalone SQL lifecycle scripts now exist under `database/` at the repository root. `smkkj koku app/supporting-objects/` has **not** been wired yet and still holds only `supporting-objects.apx` and an empty `deinstall-script.sql` pending target-database verification.
+> **Current repository state:** Standalone SQL lifecycle scripts exist under `database/`, and `smkkj koku app/supporting-objects/` now mirrors `01_INSTALL.sql` (into `install-scripts.apx`, zero seed rows) and `03_DROP_ALL.sql` (into `deinstall-script.sql`, no `PURGE`) with `includeInAppExport: autoInstall`. `02_SEED_DATA.sql` is **never** wired into supporting objects. `apex validate` / APEX import has not been run from this workspace yet.
 
 | Script | Scope | Notes |
 | --- | --- | --- |

@@ -82,32 +82,33 @@ Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have *
 
 ---
 
-## Phase 3 — Master Data & Memberships (Pages `10`–`41`)
+## Phase 3 — Master Data & Memberships (Pages `10`–`41`) *(Implemented in `.apx` — Pending Import)*
 
-- Build `Senarai Murid` / `Profil Murid` (`10`–`11`), `Senarai Guru` / `Profil Guru` (`20`–`21`), and `Kumpulan Kokurikulum` / `Butiran Kumpulan` (`30`–`31`).
-- Ensure creating a group inserts the matching subtype row (`KOKU_CLUB`, `KOKU_UNIFORMED_BODY`, or `KOKU_SPORTS_TEAM`) in the **same transaction**.
-- Build `Keahlian Murid` / `Rekod Keahlian` (`40`–`41`) surfacing friendly Bahasa Melayu validation messages when `ORA-20004` (overlapping date range) is raised.
-
----
-
-## Phase 4 — Activities, Schedules & Attendance (Pages `50`–`61`)
-
-- Build `Senarai Aktiviti` / `Butiran Aktiviti` (`50`–`51`) and `Kalendar dan Jadual` / `Rekod Jadual` (`52`–`53`) enforcing group scoping and `ENDS_AT > STARTS_AT`.
-- Build `Rekod Kehadiran` (`60`, Interactive Grid / batch form) showing only active members of the selected schedule's group, and `Laporan Kehadiran` (`61`).
+- Built `Senarai Murid` / `Profil Murid` (`10`–`11`), `Senarai Guru` / `Profil Guru` (`20`–`21`), `Kumpulan Kokurikulum` / `Butiran Kumpulan` (`30`–`31`), and `Keahlian Murid` / `Rekod Keahlian` (`40`–`41`).
+- Page `31` maintains the matching subtype row (`KOKU_CLUB`, `KOKU_UNIFORMED_BODY`, or `KOKU_SPORTS_TEAM`) in the same transaction on `CREATE` and cleans it up before `DELETE`.
+- Page `41` validates `MEMBERSHIP_END >= MEMBERSHIP_START` and rejects overlapping non-`BATAL` memberships in the same category with clear Bahasa Melayu feedback (backed by `KOKU_MEMBERSHIP_NO_OVERLAP_TRG`).
 
 ---
 
-## Phase 5 — Achievements, Dashboard & Core Reports (Page `1`, Pages `70`–`71`, `90`–`93`)
+## Phase 4 — Activities, Schedules & Attendance (Pages `50`–`61`) *(Implemented in `.apx` — Pending Import)*
 
-- Build `Senarai Pencapaian` / `Rekod Pencapaian` (`70`–`71`) supporting optional `MEMBERSHIP_ID` for group awards.
-- Populate `Page 1 — Papan Pemuka` from `KOKU_DASHBOARD_SUMMARY_V` and `KOKU_UPCOMING_ACTIVITY_V` with **server-side role and assigned-group scoping** (do not expose school-wide totals to advisors).
-- Build `Pusat Laporan` (`90`) and scoped reports (`91`–`93`).
+- Built `Senarai Aktiviti` / `Butiran Aktiviti` (`50`–`51`) and `Kalendar dan Jadual` / `Rekod Jadual` (`52`–`53`) with Calendar + Interactive Report views, server-side `GROUP_ID` resolution on `CREATE`/`SAVE`, and `ENDS_AT > STARTS_AT` validation.
+- Built `Rekod Kehadiran` (`60`) with cascading same-group active member LOV, individual save (`SIMPAN_SATU`), batch mark-all-present (`TANDA_SEMUA`), and live attendance report, plus `Laporan Kehadiran` (`61`).
 
 ---
 
-## Phase 6 — User Administration & Audit Logs (Pages `100`–`103`)
+## Phase 5 — Achievements, Dashboard Charts & Core Reports (Page `1`, Pages `70`–`71`, `90`–`93`) *(Implemented in `.apx` — Pending Import)*
 
-- Build `Pentadbiran` (`100`), `Akaun Pengguna` (`101`), `Butiran Pengguna dan Peranan` (`102`), and `Aktiviti Pengguna` (`103`), protected exclusively by real server-side admin authorization.
+- Upgraded `Page 1 — Papan Pemuka` with 3 Oracle JET charts (`@administration-rights`): `Keahlian Aktif Mengikut Kategori` (pie), `Pecahan Status Kehadiran` (pie), and `Ahli Aktif Mengikut Kumpulan` (bar), alongside KPI cards and `Aktiviti Akan Datang`.
+- Built `Senarai Pencapaian` / `Rekod Pencapaian` (`70`–`71`) with optional cascading `MEMBERSHIP_ID` for group-level awards.
+- Built `Pusat Laporan` (`90`) and core reports (`91`–`93`).
+- **UI polish backlog:** Align dashboard styling and advanced visual layout against the reference blueprint (`https://spdk-smkkj.vercel.app/`) once core APEX workflows are verified end-to-end.
+
+---
+
+## Phase 6 — User Administration & Audit Logs (Pages `100`–`103`) *(Implemented in `.apx` — Pending Import)*
+
+- Built `Pentadbiran` (`100`), `Akaun Pengguna` (`101`), `Butiran Pengguna dan Peranan` (`102`, with self-lockout protection preventing removal of `PENTADBIR` from `:APP_USER`), and `Aktiviti Pengguna` (`103`), all guarded by `@administration-rights`.
 
 ---
 

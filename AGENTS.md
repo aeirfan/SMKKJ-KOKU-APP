@@ -4,7 +4,7 @@ These instructions apply to automation agents and developers working on the **SM
 
 ## Before Making Changes
 
-1. Read [docs/PRD.md](./docs/PRD.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/ARCHITECTURE-ESSENTIALS.md](./docs/ARCHITECTURE-ESSENTIALS.md), [docs/DATABASE.md](./docs/DATABASE.md), and [docs/APEX-PAGES.md](./docs/APEX-PAGES.md).
+1. Read [docs/PRD.md](./docs/PRD.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/ARCHITECTURE-ESSENTIALS.md](./docs/ARCHITECTURE-ESSENTIALS.md), [docs/DATABASE.md](./docs/DATABASE.md), [docs/IMPLEMENTATION-PLAN.md](./docs/IMPLEMENTATION-PLAN.md), and [docs/APEX-PAGES.md](./docs/APEX-PAGES.md).
 2. Inspect the existing `.apx` export files under `smkkj koku app/` before editing pages, shared components, or supporting objects.
 3. Consult the bundled Oracle skills in `.github/skills/` (auto-registered for Antigravity via `.agents/skills.json`):
    - Before editing `.apx` files, check `apexlang-router`, `apexlang-26-2-inventory`, and `apexlang-26-2-example-applications`.
@@ -21,12 +21,18 @@ These instructions apply to automation agents and developers working on the **SM
 ├── .github/
 │   └── skills/                     # Curated oracle/skills subset (APEXLang 26.2 + 8 DB categories)
 ├── AGENTS.md                       # This guide
+├── database/                       # Standalone Oracle 19c+ SQL lifecycle scripts
+│   ├── 01_INSTALL.sql              # Idempotent schema install (zero seed rows)
+│   ├── 02_SEED_DATA.sql            # DEV/STAGING ONLY synthetic test data
+│   ├── 03_DROP_ALL.sql             # DEV/STAGING ONLY teardown (no PURGE)
+│   └── 04_VALIDATE.sql             # Read-only inventory + rollback-safe tests
 ├── docs/                           # Planning and technical documentation
 │   ├── README.md
 │   ├── PRD.md
 │   ├── ARCHITECTURE.md
 │   ├── ARCHITECTURE-ESSENTIALS.md
 │   ├── DATABASE.md
+│   ├── IMPLEMENTATION-PLAN.md
 │   └── APEX-PAGES.md
 └── smkkj koku app/                 # Oracle APEX 26.2 APEXLang app (App ID 109, workspace SMKKJ_KOKU)
     ├── .apex/apexlang.json         # APEXLang metadata version (26.2.0+3479)
@@ -39,7 +45,8 @@ These instructions apply to automation agents and developers working on the **SM
     └── apex-exports/               # SQL backup exports taken prior to APEXLang import (e.g. f109-9.sql)
 ```
 
-- Treat the APEXLang files under `smkkj koku app/` and repeatable DDL scripts under `smkkj koku app/supporting-objects/` as the tracked source of truth.
+- Treat the APEXLang files under `smkkj koku app/`, standalone lifecycle scripts under `database/`, and (once wired) repeatable DDL scripts under `smkkj koku app/supporting-objects/` as the tracked source of truth.
+- `database/02_SEED_DATA.sql` is **strictly for development/staging verification** — never run it in production and never wire it into `smkkj koku app/supporting-objects/`.
 - Do not make unrecorded manual changes directly in a target database without reconciling them back into the APEXLang export and deployment scripts.
 
 ## Scope, Language & Reusable Patterns

@@ -1,0 +1,323 @@
+page 51 (
+    name: Butiran Aktiviti
+    alias: BUTIRAN-AKTIVITI
+    title: Butiran Aktiviti
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+
+    region buttons (
+        name: Butang Tindakan
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region butiran-aktiviti (
+        name: Butiran Aktiviti
+        type: form
+        source {
+            location: localDatabase
+            tableName: KOKU_ACTIVITY
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P51_ACTIVITY_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @butiran-aktiviti
+            slot: regionBody
+        }
+        source {
+            formRegion: @butiran-aktiviti
+            column: ACTIVITY_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P51_GROUP_ID (
+        type: selectList
+        label {
+            label: Kumpulan Kokurikulum
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @senarai-kumpulan
+            displayExtraValues: false
+            displayNullValue: true
+            nullDisplayValue: - Pilih Kumpulan -
+        }
+        layout {
+            sequence: 20
+            region: @butiran-aktiviti
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @butiran-aktiviti
+            column: GROUP_ID
+            dataType: number
+        }
+    )
+
+    pageItem P51_ACTIVITY_NAME (
+        type: textField
+        label {
+            label: Nama Aktiviti
+            alignment: right
+        }
+        layout {
+            sequence: 30
+            region: @butiran-aktiviti
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 60
+        }
+        validation {
+            valueRequired: true
+            maxLength: 150
+        }
+        source {
+            formRegion: @butiran-aktiviti
+            column: ACTIVITY_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P51_RECORD_STATUS (
+        type: selectList
+        label {
+            label: Status Aktiviti
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @status-aktiviti
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 40
+            region: @butiran-aktiviti
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: AKTIF
+        }
+        source {
+            formRegion: @butiran-aktiviti
+            column: RECORD_STATUS
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Batal
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Padam
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--simple
+            ]
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Adakah anda pasti mahu memadam aktiviti ini?
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P51_ACTIVITY_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Simpan Perubahan
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P51_ACTIVITY_ID
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Simpan
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P51_ACTIVITY_ID
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Batal Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process initialize-form-aktiviti (
+        name: Muat Rekod Aktiviti
+        type: formInitialization
+        formRegion: @butiran-aktiviti
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process process-form-aktiviti (
+        name: Simpan Rekod Aktiviti
+        type: formAutoRowProcessing
+        formRegion: @butiran-aktiviti
+        execution {
+            sequence: 10
+        }
+    )
+
+    process close-dialog (
+        name: Tutup Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: true
+        }
+        execution {
+            sequence: 50
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+)

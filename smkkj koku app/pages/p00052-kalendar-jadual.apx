@@ -1,0 +1,269 @@
+page 52 (
+    name: Kalendar dan Jadual
+    alias: KALENDAR-JADUAL
+    title: Kalendar dan Jadual
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region kalendar-aktiviti (
+        name: Kalendar Aktiviti
+        type: calendar
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select s.schedule_id,
+                       g.group_name || ': ' || a.activity_name as event_title,
+                       s.starts_at,
+                       s.ends_at
+                from KOKU_ACTIVITY_SCHEDULE s
+                join KOKU_ACTIVITY a on a.activity_id = s.activity_id
+                join KOKU_COCURRICULAR_GROUP g on g.group_id = s.group_id
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            displayColumn: EVENT_TITLE
+            startDateColumn: STARTS_AT
+            additionalCalendarViews: [
+                list
+                navigation
+            ]
+        }
+    )
+
+    region senarai-jadual (
+        name: Senarai Jadual Aktiviti
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select s.schedule_id,
+                       g.group_name,
+                       a.activity_name,
+                       s.starts_at,
+                       s.ends_at,
+                       s.location
+                from KOKU_ACTIVITY_SCHEDULE s
+                join KOKU_ACTIVITY a on a.activity_id = s.activity_id
+                join KOKU_COCURRICULAR_GROUP g on g.group_id = s.group_id
+                order by s.starts_at desc
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 53
+                items: {
+                    P53_SCHEDULE_ID: \#SCHEDULE_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Tiada jadual aktiviti ditemui.
+        }
+        actionsMenu {
+            subscription: false
+        }
+
+        column SCHEDULE_ID (
+            type: hidden
+            heading {
+                heading: ID Jadual
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column GROUP_NAME (
+            type: plainText
+            heading {
+                heading: Kumpulan
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column ACTIVITY_NAME (
+            type: plainText
+            heading {
+                heading: Aktiviti
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STARTS_AT (
+            type: plainText
+            heading {
+                heading: Mula
+            }
+            layout {
+                sequence: 40
+            }
+            appearance {
+                formatMask: DD-MM-YYYY HH24:MI
+            }
+            source {
+                dataType: date
+            }
+        )
+
+        column ENDS_AT (
+            type: plainText
+            heading {
+                heading: Tamat
+            }
+            layout {
+                sequence: 50
+            }
+            appearance {
+                formatMask: DD-MM-YYYY HH24:MI
+            }
+            source {
+                dataType: date
+            }
+        )
+
+        column LOCATION (
+            type: plainText
+            heading {
+                heading: Lokasi
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+    )
+
+    button tambah-jadual (
+        buttonName: CREATE
+        label: Tambah Jadual
+        layout {
+            sequence: 10
+            region: @senarai-jadual
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 53
+                clearCache: 53
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction dialog-closed-refresh (
+        name: Segar Semula Selepas Dialog Ditutup
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @senarai-jadual
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @senarai-jadual
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-kalendar (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @kalendar-aktiviti
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

@@ -1,0 +1,539 @@
+page 60 (
+    name: Rekod Kehadiran
+    alias: REKOD-KEHADIRAN
+    title: Rekod Kehadiran
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region pilih-jadual (
+        name: Pilih Jadual dan Rekod Kehadiran
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region senarai-kehadiran (
+        name: Senarai Kehadiran Direkodkan
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.attendance_id,
+                       s.student_code,
+                       s.student_name,
+                       s.class_name,
+                       case r.attendance_status
+                           when 'HADIR' then 'Hadir'
+                           when 'TIDAK_HADIR' then 'Tidak Hadir'
+                           when 'BERSEBAB' then 'Bersebab'
+                           else r.attendance_status
+                       end as status_paparan,
+                       r.remarks,
+                       r.recorded_by,
+                       r.recorded_at
+                from KOKU_ATTENDANCE_RECORD r
+                join KOKU_STUDENT_MEMBERSHIP m on m.membership_id = r.membership_id
+                join KOKU_STUDENT s on s.student_id = m.student_id
+                where r.schedule_id = to_number(:P60_SCHEDULE_ID)
+                order by s.student_name
+                ```
+            pageItemsToSubmit: P60_SCHEDULE_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Tiada rekod kehadiran bagi jadual yang dipilih.
+        }
+        actionsMenu {
+            subscription: false
+        }
+
+        column ATTENDANCE_ID (
+            type: hidden
+            heading {
+                heading: ID Kehadiran
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column STUDENT_CODE (
+            type: plainText
+            heading {
+                heading: Kod Murid
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STUDENT_NAME (
+            type: plainText
+            heading {
+                heading: Nama Murid
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column CLASS_NAME (
+            type: plainText
+            heading {
+                heading: Kelas
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STATUS_PAPARAN (
+            type: plainText
+            heading {
+                heading: Status Kehadiran
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column REMARKS (
+            type: plainText
+            heading {
+                heading: Catatan
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column RECORDED_BY (
+            type: plainText
+            heading {
+                heading: Direkod Oleh
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column RECORDED_AT (
+            type: plainText
+            heading {
+                heading: Masa Direkod
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: timestamp
+            }
+        )
+
+    )
+
+    pageItem P60_SCHEDULE_ID (
+        type: selectList
+        label {
+            label: Jadual Aktiviti
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @senarai-jadual
+            displayExtraValues: false
+            displayNullValue: true
+            nullDisplayValue: - Pilih Jadual Aktiviti -
+        }
+        layout {
+            sequence: 10
+            region: @pilih-jadual
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+    )
+
+    pageItem P60_MEMBERSHIP_ID (
+        type: selectList
+        label {
+            label: Ahli Kumpulan
+            alignment: right
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select s.student_name || ' (' || s.student_code || ' - ' || s.class_name || ')' d,
+                       m.membership_id r
+                from KOKU_STUDENT_MEMBERSHIP m
+                join KOKU_STUDENT s on s.student_id = m.student_id
+                join KOKU_ACTIVITY_SCHEDULE sch on sch.group_id = m.group_id
+                where sch.schedule_id = to_number(:P60_SCHEDULE_ID)
+                  and m.record_status = 'AKTIF'
+                  and not exists (
+                      select 1
+                      from KOKU_ATTENDANCE_RECORD r
+                      where r.membership_id = m.membership_id
+                        and r.schedule_id = sch.schedule_id
+                  )
+                order by s.student_name
+                ```
+            displayExtraValues: false
+            displayNullValue: true
+            nullDisplayValue: - Pilih Ahli -
+        }
+        cascadingLov {
+            parentItems: P60_SCHEDULE_ID
+            itemsToSubmit: P60_SCHEDULE_ID
+            parentRequired: true
+        }
+        layout {
+            sequence: 20
+            region: @pilih-jadual
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P60_ATTENDANCE_STATUS (
+        type: selectList
+        label {
+            label: Status Kehadiran
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @status-kehadiran
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @pilih-jadual
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        default {
+            type: static
+            staticValue: HADIR
+        }
+    )
+
+    pageItem P60_REMARKS (
+        type: textField
+        label {
+            label: Catatan
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @pilih-jadual
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+        }
+        validation {
+            maxLength: 500
+        }
+    )
+
+    button simpan-satu (
+        buttonName: SIMPAN_SATU
+        label: Simpan Kehadiran
+        layout {
+            sequence: 10
+            region: @pilih-jadual
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    button tanda-semua (
+        buttonName: TANDA_SEMUA
+        label: Tandakan Semua Hadir
+        layout {
+            sequence: 20
+            region: @pilih-jadual
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Tandakan semua ahli aktif yang belum direkod sebagai HADIR bagi jadual ini?
+            style: information
+        }
+    )
+
+    dynamicAction refresh-on-schedule-change (
+        name: Segar Semula Kehadiran Bila Jadual Berubah
+        execution {
+            sequence: 10
+        }
+        when {
+            event: change
+            selectionType: item
+            item: @P60_SCHEDULE_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @senarai-kehadiran
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation semak-jadual-dipilih (
+        name: Semak Jadual Dipilih
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: itemIsNotNull
+            item: P60_SCHEDULE_ID
+        }
+        error {
+            errorMessage: Sila pilih jadual aktiviti terlebih dahulu.
+            displayLocation: inlineWithFieldAndInNotification
+            associatedItem: @P60_SCHEDULE_ID
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SIMPAN_SATU,TANDA_SEMUA
+        }
+    )
+
+    validation semak-ahli-dipilih (
+        name: Semak Ahli Dipilih
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: itemIsNotNull
+            item: P60_MEMBERSHIP_ID
+        }
+        error {
+            errorMessage: Sila pilih ahli kumpulan untuk direkod kehadirannya.
+            displayLocation: inlineWithFieldAndInNotification
+            associatedItem: @P60_MEMBERSHIP_ID
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SIMPAN_SATU
+        }
+    )
+
+    process simpan-kehadiran-individu (
+        name: Simpan Kehadiran Individu
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_group_id KOKU_ACTIVITY_SCHEDULE.GROUP_ID%TYPE;
+                begin
+                    select group_id
+                      into l_group_id
+                      from KOKU_ACTIVITY_SCHEDULE
+                     where schedule_id = to_number(:P60_SCHEDULE_ID);
+
+                    insert into KOKU_ATTENDANCE_RECORD (
+                        membership_id,
+                        schedule_id,
+                        group_id,
+                        attendance_status,
+                        recorded_by,
+                        remarks
+                    ) values (
+                        to_number(:P60_MEMBERSHIP_ID),
+                        to_number(:P60_SCHEDULE_ID),
+                        l_group_id,
+                        :P60_ATTENDANCE_STATUS,
+                        :APP_USER,
+                        :P60_REMARKS
+                    );
+
+                    :P60_MEMBERSHIP_ID := null;
+                    :P60_REMARKS := null;
+                exception
+                    when dup_val_on_index then
+                        raise_application_error(-20010, 'Kehadiran bagi ahli dan jadual ini telah direkodkan.');
+                    when others then
+                        if sqlcode = -2291 then
+                            raise_application_error(-20011, 'Keahlian dan jadual mesti daripada kumpulan kokurikulum yang sama.');
+                        else
+                            raise;
+                        end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Rekod kehadiran berjaya disimpan.
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SIMPAN_SATU
+        }
+    )
+
+    process tanda-semua-hadir (
+        name: Tandakan Semua Ahli Hadir
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_group_id KOKU_ACTIVITY_SCHEDULE.GROUP_ID%TYPE;
+                begin
+                    select group_id
+                      into l_group_id
+                      from KOKU_ACTIVITY_SCHEDULE
+                     where schedule_id = to_number(:P60_SCHEDULE_ID);
+
+                    insert into KOKU_ATTENDANCE_RECORD (
+                        membership_id,
+                        schedule_id,
+                        group_id,
+                        attendance_status,
+                        recorded_by
+                    )
+                    select m.membership_id,
+                           to_number(:P60_SCHEDULE_ID),
+                           l_group_id,
+                           'HADIR',
+                           :APP_USER
+                      from KOKU_STUDENT_MEMBERSHIP m
+                     where m.group_id = l_group_id
+                       and m.record_status = 'AKTIF'
+                       and not exists (
+                           select 1
+                             from KOKU_ATTENDANCE_RECORD r
+                            where r.membership_id = m.membership_id
+                              and r.schedule_id = to_number(:P60_SCHEDULE_ID)
+                       );
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Semua ahli aktif yang belum direkod telah ditandakan HADIR.
+        }
+        serverSideCondition {
+            type: request=Value
+            value: TANDA_SEMUA
+        }
+    )
+
+)

@@ -1,0 +1,20 @@
+role PENTADBIR (
+    name: Pentadbir Kokurikulum
+    description {
+        description: Peranan pentadbir kokurikulum dengan akses penuh kepada data induk, akaun pengguna, peranan dan laporan keseluruhan.
+    }
+)
+
+role GURU_PENASIHAT (
+    name: Guru Penasihat
+    description {
+        description: Peranan guru penasihat untuk mengurus aktiviti, jadual, kehadiran dan pencapaian kumpulan yang ditugaskan.
+    }
+)
+
+role PEMBACA (
+    name: Pembaca
+    description {
+        description: Peranan baca sahaja yang diluluskan sekolah untuk melihat ringkasan dan laporan yang dibenarkan.
+    }
+)

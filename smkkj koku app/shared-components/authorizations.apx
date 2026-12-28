@@ -1,11 +1,50 @@
 authorization administration-rights (
-    name: Administration Rights
-    type: plSqlFunctionBody
+    name: Hak Pentadbiran
+    type: isInRoleOrGroup
     settings {
-        plsqlFunctionBody: return true;
+        names: Pentadbir Kokurikulum
     }
     error {
-        errorMessage: Insufficient privileges, user is not an Administrator
+        errorMessage: Akses ditolak. Hanya Pentadbir Kokurikulum dibenarkan mengakses fungsi ini.
+    }
+    advanced {
+        evaluationType: perSession
     }
 )
 
+authorization advisor-or-admin-rights (
+    name: Hak Guru Penasihat atau Pentadbir
+    type: isInRoleOrGroup
+    settings {
+        names: [
+            Pentadbir Kokurikulum
+            Guru Penasihat
+        ]
+    }
+    error {
+        errorMessage: Akses ditolak. Fungsi ini hanya dibenarkan untuk Guru Penasihat atau Pentadbir Kokurikulum.
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)
+
+authorization app-access-rights (
+    name: Akses Aplikasi
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            return apex_acl.has_user_any_roles (
+                p_application_id => :APP_ID,
+                p_user_name      => :APP_USER
+            );
+            ```
+    }
+    error {
+        errorMessage: Anda tidak mempunyai kebenaran untuk mengakses aplikasi SMKKJ KOKU. Sila hubungi Pentadbir Kokurikulum.
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)

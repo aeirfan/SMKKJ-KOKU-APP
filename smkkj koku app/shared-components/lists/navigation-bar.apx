@@ -38,7 +38,7 @@ list navigation-bar (
     )
 
     entry sign-out (
-        label: Sign Out
+        label: Log Keluar
         icon {
             imageIconCssClasses: fa-sign-out
         }

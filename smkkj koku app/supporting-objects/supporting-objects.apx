@@ -1,6 +1,45 @@
 supportingObject (
+    prerequisites {
+        systemPrivileges: [
+            createTable
+            createView
+            createTrigger
+        ]
+    }
+    installation {
+        objectNames: [
+            KOKU_STUDENT
+            KOKU_TEACHER
+            KOKU_COCURRICULAR_GROUP
+            KOKU_CLUB
+            KOKU_UNIFORMED_BODY
+            KOKU_SPORTS_TEAM
+            KOKU_STUDENT_MEMBERSHIP
+            KOKU_ACTIVITY
+            KOKU_ACTIVITY_SCHEDULE
+            KOKU_ATTENDANCE_RECORD
+            KOKU_ACHIEVEMENT
+            KOKU_PAYMENT
+            IX_KOKU_MEMBERSHIP_STUDENT
+            IX_KOKU_MEMBERSHIP_GROUP
+            IX_KOKU_GROUP_ADVISOR
+            IX_KOKU_ACTIVITY_GROUP
+            IX_KOKU_SCHEDULE_START
+            IX_KOKU_ATTENDANCE_SCHEDULE
+            IX_KOKU_ACHIEVEMENT_GROUP
+            IX_KOKU_PAYMENT_STUDENT
+            KOKU_CLUB_CATEGORY_TRG
+            KOKU_UNIFORMED_CATEGORY_TRG
+            KOKU_SPORTS_CATEGORY_TRG
+            KOKU_MEMBERSHIP_NO_OVERLAP_TRG
+            KOKU_DASHBOARD_SUMMARY_V
+            KOKU_UPCOMING_ACTIVITY_V
+        ]
+    }
     deinstall {
         scriptFile: deinstall-script.sql
     }
+    advanced {
+        includeInAppExport: autoInstall
+    }
 )
-

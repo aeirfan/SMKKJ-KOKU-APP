@@ -1,5 +1,5 @@
 app SMKKJ_KOKU_APP (
-    name: SMKKJ KOKU APP
+    name: SMKKJ KOKU
     logo {
         type: text
         text: &APP_TITLE.
@@ -40,11 +40,17 @@ app SMKKJ_KOKU_APP (
     authentication {
         scheme: @oracle-apex-accounts
     }
+    authorization {
+        scheme: @app-access-rights
+    }
     security {
-        allowBotAccess: true
+        allowBotAccess: false
+    }
+    globalization {
+        primaryLanguage: ms
     }
     runtime {
-        allowFeedback: true
+        allowFeedback: false
         compatibilityMode: 24.2
     }
     advanced {

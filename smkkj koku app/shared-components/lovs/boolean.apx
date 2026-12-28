@@ -6,13 +6,13 @@ lov boolean (
 
     entry false (
         sequence: 2
-        display: No
+        display: Tidak
         return: FALSE
     )
 
     entry true (
         sequence: 1
-        display: Yes
+        display: Ya
         return: TRUE
     )
 

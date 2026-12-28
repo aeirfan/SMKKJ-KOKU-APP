@@ -2,7 +2,7 @@ list navigation-menu (
     name: Navigation Menu
 
     entry home (
-        label: Home
+        label: Papan Pemuka
         icon {
             imageIconCssClasses: fa-home
         }

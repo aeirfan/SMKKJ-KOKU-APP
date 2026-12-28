@@ -1,0 +1,25 @@
+lov kategori-kumpulan (
+    name: KATEGORI_KUMPULAN
+    source {
+        location: staticValues
+    }
+
+    entry kelab (
+        sequence: 1
+        display: Kelab / Persatuan
+        return: KELAB
+    )
+
+    entry badan-beruniform (
+        sequence: 2
+        display: Badan Beruniform
+        return: BADAN_BERUNIFORM
+    )
+
+    entry sukan-permainan (
+        sequence: 3
+        display: Sukan / Permainan
+        return: SUKAN_PERMAINAN
+    )
+
+)

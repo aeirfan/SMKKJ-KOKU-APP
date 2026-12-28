@@ -1,0 +1,19 @@
+lov status-rekod (
+    name: STATUS_REKOD
+    source {
+        location: staticValues
+    }
+
+    entry aktif (
+        sequence: 1
+        display: Aktif
+        return: AKTIF
+    )
+
+    entry tidak-aktif (
+        sequence: 2
+        display: Tidak Aktif
+        return: TIDAK_AKTIF
+    )
+
+)

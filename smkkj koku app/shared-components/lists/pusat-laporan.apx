@@ -1,0 +1,64 @@
+list pusat-laporan (
+    name: Pusat Laporan
+
+    entry laporan-keahlian (
+        label: Laporan Keahlian
+        icon {
+            imageIconCssClasses: fa-id-card-o
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 91
+            }
+        }
+    )
+
+    entry laporan-aktiviti (
+        label: Laporan Aktiviti
+        icon {
+            imageIconCssClasses: fa-calendar-check-o
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 92
+            }
+        }
+    )
+
+    entry laporan-kehadiran (
+        label: Laporan Kehadiran
+        icon {
+            imageIconCssClasses: fa-check-square-o
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 61
+            }
+        }
+    )
+
+    entry laporan-pencapaian (
+        label: Laporan Pencapaian
+        icon {
+            imageIconCssClasses: fa-trophy
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 93
+            }
+        }
+    )
+
+)

@@ -1,0 +1,25 @@
+lov status-kehadiran (
+    name: STATUS_KEHADIRAN
+    source {
+        location: staticValues
+    }
+
+    entry hadir (
+        sequence: 1
+        display: Hadir
+        return: HADIR
+    )
+
+    entry tidak-hadir (
+        sequence: 2
+        display: Tidak Hadir
+        return: TIDAK_HADIR
+    )
+
+    entry bersebab (
+        sequence: 3
+        display: Bersebab
+        return: BERSEBAB
+    )
+
+)

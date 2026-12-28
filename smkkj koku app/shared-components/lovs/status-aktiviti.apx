@@ -1,0 +1,25 @@
+lov status-aktiviti (
+    name: STATUS_AKTIVITI
+    source {
+        location: staticValues
+    }
+
+    entry aktif (
+        sequence: 1
+        display: Aktif
+        return: AKTIF
+    )
+
+    entry selesai (
+        sequence: 2
+        display: Selesai
+        return: SELESAI
+    )
+
+    entry batal (
+        sequence: 3
+        display: Batal
+        return: BATAL
+    )
+
+)

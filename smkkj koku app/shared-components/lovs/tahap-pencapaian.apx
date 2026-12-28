@@ -1,0 +1,37 @@
+lov tahap-pencapaian (
+    name: TAHAP_PENCAPAIAN
+    source {
+        location: staticValues
+    }
+
+    entry sekolah (
+        sequence: 1
+        display: Sekolah
+        return: Sekolah
+    )
+
+    entry daerah (
+        sequence: 2
+        display: Daerah
+        return: Daerah
+    )
+
+    entry negeri (
+        sequence: 3
+        display: Negeri
+        return: Negeri
+    )
+
+    entry kebangsaan (
+        sequence: 4
+        display: Kebangsaan
+        return: Kebangsaan
+    )
+
+    entry antarabangsa (
+        sequence: 5
+        display: Antarabangsa
+        return: Antarabangsa
+    )
+
+)

@@ -1,0 +1,20 @@
+lov senarai-aktiviti (
+    name: SENARAI_AKTIVITI
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select a.activity_name || ' (' || g.group_name || ')' d,
+                   a.activity_id r
+            from KOKU_ACTIVITY a
+            join KOKU_COCURRICULAR_GROUP g on g.group_id = a.group_id
+            where a.record_status = 'AKTIF'
+              and g.record_status = 'AKTIF'
+            order by g.group_name, a.activity_name
+            ```
+    }
+    columnMapping {
+        return: R
+        display: D
+    }
+)

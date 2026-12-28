@@ -1,0 +1,345 @@
+page 11 (
+    name: Profil Murid
+    alias: PROFIL-MURID
+    title: Profil Murid
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+
+    region buttons (
+        name: Butang Tindakan
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region profil-murid (
+        name: Profil Murid
+        type: form
+        source {
+            location: localDatabase
+            tableName: KOKU_STUDENT
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P11_STUDENT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @profil-murid
+            slot: regionBody
+        }
+        source {
+            formRegion: @profil-murid
+            column: STUDENT_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P11_STUDENT_CODE (
+        type: textField
+        label {
+            label: Kod Murid
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @profil-murid
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @profil-murid
+            column: STUDENT_CODE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_STUDENT_NAME (
+        type: textField
+        label {
+            label: Nama Penuh Murid
+            alignment: right
+        }
+        layout {
+            sequence: 30
+            region: @profil-murid
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 60
+        }
+        validation {
+            valueRequired: true
+            maxLength: 150
+        }
+        source {
+            formRegion: @profil-murid
+            column: STUDENT_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_CLASS_NAME (
+        type: textField
+        label {
+            label: Kelas
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @profil-murid
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @profil-murid
+            column: CLASS_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_RECORD_STATUS (
+        type: selectList
+        label {
+            label: Status Rekod
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @status-rekod
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 50
+            region: @profil-murid
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: AKTIF
+        }
+        source {
+            formRegion: @profil-murid
+            column: RECORD_STATUS
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Batal
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Padam
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--simple
+            ]
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Adakah anda pasti mahu memadam rekod murid ini?
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P11_STUDENT_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Simpan Perubahan
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P11_STUDENT_ID
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Daftar
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P11_STUDENT_ID
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Batal Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process initialize-form-murid (
+        name: Muat Rekod Murid
+        type: formInitialization
+        formRegion: @profil-murid
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process process-form-murid (
+        name: Simpan Rekod Murid
+        type: formAutoRowProcessing
+        formRegion: @profil-murid
+        execution {
+            sequence: 10
+        }
+    )
+
+    process close-dialog (
+        name: Tutup Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: true
+        }
+        execution {
+            sequence: 50
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+)

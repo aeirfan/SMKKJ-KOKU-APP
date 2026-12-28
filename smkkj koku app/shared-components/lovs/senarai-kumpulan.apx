@@ -1,0 +1,24 @@
+lov senarai-kumpulan (
+    name: SENARAI_KUMPULAN
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select group_name || ' - ' ||
+                   case category_code
+                       when 'KELAB' then 'Kelab / Persatuan'
+                       when 'BADAN_BERUNIFORM' then 'Badan Beruniform'
+                       when 'SUKAN_PERMAINAN' then 'Sukan / Permainan'
+                       else category_code
+                   end d,
+                   group_id r
+            from KOKU_COCURRICULAR_GROUP
+            where record_status = 'AKTIF'
+            order by category_code, group_name
+            ```
+    }
+    columnMapping {
+        return: R
+        display: D
+    }
+)

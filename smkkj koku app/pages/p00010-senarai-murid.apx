@@ -1,0 +1,222 @@
+page 10 (
+    name: Senarai Murid
+    alias: SENARAI-MURID
+    title: Senarai Murid
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region senarai-murid (
+        name: Senarai Murid
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select student_id,
+                       student_code,
+                       student_name,
+                       class_name,
+                       case record_status
+                           when 'AKTIF' then 'Aktif'
+                           when 'TIDAK_AKTIF' then 'Tidak Aktif'
+                           else record_status
+                       end as status_paparan,
+                       created_at
+                from KOKU_STUDENT
+                order by student_name
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 11
+                items: {
+                    P11_STUDENT_ID: \#STUDENT_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            authorizationScheme: @administration-rights
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Tiada rekod murid ditemui.
+        }
+        actionsMenu {
+            subscription: false
+        }
+
+        column STUDENT_ID (
+            type: hidden
+            heading {
+                heading: ID Murid
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column STUDENT_CODE (
+            type: plainText
+            heading {
+                heading: Kod Murid
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STUDENT_NAME (
+            type: plainText
+            heading {
+                heading: Nama Penuh
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column CLASS_NAME (
+            type: plainText
+            heading {
+                heading: Kelas
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STATUS_PAPARAN (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column CREATED_AT (
+            type: plainText
+            heading {
+                heading: Tarikh Dicipta
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: timestamp
+            }
+        )
+
+    )
+
+    button daftar-murid (
+        buttonName: CREATE
+        label: Daftar Murid
+        layout {
+            sequence: 10
+            region: @senarai-murid
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 11
+                clearCache: 11
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    dynamicAction dialog-closed-refresh (
+        name: Segar Semula Selepas Dialog Ditutup
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @senarai-murid
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @senarai-murid
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

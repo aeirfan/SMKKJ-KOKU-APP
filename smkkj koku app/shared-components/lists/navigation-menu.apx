@@ -16,5 +16,181 @@ list navigation-menu (
         }
     )
 
-)
+    entry murid (
+        label: Murid
+        icon {
+            imageIconCssClasses: fa-graduation-cap
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 10
+            }
+        }
+        security {
+            authorizationScheme: @advisor-or-admin-rights
+        }
+    )
 
+    entry guru (
+        label: Guru
+        icon {
+            imageIconCssClasses: fa-user-circle
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 20
+            }
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    entry kumpulan-kokurikulum (
+        label: Kumpulan Kokurikulum
+        icon {
+            imageIconCssClasses: fa-sitemap
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 30
+            }
+        }
+        security {
+            authorizationScheme: @advisor-or-admin-rights
+        }
+    )
+
+    entry keahlian (
+        label: Keahlian
+        icon {
+            imageIconCssClasses: fa-id-card-o
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 40
+            }
+        }
+        security {
+            authorizationScheme: @advisor-or-admin-rights
+        }
+    )
+
+    entry aktiviti (
+        label: Aktiviti
+        icon {
+            imageIconCssClasses: fa-flag
+        }
+        layout {
+            sequence: 60
+        }
+        link {
+            target: {
+                page: 50
+            }
+        }
+        security {
+            authorizationScheme: @advisor-or-admin-rights
+        }
+    )
+
+    entry kalendar-jadual (
+        label: Kalendar & Jadual
+        icon {
+            imageIconCssClasses: fa-calendar
+        }
+        layout {
+            sequence: 70
+        }
+        link {
+            target: {
+                page: 52
+            }
+        }
+        security {
+            authorizationScheme: @advisor-or-admin-rights
+        }
+    )
+
+    entry rekod-kehadiran (
+        label: Rekod Kehadiran
+        icon {
+            imageIconCssClasses: fa-check-square-o
+        }
+        layout {
+            sequence: 80
+        }
+        link {
+            target: {
+                page: 60
+            }
+        }
+        security {
+            authorizationScheme: @advisor-or-admin-rights
+        }
+    )
+
+    entry pencapaian (
+        label: Pencapaian
+        icon {
+            imageIconCssClasses: fa-trophy
+        }
+        layout {
+            sequence: 90
+        }
+        link {
+            target: {
+                page: 70
+            }
+        }
+        security {
+            authorizationScheme: @advisor-or-admin-rights
+        }
+    )
+
+    entry pusat-laporan (
+        label: Pusat Laporan
+        icon {
+            imageIconCssClasses: fa-file-text-o
+        }
+        layout {
+            sequence: 100
+        }
+        link {
+            target: {
+                page: 90
+            }
+        }
+    )
+
+    entry pentadbiran (
+        label: Pentadbiran
+        icon {
+            imageIconCssClasses: fa-cog
+        }
+        layout {
+            sequence: 110
+        }
+        link {
+            target: {
+                page: 100
+            }
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+)

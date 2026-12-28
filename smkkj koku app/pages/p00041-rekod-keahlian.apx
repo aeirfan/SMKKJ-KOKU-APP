@@ -1,0 +1,466 @@
+page 41 (
+    name: Rekod Keahlian
+    alias: REKOD-KEAHLIAN
+    title: Rekod Keahlian
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+
+    region buttons (
+        name: Butang Tindakan
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region rekod-keahlian (
+        name: Rekod Keahlian Murid
+        type: form
+        source {
+            location: localDatabase
+            tableName: KOKU_STUDENT_MEMBERSHIP
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P41_MEMBERSHIP_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @rekod-keahlian
+            slot: regionBody
+        }
+        source {
+            formRegion: @rekod-keahlian
+            column: MEMBERSHIP_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P41_STUDENT_ID (
+        type: selectList
+        label {
+            label: Murid
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @senarai-murid
+            displayExtraValues: false
+            displayNullValue: true
+            nullDisplayValue: - Pilih Murid -
+        }
+        layout {
+            sequence: 20
+            region: @rekod-keahlian
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @rekod-keahlian
+            column: STUDENT_ID
+            dataType: number
+        }
+    )
+
+    pageItem P41_GROUP_ID (
+        type: selectList
+        label {
+            label: Kumpulan Kokurikulum
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @senarai-kumpulan
+            displayExtraValues: false
+            displayNullValue: true
+            nullDisplayValue: - Pilih Kumpulan -
+        }
+        layout {
+            sequence: 30
+            region: @rekod-keahlian
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @rekod-keahlian
+            column: GROUP_ID
+            dataType: number
+        }
+    )
+
+    pageItem P41_MEMBERSHIP_START (
+        type: datePicker
+        label {
+            label: Tarikh Mula
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @rekod-keahlian
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: YYYY-MM-DD
+            width: 32
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @rekod-keahlian
+            column: MEMBERSHIP_START
+            dataType: date
+        }
+    )
+
+    pageItem P41_MEMBERSHIP_END (
+        type: datePicker
+        label {
+            label: Tarikh Tamat
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @rekod-keahlian
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: YYYY-MM-DD
+            width: 32
+        }
+        source {
+            formRegion: @rekod-keahlian
+            column: MEMBERSHIP_END
+            dataType: date
+        }
+    )
+
+    pageItem P41_RECORD_STATUS (
+        type: selectList
+        label {
+            label: Status Keahlian
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @status-keahlian
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 60
+            region: @rekod-keahlian
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: AKTIF
+        }
+        source {
+            formRegion: @rekod-keahlian
+            column: RECORD_STATUS
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Batal
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Padam
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--simple
+            ]
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Adakah anda pasti mahu memadam rekod keahlian ini?
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P41_MEMBERSHIP_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Simpan Perubahan
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P41_MEMBERSHIP_ID
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Daftar
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P41_MEMBERSHIP_ID
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Batal Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation semak-tarikh-keahlian (
+        name: Semak Julat Tarikh Keahlian
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                if :P41_MEMBERSHIP_END is null or :P41_MEMBERSHIP_START is null then
+                    return true;
+                end if;
+                return to_date(:P41_MEMBERSHIP_END, 'YYYY-MM-DD') >= to_date(:P41_MEMBERSHIP_START, 'YYYY-MM-DD');
+                ```
+        }
+        error {
+            errorMessage: Tarikh tamat tidak boleh mendahului tarikh mula keahlian.
+            displayLocation: inlineWithFieldAndInNotification
+            associatedItem: @P41_MEMBERSHIP_END
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
+        }
+    )
+
+    validation semak-pertindihan-keahlian (
+        name: Semak Pertindihan Keahlian Dalam Kategori Sama
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_cat   KOKU_COCURRICULAR_GROUP.CATEGORY_CODE%TYPE;
+                    l_cnt   pls_integer;
+                    l_start date;
+                    l_end   date;
+                begin
+                    if :P41_RECORD_STATUS = 'BATAL'
+                       or :P41_STUDENT_ID is null
+                       or :P41_GROUP_ID is null
+                       or :P41_MEMBERSHIP_START is null then
+                        return true;
+                    end if;
+
+                    l_start := to_date(:P41_MEMBERSHIP_START, 'YYYY-MM-DD');
+                    l_end   := nvl(to_date(:P41_MEMBERSHIP_END, 'YYYY-MM-DD'), date '9999-12-31');
+
+                    select category_code
+                      into l_cat
+                      from KOKU_COCURRICULAR_GROUP
+                     where group_id = to_number(:P41_GROUP_ID);
+
+                    select count(*)
+                      into l_cnt
+                      from KOKU_STUDENT_MEMBERSHIP m
+                      join KOKU_COCURRICULAR_GROUP g on g.group_id = m.group_id
+                     where m.student_id = to_number(:P41_STUDENT_ID)
+                       and g.category_code = l_cat
+                       and m.record_status <> 'BATAL'
+                       and (:P41_MEMBERSHIP_ID is null or m.membership_id <> to_number(:P41_MEMBERSHIP_ID))
+                       and m.membership_start <= l_end
+                       and l_start <= nvl(m.membership_end, date '9999-12-31');
+
+                    return l_cnt = 0;
+                exception
+                    when others then
+                        return true;
+                end;
+                ```
+        }
+        error {
+            errorMessage: Tempoh keahlian murid bertindih dalam kategori kokurikulum yang sama.
+            displayLocation: inlineInNotification
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
+        }
+    )
+
+    process initialize-form-keahlian (
+        name: Muat Rekod Keahlian
+        type: formInitialization
+        formRegion: @rekod-keahlian
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+    process process-form-keahlian (
+        name: Simpan Rekod Keahlian
+        type: formAutoRowProcessing
+        formRegion: @rekod-keahlian
+        execution {
+            sequence: 10
+        }
+    )
+
+    process close-dialog (
+        name: Tutup Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: true
+        }
+        execution {
+            sequence: 50
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+)

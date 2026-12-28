@@ -1,0 +1,19 @@
+lov senarai-jadual (
+    name: SENARAI_JADUAL
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select g.group_name || ' - ' || a.activity_name || ' (' || to_char(s.starts_at, 'DD-MM-YYYY HH24:MI') || ')' d,
+                   s.schedule_id r
+            from KOKU_ACTIVITY_SCHEDULE s
+            join KOKU_ACTIVITY a on a.activity_id = s.activity_id
+            join KOKU_COCURRICULAR_GROUP g on g.group_id = s.group_id
+            order by s.starts_at desc
+            ```
+    }
+    columnMapping {
+        return: R
+        display: D
+    }
+)

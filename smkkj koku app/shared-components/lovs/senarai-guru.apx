@@ -1,0 +1,18 @@
+lov senarai-guru (
+    name: SENARAI_GURU
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select teacher_name || case when staff_code is not null then ' (' || staff_code || ')' end d,
+                   teacher_id r
+            from KOKU_TEACHER
+            where record_status = 'AKTIF'
+            order by teacher_name
+            ```
+    }
+    columnMapping {
+        return: R
+        display: D
+    }
+)

@@ -1,0 +1,25 @@
+lov status-keahlian (
+    name: STATUS_KEAHLIAN
+    source {
+        location: staticValues
+    }
+
+    entry aktif (
+        sequence: 1
+        display: Aktif
+        return: AKTIF
+    )
+
+    entry tamat (
+        sequence: 2
+        display: Tamat
+        return: TAMAT
+    )
+
+    entry batal (
+        sequence: 3
+        display: Batal
+        return: BATAL
+    )
+
+)

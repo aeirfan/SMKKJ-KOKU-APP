@@ -1,0 +1,40 @@
+list pentadbiran (
+    name: Pentadbiran
+
+    entry akaun-pengguna (
+        label: Akaun Pengguna
+        icon {
+            imageIconCssClasses: fa-users
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 101
+            }
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    entry aktiviti-pengguna (
+        label: Aktiviti Pengguna
+        icon {
+            imageIconCssClasses: fa-history
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 103
+            }
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+)

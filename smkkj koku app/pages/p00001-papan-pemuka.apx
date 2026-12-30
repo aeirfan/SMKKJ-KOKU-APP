@@ -1,6 +1,6 @@
 page 1 (
     name: Papan Pemuka
-    alias: PAPAN_PEMUKA
+    alias: PAPAN-PEMUKA
     title: Papan Pemuka
     appearance {
         pageTemplate: @/standard

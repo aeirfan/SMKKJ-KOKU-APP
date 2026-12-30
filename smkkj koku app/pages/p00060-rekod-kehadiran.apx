@@ -74,6 +74,7 @@ page 60 (
                 join KOKU_STUDENT_MEMBERSHIP m on m.membership_id = r.membership_id
                 join KOKU_STUDENT s on s.student_id = m.student_id
                 where r.schedule_id = to_number(:P60_SCHEDULE_ID)
+                  and KOKU_SECURITY_PKG.can_manage_group(r.group_id) = 'Y'
                 order by s.student_name
                 ```
             pageItemsToSubmit: P60_SCHEDULE_ID
@@ -250,6 +251,7 @@ page 60 (
                 join KOKU_STUDENT s on s.student_id = m.student_id
                 join KOKU_ACTIVITY_SCHEDULE sch on sch.group_id = m.group_id
                 where sch.schedule_id = to_number(:P60_SCHEDULE_ID)
+                  and KOKU_SECURITY_PKG.can_manage_group(sch.group_id) = 'Y'
                   and m.record_status = 'AKTIF'
                   and not exists (
                       select 1
@@ -451,6 +453,8 @@ page 60 (
                       from KOKU_ACTIVITY_SCHEDULE
                      where schedule_id = to_number(:P60_SCHEDULE_ID);
 
+                    KOKU_SECURITY_PKG.assert_can_manage_group(l_group_id);
+
                     insert into KOKU_ATTENDANCE_RECORD (
                         membership_id,
                         schedule_id,
@@ -472,6 +476,8 @@ page 60 (
                 exception
                     when dup_val_on_index then
                         raise_application_error(-20010, 'Kehadiran bagi ahli dan jadual ini telah direkodkan.');
+                    when no_data_found then
+                        KOKU_SECURITY_PKG.assert_can_manage_group(null);
                     when others then
                         if sqlcode = -2291 then
                             raise_application_error(-20011, 'Keahlian dan jadual mesti daripada kumpulan kokurikulum yang sama.');
@@ -510,6 +516,8 @@ page 60 (
                       from KOKU_ACTIVITY_SCHEDULE
                      where schedule_id = to_number(:P60_SCHEDULE_ID);
 
+                    KOKU_SECURITY_PKG.assert_can_manage_group(l_group_id);
+
                     insert into KOKU_ATTENDANCE_RECORD (
                         membership_id,
                         schedule_id,
@@ -531,6 +539,9 @@ page 60 (
                             where r.membership_id = m.membership_id
                               and r.schedule_id = to_number(:P60_SCHEDULE_ID)
                        );
+                exception
+                    when no_data_found then
+                        KOKU_SECURITY_PKG.assert_can_manage_group(null);
                 end;
                 ```
         }

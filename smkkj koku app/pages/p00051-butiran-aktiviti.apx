@@ -286,6 +286,42 @@ page 51 (
 
     )
 
+    process semak-akses-muat-aktiviti (
+        name: Semak Akses Muat Aktiviti
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_group_id KOKU_ACTIVITY.GROUP_ID%TYPE;
+                begin
+                    select group_id
+                      into l_group_id
+                      from KOKU_ACTIVITY
+                     where activity_id = to_number(:P51_ACTIVITY_ID);
+
+                    KOKU_SECURITY_PKG.assert_can_manage_group(l_group_id);
+                exception
+                    when no_data_found then
+                        if KOKU_SECURITY_PKG.is_admin = 'N' then
+                            KOKU_SECURITY_PKG.assert_can_manage_group(null);
+                        end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 5
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 9005104
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P51_ACTIVITY_ID
+        }
+    )
+
     process initialize-form-aktiviti (
         name: Muat Rekod Aktiviti
         type: formInitialization
@@ -296,6 +332,47 @@ page 51 (
         }
         advanced {
             executionMappingIdentifier: 9005101
+        }
+    )
+
+    process semak-akses-simpan-aktiviti (
+        name: Semak Akses Simpan Aktiviti
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_existing_group_id KOKU_ACTIVITY.GROUP_ID%TYPE;
+                begin
+                    if :REQUEST in ('CREATE', 'SAVE') then
+                        KOKU_SECURITY_PKG.assert_can_manage_group(to_number(:P51_GROUP_ID));
+                    end if;
+
+                    if :REQUEST in ('SAVE', 'DELETE') and :P51_ACTIVITY_ID is not null then
+                        begin
+                            select group_id
+                              into l_existing_group_id
+                              from KOKU_ACTIVITY
+                             where activity_id = to_number(:P51_ACTIVITY_ID);
+                        exception
+                            when no_data_found then
+                                l_existing_group_id := null;
+                        end;
+
+                        KOKU_SECURITY_PKG.assert_can_manage_group(l_existing_group_id);
+                    end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 5
+        }
+        advanced {
+            executionMappingIdentifier: 9005105
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
         }
     )
 

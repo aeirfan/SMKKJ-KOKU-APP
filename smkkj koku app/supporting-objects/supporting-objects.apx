@@ -4,6 +4,7 @@ supportingObject (
             createTable
             createView
             createTrigger
+            createProcedure
         ]
     }
     installation {
@@ -32,6 +33,7 @@ supportingObject (
             KOKU_UNIFORMED_CATEGORY_TRG
             KOKU_SPORTS_CATEGORY_TRG
             KOKU_MEMBERSHIP_NO_OVERLAP_TRG
+            KOKU_SECURITY_PKG
             KOKU_DASHBOARD_SUMMARY_V
             KOKU_UPCOMING_ACTIVITY_V
         ]

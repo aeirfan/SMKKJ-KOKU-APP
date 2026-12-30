@@ -44,6 +44,7 @@ page 20 (
                 select t.teacher_id,
                        t.ic_number,
                        t.teacher_name,
+                       t.apex_username,
                        (select count(*)
                         from KOKU_COCURRICULAR_GROUP g
                         where g.advisor_teacher_id = t.teacher_id
@@ -123,6 +124,19 @@ page 20 (
             }
             layout {
                 sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column APEX_USERNAME (
+            type: plainText
+            heading {
+                heading: Nama Pengguna APEX
+            }
+            layout {
+                sequence: 35
             }
             source {
                 dataType: varchar2

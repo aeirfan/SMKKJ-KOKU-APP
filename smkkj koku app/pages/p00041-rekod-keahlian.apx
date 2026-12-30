@@ -429,6 +429,42 @@ page 41 (
         }
     )
 
+    process semak-akses-muat-keahlian (
+        name: Semak Akses Muat Keahlian
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_group_id KOKU_STUDENT_MEMBERSHIP.GROUP_ID%TYPE;
+                begin
+                    select group_id
+                      into l_group_id
+                      from KOKU_STUDENT_MEMBERSHIP
+                     where membership_id = to_number(:P41_MEMBERSHIP_ID);
+
+                    KOKU_SECURITY_PKG.assert_can_manage_group(l_group_id);
+                exception
+                    when no_data_found then
+                        if KOKU_SECURITY_PKG.is_admin = 'N' then
+                            KOKU_SECURITY_PKG.assert_can_manage_group(null);
+                        end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 5
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 9004104
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P41_MEMBERSHIP_ID
+        }
+    )
+
     process initialize-form-keahlian (
         name: Muat Rekod Keahlian
         type: formInitialization
@@ -439,6 +475,47 @@ page 41 (
         }
         advanced {
             executionMappingIdentifier: 9004101
+        }
+    )
+
+    process semak-akses-simpan-keahlian (
+        name: Semak Akses Simpan Keahlian
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_existing_group_id KOKU_STUDENT_MEMBERSHIP.GROUP_ID%TYPE;
+                begin
+                    if :REQUEST in ('CREATE', 'SAVE') then
+                        KOKU_SECURITY_PKG.assert_can_manage_group(to_number(:P41_GROUP_ID));
+                    end if;
+
+                    if :REQUEST in ('SAVE', 'DELETE') and :P41_MEMBERSHIP_ID is not null then
+                        begin
+                            select group_id
+                              into l_existing_group_id
+                              from KOKU_STUDENT_MEMBERSHIP
+                             where membership_id = to_number(:P41_MEMBERSHIP_ID);
+                        exception
+                            when no_data_found then
+                                l_existing_group_id := null;
+                        end;
+
+                        KOKU_SECURITY_PKG.assert_can_manage_group(l_existing_group_id);
+                    end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 5
+        }
+        advanced {
+            executionMappingIdentifier: 9004105
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
         }
     )
 

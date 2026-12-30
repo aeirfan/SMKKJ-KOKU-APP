@@ -9,6 +9,7 @@ lov senarai-jadual (
             from KOKU_ACTIVITY_SCHEDULE s
             join KOKU_ACTIVITY a on a.activity_id = s.activity_id
             join KOKU_COCURRICULAR_GROUP g on g.group_id = s.group_id
+            where KOKU_SECURITY_PKG.can_manage_group(s.group_id) = 'Y'
             order by s.starts_at desc
             ```
     }

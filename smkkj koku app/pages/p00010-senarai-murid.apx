@@ -52,6 +52,7 @@ page 10 (
                        end as status_paparan,
                        created_at
                 from KOKU_STUDENT
+                where KOKU_SECURITY_PKG.can_view_student(student_id) = 'Y'
                 order by student_name
                 ```
         }

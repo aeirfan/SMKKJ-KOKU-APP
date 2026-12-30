@@ -61,6 +61,7 @@ page 30 (
                        end as status_paparan
                 from KOKU_COCURRICULAR_GROUP g
                 left join KOKU_TEACHER t on t.teacher_id = g.advisor_teacher_id
+                where KOKU_SECURITY_PKG.can_view_group(g.group_id) = 'Y'
                 order by g.category_code, g.group_name
                 ```
         }

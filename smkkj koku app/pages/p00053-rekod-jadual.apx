@@ -353,6 +353,42 @@ page 53 (
         }
     )
 
+    process semak-akses-muat-jadual (
+        name: Semak Akses Muat Jadual
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_group_id KOKU_ACTIVITY_SCHEDULE.GROUP_ID%TYPE;
+                begin
+                    select group_id
+                      into l_group_id
+                      from KOKU_ACTIVITY_SCHEDULE
+                     where schedule_id = to_number(:P53_SCHEDULE_ID);
+
+                    KOKU_SECURITY_PKG.assert_can_manage_group(l_group_id);
+                exception
+                    when no_data_found then
+                        if KOKU_SECURITY_PKG.is_admin = 'N' then
+                            KOKU_SECURITY_PKG.assert_can_manage_group(null);
+                        end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 5
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 9005305
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P53_SCHEDULE_ID
+        }
+    )
+
     process initialize-form-jadual (
         name: Muat Rekod Jadual
         type: formInitialization
@@ -366,16 +402,60 @@ page 53 (
         }
     )
 
+    process semak-akses-jadual-sedia-ada (
+        name: Semak Akses Jadual Sedia Ada
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_existing_group_id KOKU_ACTIVITY_SCHEDULE.GROUP_ID%TYPE;
+                begin
+                    if :P53_SCHEDULE_ID is not null then
+                        begin
+                            select group_id
+                              into l_existing_group_id
+                              from KOKU_ACTIVITY_SCHEDULE
+                             where schedule_id = to_number(:P53_SCHEDULE_ID);
+                        exception
+                            when no_data_found then
+                                l_existing_group_id := null;
+                        end;
+
+                        KOKU_SECURITY_PKG.assert_can_manage_group(l_existing_group_id);
+                    end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 4
+        }
+        advanced {
+            executionMappingIdentifier: 9005306
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,DELETE
+        }
+    )
+
     process tetapkan-kumpulan-jadual (
         name: Tetapkan ID Kumpulan Dari Aktiviti
         type: executeCode
         source {
             plsqlCode:
                 ```plsql
-                select group_id
-                  into :P53_GROUP_ID
-                  from KOKU_ACTIVITY
-                 where activity_id = to_number(:P53_ACTIVITY_ID);
+                begin
+                    select group_id
+                      into :P53_GROUP_ID
+                      from KOKU_ACTIVITY
+                     where activity_id = to_number(:P53_ACTIVITY_ID);
+
+                    KOKU_SECURITY_PKG.assert_can_manage_group(to_number(:P53_GROUP_ID));
+                exception
+                    when no_data_found then
+                        KOKU_SECURITY_PKG.assert_can_manage_group(null);
+                end;
                 ```
         }
         execution {

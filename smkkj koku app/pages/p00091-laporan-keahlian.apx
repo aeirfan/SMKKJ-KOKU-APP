@@ -65,6 +65,7 @@ page 91 (
                 join KOKU_STUDENT s on s.student_id = m.student_id
                 join KOKU_COCURRICULAR_GROUP g on g.group_id = m.group_id
                 left join KOKU_TEACHER t on t.teacher_id = g.advisor_teacher_id
+                where KOKU_SECURITY_PKG.can_view_group(m.group_id) = 'Y'
                 order by g.category_code, g.group_name, s.student_name, m.membership_start desc
                 ```
         }

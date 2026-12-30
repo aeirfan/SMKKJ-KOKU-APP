@@ -14,6 +14,7 @@ lov senarai-kumpulan (
                    group_id r
             from KOKU_COCURRICULAR_GROUP
             where record_status = 'AKTIF'
+              and KOKU_SECURITY_PKG.can_manage_group(group_id) = 'Y'
             order by category_code, group_name
             ```
     }

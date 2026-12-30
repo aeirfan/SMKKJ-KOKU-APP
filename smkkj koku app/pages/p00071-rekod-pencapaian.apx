@@ -120,6 +120,7 @@ page 71 (
                 from KOKU_STUDENT_MEMBERSHIP m
                 join KOKU_STUDENT s on s.student_id = m.student_id
                 where m.group_id = to_number(:P71_GROUP_ID)
+                  and KOKU_SECURITY_PKG.can_manage_group(m.group_id) = 'Y'
                   and m.record_status <> 'BATAL'
                 order by s.student_name
                 ```
@@ -380,6 +381,42 @@ page 71 (
 
     )
 
+    process semak-akses-muat-pencapaian (
+        name: Semak Akses Muat Pencapaian
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_group_id KOKU_ACHIEVEMENT.GROUP_ID%TYPE;
+                begin
+                    select group_id
+                      into l_group_id
+                      from KOKU_ACHIEVEMENT
+                     where achievement_id = to_number(:P71_ACHIEVEMENT_ID);
+
+                    KOKU_SECURITY_PKG.assert_can_manage_group(l_group_id);
+                exception
+                    when no_data_found then
+                        if KOKU_SECURITY_PKG.is_admin = 'N' then
+                            KOKU_SECURITY_PKG.assert_can_manage_group(null);
+                        end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 5
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 9007104
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P71_ACHIEVEMENT_ID
+        }
+    )
+
     process initialize-form-pencapaian (
         name: Muat Rekod Pencapaian
         type: formInitialization
@@ -390,6 +427,47 @@ page 71 (
         }
         advanced {
             executionMappingIdentifier: 9007101
+        }
+    )
+
+    process semak-akses-simpan-pencapaian (
+        name: Semak Akses Simpan Pencapaian
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_existing_group_id KOKU_ACHIEVEMENT.GROUP_ID%TYPE;
+                begin
+                    if :REQUEST in ('CREATE', 'SAVE') then
+                        KOKU_SECURITY_PKG.assert_can_manage_group(to_number(:P71_GROUP_ID));
+                    end if;
+
+                    if :REQUEST in ('SAVE', 'DELETE') and :P71_ACHIEVEMENT_ID is not null then
+                        begin
+                            select group_id
+                              into l_existing_group_id
+                              from KOKU_ACHIEVEMENT
+                             where achievement_id = to_number(:P71_ACHIEVEMENT_ID);
+                        exception
+                            when no_data_found then
+                                l_existing_group_id := null;
+                        end;
+
+                        KOKU_SECURITY_PKG.assert_can_manage_group(l_existing_group_id);
+                    end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 5
+        }
+        advanced {
+            executionMappingIdentifier: 9007105
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
         }
     )
 

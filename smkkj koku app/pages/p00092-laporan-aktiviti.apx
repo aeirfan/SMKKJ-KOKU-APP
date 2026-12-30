@@ -69,6 +69,7 @@ page 92 (
                 from KOKU_ACTIVITY_SCHEDULE sch
                 join KOKU_ACTIVITY a on a.activity_id = sch.activity_id
                 join KOKU_COCURRICULAR_GROUP g on g.group_id = sch.group_id
+                where KOKU_SECURITY_PKG.can_view_group(sch.group_id) = 'Y'
                 order by sch.starts_at desc, g.group_name
                 ```
         }

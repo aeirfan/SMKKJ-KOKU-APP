@@ -1,14 +1,14 @@
 -- ============================================================================
--- SMKKJ KOKU â€” Schema Teardown Script (03_DROP_ALL.sql)
+-- SMKKJ KOKU — Schema Teardown Script (03_DROP_ALL.sql)
 -- ============================================================================
--- WARNING: DESTRUCTIVE â€” DEV / STAGING RESET ONLY!
+-- WARNING: DESTRUCTIVE — DEV / STAGING RESET ONLY!
 --          Before running, confirm you are connected to the intended schema,
 --          verify backups exist, and check no active sessions hold locks.
 --
 -- Safety : Drops objects in strict dependency order WITHOUT permanent removal
 --          so Oracle Recycle Bin recovery remains available when enabled.
--- Idempotent : Ignores ORA-00942 (table/view missing) and ORA-04080
---              (trigger missing); re-raises all other errors.
+-- Idempotent : Ignores ORA-00942 (table/view missing), ORA-04043 (package
+--              missing), and ORA-04080 (trigger missing); re-raises all others.
 -- ============================================================================
 
 DECLARE
@@ -17,7 +17,7 @@ DECLARE
         EXECUTE IMMEDIATE p_sql;
     EXCEPTION
         WHEN OTHERS THEN
-            IF SQLCODE IN (-942, -4080) THEN
+            IF SQLCODE IN (-942, -4043, -4080) THEN
                 NULL; -- Object does not exist; safe to continue.
             ELSE
                 RAISE;
@@ -28,13 +28,16 @@ BEGIN
     safe_drop('DROP VIEW KOKU_UPCOMING_ACTIVITY_V');
     safe_drop('DROP VIEW KOKU_DASHBOARD_SUMMARY_V');
 
-    -- 2. Triggers
+    -- 2. Packages
+    safe_drop('DROP PACKAGE KOKU_SECURITY_PKG');
+
+    -- 3. Triggers
     safe_drop('DROP TRIGGER KOKU_MEMBERSHIP_NO_OVERLAP_TRG');
     safe_drop('DROP TRIGGER KOKU_SPORTS_CATEGORY_TRG');
     safe_drop('DROP TRIGGER KOKU_UNIFORMED_CATEGORY_TRG');
     safe_drop('DROP TRIGGER KOKU_CLUB_CATEGORY_TRG');
 
-    -- 3. Child & Transactional Tables (reverse dependency order)
+    -- 4. Child & Transactional Tables (reverse dependency order)
     safe_drop('DROP TABLE KOKU_PAYMENT');
     safe_drop('DROP TABLE KOKU_ACHIEVEMENT');
     safe_drop('DROP TABLE KOKU_ATTENDANCE_RECORD');
@@ -42,12 +45,12 @@ BEGIN
     safe_drop('DROP TABLE KOKU_ACTIVITY');
     safe_drop('DROP TABLE KOKU_STUDENT_MEMBERSHIP');
 
-    -- 4. Category Subtype Tables
+    -- 5. Category Subtype Tables
     safe_drop('DROP TABLE KOKU_SPORTS_TEAM');
     safe_drop('DROP TABLE KOKU_UNIFORMED_BODY');
     safe_drop('DROP TABLE KOKU_CLUB');
 
-    -- 5. Parent Master Tables
+    -- 6. Parent Master Tables
     safe_drop('DROP TABLE KOKU_COCURRICULAR_GROUP');
     safe_drop('DROP TABLE KOKU_TEACHER');
     safe_drop('DROP TABLE KOKU_STUDENT');

@@ -24,6 +24,33 @@ page 1 (
         }
     )
 
+    region notis-tiada-kumpulan (
+        name: Akaun Guru Belum Dipautkan
+        type: staticContent
+        source {
+            htmlCode: Akaun anda belum dipautkan kepada rekod guru atau kumpulan kokurikulum aktif. Sila hubungi Pentadbir Kokurikulum untuk memautkan Nama Pengguna APEX anda di halaman Profil Guru.
+        }
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--colorBG
+                t-Alert--horizontal
+                t-Alert--defaultIcons
+                t-Alert--warning
+                t-Alert--accessibleHeading
+            ]
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: KOKU_SECURITY_PKG.is_unlinked_advisor = 'Y'
+        }
+    )
+
     region ringkasan-kokurikulum (
         name: Ringkasan Kokurikulum
         type: cards
@@ -45,9 +72,6 @@ page 1 (
         appearance {
             template: @/cards-container
             templateOptions: #DEFAULT#
-        }
-        security {
-            authorizationScheme: @administration-rights
         }
         title {
             column: METRIC_LABEL
@@ -73,7 +97,6 @@ page 1 (
         }
         security {
             escapeSpecialChars: false
-            authorizationScheme: @administration-rights
         }
         chart {
             type: pie
@@ -108,6 +131,7 @@ page 1 (
                     from KOKU_STUDENT_MEMBERSHIP m
                     join KOKU_COCURRICULAR_GROUP g on g.group_id = m.group_id
                     where m.record_status = 'AKTIF'
+                      and KOKU_SECURITY_PKG.can_view_group(m.group_id) = 'Y'
                     group by g.category_code
                     order by 2 desc
                     ```
@@ -143,7 +167,6 @@ page 1 (
         }
         security {
             escapeSpecialChars: false
-            authorizationScheme: @administration-rights
         }
         chart {
             type: pie
@@ -176,6 +199,7 @@ page 1 (
                            end as label,
                            count(*) as value
                     from KOKU_ATTENDANCE_RECORD r
+                    where KOKU_SECURITY_PKG.can_view_group(r.group_id) = 'Y'
                     group by r.attendance_status
                     order by 2 desc
                     ```
@@ -210,7 +234,6 @@ page 1 (
         }
         security {
             escapeSpecialChars: false
-            authorizationScheme: @administration-rights
         }
         performance {
             lazyLoading: true
@@ -235,6 +258,7 @@ page 1 (
                       on m.group_id = g.group_id
                      and m.record_status = 'AKTIF'
                     where g.record_status = 'AKTIF'
+                      and KOKU_SECURITY_PKG.can_view_group(g.group_id) = 'Y'
                     group by g.group_name
                     order by 2 desc, g.group_name
                     ```

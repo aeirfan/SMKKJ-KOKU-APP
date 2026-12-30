@@ -61,6 +61,7 @@ page 50 (
                        end as status_paparan
                 from KOKU_ACTIVITY a
                 join KOKU_COCURRICULAR_GROUP g on g.group_id = a.group_id
+                where KOKU_SECURITY_PKG.can_view_group(a.group_id) = 'Y'
                 order by g.group_name, a.activity_name
                 ```
         }

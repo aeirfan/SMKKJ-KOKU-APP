@@ -10,6 +10,7 @@ lov senarai-aktiviti (
             join KOKU_COCURRICULAR_GROUP g on g.group_id = a.group_id
             where a.record_status = 'AKTIF'
               and g.record_status = 'AKTIF'
+              and KOKU_SECURITY_PKG.can_manage_group(a.group_id) = 'Y'
             order by g.group_name, a.activity_name
             ```
     }

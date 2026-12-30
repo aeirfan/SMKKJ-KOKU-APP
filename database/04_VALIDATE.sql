@@ -111,8 +111,8 @@ BEGIN
     SAVEPOINT sp_koku_validate;
 
     BEGIN
-        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_STUDENT (STUDENT_CODE, STUDENT_NAME, CLASS_NAME)
-        VALUES ('__VAL_S1', 'Validation Student', '4 Val')
+        INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_STUDENT (IC_NUMBER, STUDENT_NAME, CLASS_NAME)
+        VALUES ('100101-10-0991', 'Validation Student', '4 Val')
         RETURNING STUDENT_ID INTO v_student_id;
 
         INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_COCURRICULAR_GROUP (GROUP_NAME, CATEGORY_CODE)
@@ -259,6 +259,32 @@ BEGIN
                 ELSE
                     record_fail('Test 6b: Invalid schedule time range rejected', 'unexpected SQLCODE ' || SQLCODE);
                 END IF;
+        END;
+
+        -- Test 7a: Invalid IC_NUMBER format must fail with -2290
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_STUDENT (IC_NUMBER, STUDENT_NAME, CLASS_NAME)
+            VALUES ('12345', 'Invalid IC Student', '4 Val');
+            record_fail('Test 7a: Invalid IC_NUMBER format rejected', 'insert unexpectedly succeeded');
+        EXCEPTION
+            WHEN OTHERS THEN
+                IF SQLCODE = -2290 THEN
+                    record_pass('Test 7a: Invalid IC_NUMBER format rejected (-2290)');
+                ELSE
+                    record_fail('Test 7a: Invalid IC_NUMBER format rejected', 'unexpected SQLCODE ' || SQLCODE);
+                END IF;
+        END;
+
+        -- Test 7b: Duplicate IC_NUMBER must fail with -1
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_STUDENT (IC_NUMBER, STUDENT_NAME, CLASS_NAME)
+            VALUES ('100101-10-0991', 'Duplicate IC Student', '4 Val');
+            record_fail('Test 7b: Duplicate IC_NUMBER rejected', 'insert unexpectedly succeeded');
+        EXCEPTION
+            WHEN DUP_VAL_ON_INDEX THEN
+                record_pass('Test 7b: Duplicate IC_NUMBER rejected (-1)');
+            WHEN OTHERS THEN
+                record_fail('Test 7b: Duplicate IC_NUMBER rejected', 'unexpected SQLCODE ' || SQLCODE);
         END;
 
         ROLLBACK TO sp_koku_validate;

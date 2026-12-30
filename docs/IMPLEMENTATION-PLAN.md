@@ -28,10 +28,10 @@ All standalone SQL lifecycle scripts live in `database/` so they can be verified
 
 | Script | Purpose | Dev / Staging | Production | Key Rule |
 | --- | --- | --- | --- | --- |
-| [`01_INSTALL.sql`](../database/01_INSTALL.sql) | Idempotently creates 12 `KOKU_` tables (with mandatory unique Malaysian `IC_NUMBER` format constraints on `KOKU_STUDENT` and `KOKU_TEACHER`), 8 indexes, 4 triggers, and 2 dashboard views | Yes | Yes | Inserts **zero** rows; safe to re-run |
-| [`02_SEED_DATA.sql`](../database/02_SEED_DATA.sql) | Inserts expanded synthetic SMK Kampung Jawa test dataset (8 teachers, 24 students T1–T5, 9 groups, 59 memberships, 9 activities, 14 schedules, 45 attendance records, 8 achievements) via `MERGE` / existence checks | Yes (optional) | **NEVER** | No real PII, no `KOKU_PAYMENT` rows, **never** wired into APEX `supporting-objects` |
-| [`03_DROP_ALL.sql`](../database/03_DROP_ALL.sql) | Drops all `KOKU_` views, triggers, and tables in dependency order | Yes (reset only) | **NEVER** | No `PURGE` (preserves Recycle Bin recovery); ignores missing objects |
-| [`04_VALIDATE.sql`](../database/04_VALIDATE.sql) | Read-only inventory + rollback-safe boundary-case PL/SQL test suite (includes `IC_NUMBER` format `-2290` and uniqueness `-1` checks) | Yes | Yes (non-destructive) | Uses `SAVEPOINT` + `ROLLBACK TO`; raises `-20999` on any failure |
+| [`01_INSTALL.sql`](../database/01_INSTALL.sql) | Idempotently creates/upgrades 12 `KOKU_` tables (mandatory unique Malaysian `IC_NUMBER` + optional unique uppercase `KOKU_TEACHER.APEX_USERNAME`), 8 indexes, 4 triggers, `KOKU_SECURITY_PKG`, and 2 role-scoped dashboard views | Yes | Yes | Inserts **zero** rows; safe to re-run |
+| [`02_SEED_DATA.sql`](../database/02_SEED_DATA.sql) | Inserts expanded synthetic SMK Kampung Jawa test dataset (8 teachers incl. `GURU_ROBOTIK` / `GURU_PENGAKAP` links, 24 students T1–T5, 9 groups, 59 memberships, 9 activities, 14 schedules, 45 attendance records, 8 achievements) via `MERGE` / existence checks | Yes (optional) | **NEVER** | No real PII, no `KOKU_PAYMENT` rows, **never** wired into APEX `supporting-objects` |
+| [`03_DROP_ALL.sql`](../database/03_DROP_ALL.sql) | Drops all `KOKU_` views, `KOKU_SECURITY_PKG`, triggers, and tables in dependency order | Yes (reset only) | **NEVER** | No `PURGE` (preserves Recycle Bin recovery); ignores missing objects |
+| [`04_VALIDATE.sql`](../database/04_VALIDATE.sql) | Read-only inventory + rollback-safe boundary-case PL/SQL test suite (includes `IC_NUMBER`, `APEX_USERNAME`, and `KOKU_SECURITY_PKG` advisor/fail-closed checks) | Yes | Yes (non-destructive) | Uses `SAVEPOINT` + `ROLLBACK TO`; raises `-20999` on any failure |
 
 ### Recommended Run Order (Dev / Staging)
 
@@ -44,12 +44,12 @@ All standalone SQL lifecycle scripts live in `database/` so they can be verified
 
 - **Oracle APEX SQL Workshop:** Open **SQL Workshop → SQL Scripts**, upload the script (`01_INSTALL.sql` first), click **Run**. Check **Script Output** for `DBMS_OUTPUT` results when running `04_VALIDATE.sql`.
 - **SQL Developer / VS Code SQL Developer Extension:** Connect to the target schema, run `SET SERVEROUTPUT ON;`, then execute the script as a script (`F5`).
-- **SQLcl CLI (Dev/Staging reset & re-seed cycle):**
+- **SQLcl CLI (Dev/Staging upgrade or fresh install cycle):**
   ```sql
   cd "C:\PROJECTS\SMKKJ KOKU APP"
   SET SERVEROUTPUT ON
-  -- Run 03_DROP_ALL.sql only when resetting an older Dev/Staging schema:
-  @database/03_DROP_ALL.sql
+  -- Run 03_DROP_ALL.sql only if you want a full Dev/Staging reset:
+  -- @database/03_DROP_ALL.sql
   @database/01_INSTALL.sql
   @database/04_VALIDATE.sql
   -- Dev/Staging only:
@@ -109,9 +109,14 @@ Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have *
 
 ---
 
-## Phase 6 — User Administration & Audit Logs (Pages `100`–`103`) *(Implemented in `.apx` — Pending Import)*
+## Phase 6 — User Administration, Audit Logs & Group-Scoped Advisor Security *(Core Verified Live as Admin; Advisor Group Scoping Pending Multi-Role E2E)*
 
 - Built `Pentadbiran` (`100`), `Akaun Pengguna` (`101`, showing `E-mel` and `Akaun APEX` status via `APEX_WORKSPACE_APEX_USERS`), `Butiran Pengguna dan Peranan` (`102`, provisioning missing APEX Workspace End-User accounts via `APEX_UTIL.CREATE_USER` with `modifyWorkspaceRepository` enabled in `application.apx` and self-lockout protection preventing removal of `PENTADBIR` from `:APP_USER`), and `Aktiviti Pengguna` (`103`), all guarded by `@administration-rights`.
+- Added database-enforced group scoping via `KOKU_TEACHER.APEX_USERNAME` (editable on Page `21`, displayed on Page `20`) and `KOKU_SECURITY_PKG`:
+  - Role-scoped `Page 1` KPIs (`Hadir Bulan Ini`), 3 Oracle JET charts, upcoming activities, and unlinked-advisor alert (`notis-tiada-kumpulan`).
+  - Scoped write LOVs (`senarai-kumpulan`, `senarai-aktiviti`, `senarai-jadual`) and all Interactive Reports/Calendar (`10`, `30`, `40`, `50`, `52`, `60`, `61`, `70`, `91`–`93`).
+  - Server-side `beforeHeader` and submit DML guards (`assert_can_manage_group`, raising `-20030` in BM) on advisor-writable pages (`41`, `51`, `53`, `60`, `71`).
+- **Live verification status:** Phases 1–6 passed full Chrome E2E verification as `Pentadbir Kokurikulum` (`0` ORA-/APEX-/console errors). Next: run `@database/01_INSTALL.sql` + `@database/04_VALIDATE.sql`, import App `109`, and execute live multi-role allowed/denied E2E tests as `Pentadbir Kokurikulum`, `Guru Penasihat`, and `Pembaca`.
 
 ---
 

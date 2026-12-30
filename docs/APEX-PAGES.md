@@ -15,17 +15,17 @@ This document inventories the pages needed for SMKKJ KOKU. Page IDs below are pl
 | File | Current State | Next Step |
 | --- | --- | --- |
 | `pages/p00000-global-page.apx` | Page `0` (`Global Page`), empty shell | Keep as global system page for shared UI elements (no sensitive data). |
-| `pages/p00001-papan-pemuka.apx` | Page `1` (`Papan Pemuka`, alias `PAPAN_PEMUKA`), hero + KPI cards + 3 Oracle JET charts (`@administration-rights`) + `Aktiviti Akan Datang` | Polish layout/visuals against `https://spdk-smkkj.vercel.app/` and add advisor-scoped metrics once teacher-to-APEX-user mapping is confirmed. |
-| `pages/p00010`–`p00041` | Phase 3 master data & memberships (Murid, Guru, Kumpulan + subtype sync, Keahlian + overlap validation); mandatory Malaysian `No. Kad Pengenalan` (`IC_NUMBER`, `YYMMDD-PB-###G`, regex-validated) replaces `Kod Murid` / `Kod Staf` | Validate & test end-to-end on import. |
-| `pages/p00050`–`p00061` | Phase 4 activities, Calendar + IR schedules, cascading attendance recorder (`SIMPAN_SATU` / `TANDA_SEMUA`, `warnOnUnsavedChanges: false` + `doNotCheck` on submit buttons, displays `No. Kad Pengenalan`), and attendance report | Validate & test end-to-end on import. |
-| `pages/p00070`–`p00071`, `p00090`–`p00093` | Phase 5 achievements (optional `MEMBERSHIP_ID`), report hub (`Pusat Laporan`), and core reports | Validate & test end-to-end on import. |
+| `pages/p00001-papan-pemuka.apx` | Page `1` (`Papan Pemuka`, alias `PAPAN_PEMUKA`), hero + role-scoped KPI cards + 3 role-scoped Oracle JET charts + `Aktiviti Akan Datang` + unlinked-advisor alert (`notis-tiada-kumpulan`) | Polish layout/visuals against `https://spdk-smkkj.vercel.app/` after live multi-role E2E testing. |
+| `pages/p00010`–`p00041` | Phase 3 master data & memberships (Murid, Guru + optional `Nama Pengguna APEX` link, Kumpulan + subtype sync, Keahlian + overlap validation); mandatory Malaysian `No. Kad Pengenalan` (`IC_NUMBER`, `YYMMDD-PB-###G`, regex-validated) and `KOKU_SECURITY_PKG` group scoping + Page `41` `beforeHeader`/submit guards | Run live multi-role E2E testing after import. |
+| `pages/p00050`–`p00061` | Phase 4 activities, Calendar + IR schedules, cascading attendance recorder (`SIMPAN_SATU` / `TANDA_SEMUA`, `warnOnUnsavedChanges: false` + `doNotCheck`, `No. Kad Pengenalan`), and attendance report — all group-scoped via `KOKU_SECURITY_PKG` with `beforeHeader`/submit guards on Pages `51`, `53`, `60` | Run live multi-role E2E testing after import. |
+| `pages/p00070`–`p00071`, `p00090`–`p00093` | Phase 5 achievements (optional `MEMBERSHIP_ID`, `beforeHeader`/submit guards on Page `71`), report hub (`Pusat Laporan`), and core reports (`91`–`93` group-scoped via `KOKU_SECURITY_PKG`) | Run live multi-role E2E testing after import. |
 | `pages/p00100`–`p00103` | Phase 6 `Pentadbiran`, ACL user management (Page `101` joins `APEX_WORKSPACE_APEX_USERS` for `E-mel` and `Akaun APEX` status; Page `102` provisions missing APEX Workspace End-User accounts via `APEX_UTIL.CREATE_USER` alongside ACL roles, with self-lockout guard), and `APEX_ACTIVITY_LOG` viewer | Validate & test end-to-end on import. |
 | `pages/p09999-login.apx` | Page `9999` (`Log Masuk`, alias `LOGIN`), localized to Bahasa Melayu, `APEX_AUTHENTICATION.LOGIN` | Retain auth flow. |
 | `shared-components/lists/` | `navigation-menu.apx`, `navigation-bar.apx`, `pusat-laporan.apx`, `pentadbiran.apx` (role-scoped BM menus; no `Bayaran` entry) | Add `Bayaran` only after policy sign-off. |
 | `shared-components/breadcrumbs/breadcrumb.apx` | Breadcrumb hierarchy covering Pages `1`, `10`, `20`, `30`, `40`, `50`, `52`, `60`, `61`, `70`, `90`–`93`, `100`, `101`, `103` | Complete for Phases 3–6. |
-| `shared-components/lovs/` | `boolean.apx` + 12 BM static/dynamic LOVs | Complete for Phases 3–6. |
+| `shared-components/lovs/` | `boolean.apx` + 12 BM static/dynamic LOVs (`senarai-kumpulan`, `senarai-aktiviti`, `senarai-jadual` scoped via `KOKU_SECURITY_PKG.can_manage_group`) | Complete for Phases 3–6 + advisor scoping. |
 | `shared-components/acl-roles.apx` | Roles: `Pentadbir Kokurikulum`, `Guru Penasihat`, `Pembaca` | Assign additional users via Page `101`/`102`. |
-| `shared-components/authorizations.apx` | Real ACL schemes: `administration-rights`, `advisor-or-admin-rights`, `app-access-rights` (fail-closed) | Add group-scoped advisor authorization once teacher-to-APEX-user mapping is confirmed. |
+| `shared-components/authorizations.apx` | Real ACL schemes (`administration-rights`, `advisor-or-admin-rights`, fail-closed `app-access-rights`) paired with database `KOKU_SECURITY_PKG` assigned-group scoping | Verify allowed + denied multi-role paths live. |
 
 Keep system page IDs `0`, `1`, and `9999`.
 

@@ -6,6 +6,9 @@ page 60 (
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
     }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
     security {
         authorizationScheme: @advisor-or-admin-rights
     }
@@ -55,7 +58,7 @@ page 60 (
             sqlQuery:
                 ```sql
                 select r.attendance_id,
-                       s.student_code,
+                       s.ic_number,
                        s.student_name,
                        s.class_name,
                        case r.attendance_status
@@ -109,10 +112,10 @@ page 60 (
             }
         )
 
-        column STUDENT_CODE (
+        column IC_NUMBER (
             type: plainText
             heading {
-                heading: Kod Murid
+                heading: No. Kad Pengenalan
             }
             layout {
                 sequence: 20
@@ -241,7 +244,7 @@ page 60 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select s.student_name || ' (' || s.student_code || ' - ' || s.class_name || ')' d,
+                select s.student_name || ' (' || s.ic_number || ' - ' || s.class_name || ')' d,
                        m.membership_id r
                 from KOKU_STUDENT_MEMBERSHIP m
                 join KOKU_STUDENT s on s.student_id = m.student_id
@@ -342,6 +345,9 @@ page 60 (
             hot: true
             templateOptions: #DEFAULT#
         }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
     )
 
     button tanda-semua (
@@ -357,6 +363,7 @@ page 60 (
             templateOptions: #DEFAULT#
         }
         behavior {
+            warnOnUnsavedChanges: doNotCheck
             requiresConfirmation: true
         }
         confirmation {

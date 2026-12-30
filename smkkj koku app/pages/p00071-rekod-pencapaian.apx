@@ -115,7 +115,7 @@ page 71 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select s.student_name || ' (' || s.student_code || ' - ' || s.class_name || ')' d,
+                select s.student_name || ' (' || s.ic_number || ' - ' || s.class_name || ')' d,
                        m.membership_id r
                 from KOKU_STUDENT_MEMBERSHIP m
                 join KOKU_STUDENT s on s.student_id = m.student_id

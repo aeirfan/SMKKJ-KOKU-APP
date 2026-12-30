@@ -71,10 +71,10 @@ page 21 (
         }
     )
 
-    pageItem P21_STAFF_CODE (
+    pageItem P21_IC_NUMBER (
         type: textField
         label {
-            label: Kod Staf
+            label: No. Kad Pengenalan
             alignment: right
         }
         layout {
@@ -84,16 +84,18 @@ page 21 (
             alignment: left
         }
         appearance {
-            template: @/optional-floating
+            template: @/required-floating
             templateOptions: #DEFAULT#
             width: 32
+            valuePlaceholder: 851120-10-5487
         }
         validation {
-            maxLength: 30
+            valueRequired: true
+            maxLength: 14
         }
         source {
             formRegion: @profil-guru
-            column: STAFF_CODE
+            column: IC_NUMBER
             dataType: varchar2
         }
     )
@@ -277,6 +279,29 @@ page 21 (
             }
         )
 
+    )
+
+    validation semak-format-ic-guru (
+        name: Semak Format No. Kad Pengenalan Guru
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                return regexp_like(trim(:P21_IC_NUMBER), '^[0-9]{6}-[0-9]{2}-[0-9]{4}$');
+                ```
+        }
+        error {
+            errorMessage: Format No. Kad Pengenalan tidak sah. Gunakan format YYMMDD-PB-###G (contoh: 851120-10-5487).
+            displayLocation: inlineWithFieldAndInNotification
+            associatedItem: @P21_IC_NUMBER
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
+        }
     )
 
     process initialize-form-guru (

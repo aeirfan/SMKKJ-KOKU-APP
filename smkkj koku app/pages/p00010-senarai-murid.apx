@@ -42,7 +42,7 @@ page 10 (
             sqlQuery:
                 ```sql
                 select student_id,
-                       student_code,
+                       ic_number,
                        student_name,
                        class_name,
                        case record_status
@@ -101,10 +101,10 @@ page 10 (
             }
         )
 
-        column STUDENT_CODE (
+        column IC_NUMBER (
             type: plainText
             heading {
-                heading: Kod Murid
+                heading: No. Kad Pengenalan
             }
             layout {
                 sequence: 20

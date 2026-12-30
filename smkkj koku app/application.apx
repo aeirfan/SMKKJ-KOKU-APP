@@ -45,6 +45,10 @@ app SMKKJ_KOKU_APP (
     }
     security {
         allowBotAccess: false
+        runtimeApiUsage: [
+            modifyThisApp
+            modifyWorkspaceRepository
+        ]
     }
     globalization {
         primaryLanguage: ms

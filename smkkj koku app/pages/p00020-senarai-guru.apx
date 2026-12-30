@@ -42,7 +42,7 @@ page 20 (
             sqlQuery:
                 ```sql
                 select t.teacher_id,
-                       t.staff_code,
+                       t.ic_number,
                        t.teacher_name,
                        (select count(*)
                         from KOKU_COCURRICULAR_GROUP g
@@ -103,10 +103,10 @@ page 20 (
             }
         )
 
-        column STAFF_CODE (
+        column IC_NUMBER (
             type: plainText
             heading {
-                heading: Kod Staf
+                heading: No. Kad Pengenalan
             }
             layout {
                 sequence: 20

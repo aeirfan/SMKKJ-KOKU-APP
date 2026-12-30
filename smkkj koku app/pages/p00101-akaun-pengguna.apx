@@ -42,12 +42,15 @@ page 101 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select id,
-                       user_name_lc as username,
-                       role_names as access_role
-                from APEX_APPL_ACL_USERS
-                where application_id = :APP_ID
-                order by user_name_lc
+                select u.id,
+                       u.user_name_lc as username,
+                       w.email,
+                       u.role_names as access_role,
+                       case when w.user_name is not null then 'Aktif' else 'Belum Dicipta' end as status_akaun_apex
+                from APEX_APPL_ACL_USERS u
+                left join APEX_WORKSPACE_APEX_USERS w on upper(w.user_name) = upper(u.user_name)
+                where u.application_id = :APP_ID
+                order by u.user_name_lc
                 ```
         }
         layout {
@@ -108,6 +111,19 @@ page 101 (
             }
         )
 
+        column EMAIL (
+            type: plainText
+            heading {
+                heading: E-mel
+            }
+            layout {
+                sequence: 25
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
         column ACCESS_ROLE (
             type: plainText
             heading {
@@ -115,6 +131,19 @@ page 101 (
             }
             layout {
                 sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STATUS_AKAUN_APEX (
+            type: plainText
+            heading {
+                heading: Akaun APEX
+            }
+            layout {
+                sequence: 40
             }
             source {
                 dataType: varchar2

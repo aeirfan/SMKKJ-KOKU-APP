@@ -32,7 +32,7 @@ installScript "Create SMKKJ KOKU database objects" (
                 EXECUTE IMMEDIATE q'[
                     CREATE TABLE KOKU_STUDENT (
                         STUDENT_ID      NUMBER          GENERATED ALWAYS AS IDENTITY,
-                        STUDENT_CODE    VARCHAR2(30)    NOT NULL,
+                        IC_NUMBER       VARCHAR2(14)    NOT NULL,
                         STUDENT_NAME    VARCHAR2(150)   NOT NULL,
                         CLASS_NAME      VARCHAR2(30)    NOT NULL,
                         RECORD_STATUS   VARCHAR2(12)    DEFAULT 'AKTIF' NOT NULL,
@@ -41,7 +41,9 @@ installScript "Create SMKKJ KOKU database objects" (
                         UPDATED_AT      TIMESTAMP,
                         UPDATED_BY      VARCHAR2(255),
                         CONSTRAINT PK_KOKU_STUDENT      PRIMARY KEY (STUDENT_ID),
-                        CONSTRAINT UQ_KOKU_STUDENT_CODE UNIQUE (STUDENT_CODE),
+                        CONSTRAINT UQ_KOKU_STUDENT_IC   UNIQUE (IC_NUMBER),
+                        CONSTRAINT CK_KOKU_STUDENT_IC
+                            CHECK (REGEXP_LIKE(IC_NUMBER, '^[0-9]{6}-[0-9]{2}-[0-9]{4}$')),
                         CONSTRAINT CK_KOKU_STUDENT_STATUS
                             CHECK (RECORD_STATUS IN ('AKTIF', 'TIDAK_AKTIF'))
                     )
@@ -58,7 +60,7 @@ installScript "Create SMKKJ KOKU database objects" (
                 EXECUTE IMMEDIATE q'[
                     CREATE TABLE KOKU_TEACHER (
                         TEACHER_ID      NUMBER          GENERATED ALWAYS AS IDENTITY,
-                        STAFF_CODE      VARCHAR2(30),
+                        IC_NUMBER       VARCHAR2(14)    NOT NULL,
                         TEACHER_NAME    VARCHAR2(150)   NOT NULL,
                         RECORD_STATUS   VARCHAR2(12)    DEFAULT 'AKTIF' NOT NULL,
                         CREATED_AT      TIMESTAMP       DEFAULT SYSTIMESTAMP NOT NULL,
@@ -66,7 +68,9 @@ installScript "Create SMKKJ KOKU database objects" (
                         UPDATED_AT      TIMESTAMP,
                         UPDATED_BY      VARCHAR2(255),
                         CONSTRAINT PK_KOKU_TEACHER      PRIMARY KEY (TEACHER_ID),
-                        CONSTRAINT UQ_KOKU_TEACHER_CODE UNIQUE (STAFF_CODE),
+                        CONSTRAINT UQ_KOKU_TEACHER_IC   UNIQUE (IC_NUMBER),
+                        CONSTRAINT CK_KOKU_TEACHER_IC
+                            CHECK (REGEXP_LIKE(IC_NUMBER, '^[0-9]{6}-[0-9]{2}-[0-9]{4}$')),
                         CONSTRAINT CK_KOKU_TEACHER_STATUS
                             CHECK (RECORD_STATUS IN ('AKTIF', 'TIDAK_AKTIF'))
                     )

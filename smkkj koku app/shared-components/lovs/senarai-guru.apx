@@ -4,7 +4,7 @@ lov senarai-guru (
         type: sqlQuery
         sqlQuery:
             ```sql
-            select teacher_name || case when staff_code is not null then ' (' || staff_code || ')' end d,
+            select teacher_name || ' (' || ic_number || ')' d,
                    teacher_id r
             from KOKU_TEACHER
             where record_status = 'AKTIF'

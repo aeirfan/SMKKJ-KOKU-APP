@@ -35,6 +35,12 @@ SELECT INDEX_NAME, TABLE_NAME, UNIQUENESS, STATUS
 
 SELECT OBJECT_TYPE, OBJECT_NAME, STATUS
   FROM USER_OBJECTS
+ WHERE OBJECT_NAME = 'KOKU_SECURITY_PKG'
+   AND OBJECT_TYPE IN ('PACKAGE', 'PACKAGE BODY')
+ ORDER BY OBJECT_TYPE;
+
+SELECT OBJECT_TYPE, OBJECT_NAME, STATUS
+  FROM USER_OBJECTS
  WHERE OBJECT_NAME LIKE 'KOKU\_%' ESCAPE '\'
    AND STATUS <> 'VALID'
  ORDER BY OBJECT_TYPE, OBJECT_NAME;
@@ -53,6 +59,7 @@ DECLARE
     v_count         PLS_INTEGER;
 
     v_student_id    NUMBER;
+    v_teacher_id    NUMBER;
     v_g_kelab_1     NUMBER;
     v_g_kelab_2     NUMBER;
     v_g_sukan       NUMBER;
@@ -100,6 +107,13 @@ BEGIN
 
     SELECT COUNT(*) INTO v_count FROM USER_INDEXES WHERE INDEX_NAME LIKE 'IX\_KOKU\_%' ESCAPE '\';
     assert_count('8 IX_KOKU_ indexes exist', v_count, 8);
+
+    SELECT COUNT(*) INTO v_count
+      FROM USER_OBJECTS
+     WHERE OBJECT_NAME = 'KOKU_SECURITY_PKG'
+       AND OBJECT_TYPE IN ('PACKAGE', 'PACKAGE BODY')
+       AND STATUS = 'VALID';
+    assert_count('2 KOKU_SECURITY_PKG objects valid', v_count, 2);
 
     SELECT COUNT(*) INTO v_count
       FROM USER_OBJECTS
@@ -285,6 +299,81 @@ BEGIN
                 record_pass('Test 7b: Duplicate IC_NUMBER rejected (-1)');
             WHEN OTHERS THEN
                 record_fail('Test 7b: Duplicate IC_NUMBER rejected', 'unexpected SQLCODE ' || SQLCODE);
+        END;
+
+        -- Test 8a: KOKU_TEACHER.APEX_USERNAME rejects lowercase (-2290) and duplicates (-1)
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_TEACHER (IC_NUMBER, TEACHER_NAME, APEX_USERNAME)
+            VALUES ('800101-10-0991', 'Lowercase User Teacher', 'cikgu_val');
+            record_fail('Test 8a: Lowercase APEX_USERNAME rejected', 'insert unexpectedly succeeded');
+        EXCEPTION
+            WHEN OTHERS THEN
+                IF SQLCODE = -2290 THEN
+                    record_pass('Test 8a-i: Lowercase APEX_USERNAME rejected (-2290)');
+                ELSE
+                    record_fail('Test 8a-i: Lowercase APEX_USERNAME rejected', 'unexpected SQLCODE ' || SQLCODE);
+                END IF;
+        END;
+
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_TEACHER (IC_NUMBER, TEACHER_NAME, APEX_USERNAME)
+            VALUES ('800101-10-0991', 'Validation Advisor', '__VAL_ADV1')
+            RETURNING TEACHER_ID INTO v_teacher_id;
+
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_TEACHER (IC_NUMBER, TEACHER_NAME, APEX_USERNAME)
+            VALUES ('800102-10-0993', 'Duplicate User Teacher', '__VAL_ADV1');
+            record_fail('Test 8a-ii: Duplicate APEX_USERNAME rejected', 'second insert unexpectedly succeeded');
+        EXCEPTION
+            WHEN DUP_VAL_ON_INDEX THEN
+                record_pass('Test 8a-ii: Duplicate APEX_USERNAME rejected (-1)');
+            WHEN OTHERS THEN
+                record_fail('Test 8a-ii: Duplicate APEX_USERNAME rejected', 'unexpected SQLCODE ' || SQLCODE);
+        END;
+
+        -- Test 8b: KOKU_SECURITY_PKG.is_group_advisor scopes strictly to assigned active teacher
+        BEGIN
+            UPDATE /*+ DISABLE_PARALLEL_DML */ KOKU_COCURRICULAR_GROUP
+               SET ADVISOR_TEACHER_ID = v_teacher_id
+             WHERE GROUP_ID = v_g_kelab_1;
+
+            IF KOKU_SECURITY_PKG.is_group_advisor(v_g_kelab_1, '__VAL_ADV1') = 'Y'
+               AND KOKU_SECURITY_PKG.is_group_advisor(v_g_sukan, '__VAL_ADV1') = 'N'
+               AND KOKU_SECURITY_PKG.is_group_advisor(v_g_kelab_1, '__VAL_OTHER') = 'N' THEN
+                UPDATE /*+ DISABLE_PARALLEL_DML */ KOKU_TEACHER
+                   SET RECORD_STATUS = 'TIDAK_AKTIF'
+                 WHERE TEACHER_ID = v_teacher_id;
+
+                IF KOKU_SECURITY_PKG.is_group_advisor(v_g_kelab_1, '__VAL_ADV1') = 'N' THEN
+                    record_pass('Test 8b: KOKU_SECURITY_PKG.is_group_advisor enforces assigned group and AKTIF status');
+                ELSE
+                    record_fail('Test 8b: Inactive teacher denied', 'returned Y for TIDAK_AKTIF teacher');
+                END IF;
+            ELSE
+                record_fail('Test 8b: Advisor group scoping', 'unexpected is_group_advisor return value');
+            END IF;
+        EXCEPTION
+            WHEN OTHERS THEN
+                record_fail('Test 8b: Advisor group scoping', SQLERRM);
+        END;
+
+        -- Test 8c: Outside APEX session, can_view_group / can_manage_group fail closed & assert raises -20030
+        BEGIN
+            IF KOKU_SECURITY_PKG.can_view_group(v_g_kelab_1) = 'N'
+               AND KOKU_SECURITY_PKG.can_manage_group(v_g_kelab_1) = 'N' THEN
+                BEGIN
+                    KOKU_SECURITY_PKG.assert_can_manage_group(v_g_kelab_1);
+                    record_fail('Test 8c: assert_can_manage_group fail-closed', 'did not raise -20030');
+                EXCEPTION
+                    WHEN OTHERS THEN
+                        IF SQLCODE = -20030 THEN
+                            record_pass('Test 8c: KOKU_SECURITY_PKG fails closed outside APEX session (-20030)');
+                        ELSE
+                            record_fail('Test 8c: assert_can_manage_group fail-closed', 'unexpected SQLCODE ' || SQLCODE);
+                        END IF;
+                END;
+            ELSE
+                record_fail('Test 8c: Fail-closed outside APEX', 'can_view_group or can_manage_group did not return N');
+            END IF;
         END;
 
         ROLLBACK TO sp_koku_validate;

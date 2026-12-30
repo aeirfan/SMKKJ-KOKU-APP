@@ -9,7 +9,8 @@
 --               CREATE OR REPLACE for triggers and views)
 --
 -- Scope       : 12 logical ICT501 entities prefixed with KOKU_, 8 indexes,
---               4 integrity triggers, and 2 read-only dashboard views.
+--               4 integrity triggers, 1 security package (KOKU_SECURITY_PKG),
+--               and 2 role-scoped read-only dashboard views.
 --
 -- Open Decisions (not hardcoded here; verify before production):
 --   * KOKU_PAYMENT RM10 fee amount, one-time uniqueness, exemptions, receipts
@@ -55,15 +56,19 @@ BEGIN
             TEACHER_ID      NUMBER          GENERATED ALWAYS AS IDENTITY,
             IC_NUMBER       VARCHAR2(14)    NOT NULL,
             TEACHER_NAME    VARCHAR2(150)   NOT NULL,
+            APEX_USERNAME   VARCHAR2(255),
             RECORD_STATUS   VARCHAR2(12)    DEFAULT 'AKTIF' NOT NULL,
             CREATED_AT      TIMESTAMP       DEFAULT SYSTIMESTAMP NOT NULL,
             CREATED_BY      VARCHAR2(255)   DEFAULT COALESCE(SYS_CONTEXT('APEX$SESSION', 'APP_USER'), USER) NOT NULL,
             UPDATED_AT      TIMESTAMP,
             UPDATED_BY      VARCHAR2(255),
-            CONSTRAINT PK_KOKU_TEACHER      PRIMARY KEY (TEACHER_ID),
-            CONSTRAINT UQ_KOKU_TEACHER_IC   UNIQUE (IC_NUMBER),
+            CONSTRAINT PK_KOKU_TEACHER          PRIMARY KEY (TEACHER_ID),
+            CONSTRAINT UQ_KOKU_TEACHER_IC       UNIQUE (IC_NUMBER),
+            CONSTRAINT UQ_KOKU_TEACHER_APEX_USER UNIQUE (APEX_USERNAME),
             CONSTRAINT CK_KOKU_TEACHER_IC
                 CHECK (REGEXP_LIKE(IC_NUMBER, '^[0-9]{6}-[0-9]{2}-[0-9]{4}$')),
+            CONSTRAINT CK_KOKU_TEACHER_APEX_USER
+                CHECK (APEX_USERNAME IS NULL OR APEX_USERNAME = UPPER(TRIM(APEX_USERNAME))),
             CONSTRAINT CK_KOKU_TEACHER_STATUS
                 CHECK (RECORD_STATUS IN ('AKTIF', 'TIDAK_AKTIF'))
         )
@@ -73,6 +78,24 @@ EXCEPTION
         IF SQLCODE = -955 THEN NULL;
         ELSE RAISE;
         END IF;
+END;
+/
+
+-- Idempotent upgrade path for existing schemas created prior to APEX_USERNAME
+DECLARE
+    PROCEDURE safe_alter(p_ddl IN VARCHAR2) IS
+    BEGIN
+        EXECUTE IMMEDIATE p_ddl;
+    EXCEPTION
+        WHEN OTHERS THEN
+            IF SQLCODE IN (-1430, -2261, -2264) THEN NULL; -- column/constraint already exists
+            ELSE RAISE;
+            END IF;
+    END safe_alter;
+BEGIN
+    safe_alter('ALTER TABLE KOKU_TEACHER ADD (APEX_USERNAME VARCHAR2(255))');
+    safe_alter('ALTER TABLE KOKU_TEACHER ADD CONSTRAINT UQ_KOKU_TEACHER_APEX_USER UNIQUE (APEX_USERNAME)');
+    safe_alter('ALTER TABLE KOKU_TEACHER ADD CONSTRAINT CK_KOKU_TEACHER_APEX_USER CHECK (APEX_USERNAME IS NULL OR APEX_USERNAME = UPPER(TRIM(APEX_USERNAME)))');
 END;
 /
 
@@ -499,19 +522,294 @@ END;
 /
 
 -- ----------------------------------------------------------------------------
--- 6. Read-Only Dashboard Views (2 Views)
---    SECURITY NOTE: Views are NOT authorization controls. APEX pages and
---    reports MUST apply server-side role and assigned-group scoping.
+-- 6. Role & Group Security Package (KOKU_SECURITY_PKG)
+--    Single source of truth for fail-closed role and assigned-group scoping
+--    across APEX pages, LOVs, reports, dashboard views, and DML guards.
+--    NOTE: Functions are intentionally NOT marked DETERMINISTIC because they
+--    depend on SYS_CONTEXT('APEX$SESSION', ...) and live table/ACL state.
+-- ----------------------------------------------------------------------------
+
+CREATE OR REPLACE PACKAGE KOKU_SECURITY_PKG AS
+    FUNCTION is_admin (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
+    FUNCTION has_school_read_scope (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
+    FUNCTION is_group_advisor (
+        p_group_id IN NUMBER,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
+    FUNCTION can_view_group (
+        p_group_id IN NUMBER,
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
+    FUNCTION can_manage_group (
+        p_group_id IN NUMBER,
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
+    FUNCTION can_view_student (
+        p_student_id IN NUMBER,
+        p_app_id     IN NUMBER   DEFAULT NULL,
+        p_username   IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
+    FUNCTION is_unlinked_advisor (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
+    PROCEDURE assert_can_manage_group (
+        p_group_id IN NUMBER,
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    );
+END KOKU_SECURITY_PKG;
+/
+
+CREATE OR REPLACE PACKAGE BODY KOKU_SECURITY_PKG AS
+
+    FUNCTION resolve_app_id (
+        p_app_id IN NUMBER
+    ) RETURN NUMBER IS
+    BEGIN
+        RETURN COALESCE(p_app_id, TO_NUMBER(SYS_CONTEXT('APEX$SESSION', 'APP_ID')));
+    EXCEPTION
+        WHEN OTHERS THEN
+            RETURN NULL;
+    END resolve_app_id;
+
+    FUNCTION resolve_username (
+        p_username IN VARCHAR2
+    ) RETURN VARCHAR2 IS
+    BEGIN
+        RETURN UPPER(TRIM(COALESCE(p_username, SYS_CONTEXT('APEX$SESSION', 'APP_USER'))));
+    END resolve_username;
+
+    FUNCTION has_role (
+        p_app_id         IN NUMBER,
+        p_username       IN VARCHAR2,
+        p_role_static_id IN VARCHAR2
+    ) RETURN BOOLEAN IS
+    BEGIN
+        IF p_app_id IS NULL OR p_username IS NULL THEN
+            RETURN FALSE;
+        END IF;
+
+        RETURN APEX_ACL.HAS_USER_ROLE(
+            p_application_id => p_app_id,
+            p_user_name      => p_username,
+            p_role_static_id => p_role_static_id
+        );
+    EXCEPTION
+        WHEN OTHERS THEN
+            RETURN FALSE; -- Fail closed outside valid APEX workspace context.
+    END has_role;
+
+    FUNCTION is_admin (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+        l_app_id NUMBER        := resolve_app_id(p_app_id);
+        l_user   VARCHAR2(255) := resolve_username(p_username);
+    BEGIN
+        RETURN CASE WHEN has_role(l_app_id, l_user, 'PENTADBIR') THEN 'Y' ELSE 'N' END;
+    END is_admin;
+
+    FUNCTION has_school_read_scope (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+        l_app_id NUMBER        := resolve_app_id(p_app_id);
+        l_user   VARCHAR2(255) := resolve_username(p_username);
+    BEGIN
+        IF has_role(l_app_id, l_user, 'PENTADBIR')
+           OR has_role(l_app_id, l_user, 'PEMBACA') THEN
+            RETURN 'Y';
+        END IF;
+        RETURN 'N';
+    END has_school_read_scope;
+
+    FUNCTION is_group_advisor (
+        p_group_id IN NUMBER,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+        l_user VARCHAR2(255) := resolve_username(p_username);
+        l_cnt  PLS_INTEGER;
+    BEGIN
+        IF p_group_id IS NULL OR l_user IS NULL THEN
+            RETURN 'N';
+        END IF;
+
+        SELECT COUNT(*)
+          INTO l_cnt
+          FROM KOKU_COCURRICULAR_GROUP g
+          JOIN KOKU_TEACHER t ON t.TEACHER_ID = g.ADVISOR_TEACHER_ID
+         WHERE g.GROUP_ID      = p_group_id
+           AND t.RECORD_STATUS = 'AKTIF'
+           AND t.APEX_USERNAME = l_user;
+
+        RETURN CASE WHEN l_cnt > 0 THEN 'Y' ELSE 'N' END;
+    END is_group_advisor;
+
+    FUNCTION can_view_group (
+        p_group_id IN NUMBER,
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+        l_app_id NUMBER        := resolve_app_id(p_app_id);
+        l_user   VARCHAR2(255) := resolve_username(p_username);
+    BEGIN
+        IF p_group_id IS NULL OR l_app_id IS NULL OR l_user IS NULL THEN
+            RETURN 'N';
+        END IF;
+
+        IF has_role(l_app_id, l_user, 'PENTADBIR')
+           OR has_role(l_app_id, l_user, 'PEMBACA') THEN
+            RETURN 'Y';
+        END IF;
+
+        IF has_role(l_app_id, l_user, 'GURU_PENASIHAT')
+           AND is_group_advisor(p_group_id, l_user) = 'Y' THEN
+            RETURN 'Y';
+        END IF;
+
+        RETURN 'N';
+    END can_view_group;
+
+    FUNCTION can_manage_group (
+        p_group_id IN NUMBER,
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+        l_app_id NUMBER        := resolve_app_id(p_app_id);
+        l_user   VARCHAR2(255) := resolve_username(p_username);
+    BEGIN
+        IF p_group_id IS NULL OR l_app_id IS NULL OR l_user IS NULL THEN
+            RETURN 'N';
+        END IF;
+
+        IF has_role(l_app_id, l_user, 'PENTADBIR') THEN
+            RETURN 'Y';
+        END IF;
+
+        IF has_role(l_app_id, l_user, 'GURU_PENASIHAT')
+           AND is_group_advisor(p_group_id, l_user) = 'Y' THEN
+            RETURN 'Y';
+        END IF;
+
+        RETURN 'N';
+    END can_manage_group;
+
+    FUNCTION can_view_student (
+        p_student_id IN NUMBER,
+        p_app_id     IN NUMBER   DEFAULT NULL,
+        p_username   IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+        l_app_id NUMBER        := resolve_app_id(p_app_id);
+        l_user   VARCHAR2(255) := resolve_username(p_username);
+        l_cnt    PLS_INTEGER;
+    BEGIN
+        IF p_student_id IS NULL OR l_app_id IS NULL OR l_user IS NULL THEN
+            RETURN 'N';
+        END IF;
+
+        IF has_role(l_app_id, l_user, 'PENTADBIR')
+           OR has_role(l_app_id, l_user, 'PEMBACA') THEN
+            RETURN 'Y';
+        END IF;
+
+        IF has_role(l_app_id, l_user, 'GURU_PENASIHAT') THEN
+            SELECT COUNT(*)
+              INTO l_cnt
+              FROM KOKU_STUDENT_MEMBERSHIP m
+              JOIN KOKU_COCURRICULAR_GROUP g ON g.GROUP_ID = m.GROUP_ID
+              JOIN KOKU_TEACHER t ON t.TEACHER_ID = g.ADVISOR_TEACHER_ID
+             WHERE m.STUDENT_ID    = p_student_id
+               AND m.RECORD_STATUS <> 'BATAL'
+               AND t.RECORD_STATUS = 'AKTIF'
+               AND t.APEX_USERNAME = l_user;
+
+            RETURN CASE WHEN l_cnt > 0 THEN 'Y' ELSE 'N' END;
+        END IF;
+
+        RETURN 'N';
+    END can_view_student;
+
+    FUNCTION is_unlinked_advisor (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+        l_app_id NUMBER        := resolve_app_id(p_app_id);
+        l_user   VARCHAR2(255) := resolve_username(p_username);
+        l_cnt    PLS_INTEGER;
+    BEGIN
+        IF l_app_id IS NULL OR l_user IS NULL THEN
+            RETURN 'N';
+        END IF;
+
+        IF has_role(l_app_id, l_user, 'PENTADBIR')
+           OR has_role(l_app_id, l_user, 'PEMBACA') THEN
+            RETURN 'N';
+        END IF;
+
+        IF NOT has_role(l_app_id, l_user, 'GURU_PENASIHAT') THEN
+            RETURN 'N';
+        END IF;
+
+        SELECT COUNT(*)
+          INTO l_cnt
+          FROM KOKU_COCURRICULAR_GROUP g
+          JOIN KOKU_TEACHER t ON t.TEACHER_ID = g.ADVISOR_TEACHER_ID
+         WHERE g.RECORD_STATUS = 'AKTIF'
+           AND t.RECORD_STATUS = 'AKTIF'
+           AND t.APEX_USERNAME = l_user;
+
+        RETURN CASE WHEN l_cnt = 0 THEN 'Y' ELSE 'N' END;
+    END is_unlinked_advisor;
+
+    PROCEDURE assert_can_manage_group (
+        p_group_id IN NUMBER,
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) IS
+    BEGIN
+        IF can_manage_group(p_group_id, p_app_id, p_username) <> 'Y' THEN
+            RAISE_APPLICATION_ERROR(
+                -20030,
+                'Akses ditolak. Anda hanya dibenarkan mengurus rekod bagi kumpulan kokurikulum yang ditugaskan kepada anda.'
+            );
+        END IF;
+    END assert_can_manage_group;
+
+END KOKU_SECURITY_PKG;
+/
+
+-- ----------------------------------------------------------------------------
+-- 7. Read-Only Dashboard Views (2 Role-Scoped Views)
+--    SECURITY NOTE: Views filter via KOKU_SECURITY_PKG (fail-closed outside
+--    APEX). APEX pages and DML processes must still bind authorization schemes.
 -- ----------------------------------------------------------------------------
 
 CREATE OR REPLACE VIEW KOKU_DASHBOARD_SUMMARY_V AS
     SELECT 'Murid Aktif' AS METRIC_LABEL, COUNT(*) AS METRIC_VALUE, 10 AS DISPLAY_ORDER
-      FROM KOKU_STUDENT
-     WHERE RECORD_STATUS = 'AKTIF'
+      FROM KOKU_STUDENT S
+     WHERE S.RECORD_STATUS = 'AKTIF'
+       AND KOKU_SECURITY_PKG.can_view_student(S.STUDENT_ID) = 'Y'
     UNION ALL
     SELECT 'Kumpulan Aktif', COUNT(*), 20
-      FROM KOKU_COCURRICULAR_GROUP
-     WHERE RECORD_STATUS = 'AKTIF'
+      FROM KOKU_COCURRICULAR_GROUP G
+     WHERE G.RECORD_STATUS = 'AKTIF'
+       AND KOKU_SECURITY_PKG.can_view_group(G.GROUP_ID) = 'Y'
     UNION ALL
     SELECT 'Aktiviti Akan Datang', COUNT(*), 30
       FROM KOKU_ACTIVITY_SCHEDULE S
@@ -520,13 +818,15 @@ CREATE OR REPLACE VIEW KOKU_DASHBOARD_SUMMARY_V AS
      WHERE S.STARTS_AT >= SYSDATE
        AND A.RECORD_STATUS = 'AKTIF'
        AND G.RECORD_STATUS = 'AKTIF'
+       AND KOKU_SECURITY_PKG.can_view_group(G.GROUP_ID) = 'Y'
     UNION ALL
-    SELECT 'Kehadiran Bulan Ini', COUNT(*), 40
+    SELECT 'Hadir Bulan Ini', COUNT(*), 40
       FROM KOKU_ATTENDANCE_RECORD R
       JOIN KOKU_ACTIVITY_SCHEDULE S ON S.SCHEDULE_ID = R.SCHEDULE_ID
      WHERE R.ATTENDANCE_STATUS = 'HADIR'
        AND S.STARTS_AT >= TRUNC(SYSDATE, 'MM')
-       AND S.STARTS_AT < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1);
+       AND S.STARTS_AT < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
+       AND KOKU_SECURITY_PKG.can_view_group(R.GROUP_ID) = 'Y';
 
 CREATE OR REPLACE VIEW KOKU_UPCOMING_ACTIVITY_V AS
     SELECT S.SCHEDULE_ID,
@@ -543,7 +843,8 @@ CREATE OR REPLACE VIEW KOKU_UPCOMING_ACTIVITY_V AS
       JOIN KOKU_COCURRICULAR_GROUP G ON G.GROUP_ID = S.GROUP_ID
      WHERE S.STARTS_AT >= SYSDATE
        AND A.RECORD_STATUS = 'AKTIF'
-       AND G.RECORD_STATUS = 'AKTIF';
+       AND G.RECORD_STATUS = 'AKTIF'
+       AND KOKU_SECURITY_PKG.can_view_group(G.GROUP_ID) = 'Y';
 
 -- ============================================================================
 -- End of 01_INSTALL.sql

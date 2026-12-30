@@ -194,23 +194,24 @@ BEGIN
     -- ------------------------------------------------------------------------
     MERGE /*+ DISABLE_PARALLEL_DML */ INTO KOKU_TEACHER t
     USING (
-        SELECT '780412-10-5123' AS IC_NUMBER, 'Cikgu Ahmad Fairuz bin Ismail'    AS TEACHER_NAME FROM DUAL UNION ALL
-        SELECT '800724-10-5214',              'Cikgu Siti Nurhaliza binti Rahman'                 FROM DUAL UNION ALL
-        SELECT '820905-08-5341',              'Cikgu Mohd Hafiz bin Zainal'                       FROM DUAL UNION ALL
-        SELECT '851120-10-5487',              'Cikgu Bala a/l Krishnan'                           FROM DUAL UNION ALL
-        SELECT '870615-01-5528',              'Cikgu Noraini binti Hassan'                        FROM DUAL UNION ALL
-        SELECT '900209-10-5732',              'Cikgu Tan Mei Ling'                                FROM DUAL UNION ALL
-        SELECT '910318-14-5615',              'Cikgu Lim Wei Ming'                                FROM DUAL UNION ALL
-        SELECT '940830-05-5846',              'Cikgu Kavitha a/p Subramaniam'                     FROM DUAL
+        SELECT '780412-10-5123' AS IC_NUMBER, 'Cikgu Ahmad Fairuz bin Ismail'     AS TEACHER_NAME, 'GURU_ROBOTIK'  AS APEX_USERNAME FROM DUAL UNION ALL
+        SELECT '800724-10-5214',              'Cikgu Siti Nurhaliza binti Rahman',                 NULL                             FROM DUAL UNION ALL
+        SELECT '820905-08-5341',              'Cikgu Mohd Hafiz bin Zainal',                       'GURU_PENGAKAP'                  FROM DUAL UNION ALL
+        SELECT '851120-10-5487',              'Cikgu Bala a/l Krishnan',                           NULL                             FROM DUAL UNION ALL
+        SELECT '870615-01-5528',              'Cikgu Noraini binti Hassan',                        NULL                             FROM DUAL UNION ALL
+        SELECT '900209-10-5732',              'Cikgu Tan Mei Ling',                                NULL                             FROM DUAL UNION ALL
+        SELECT '910318-14-5615',              'Cikgu Lim Wei Ming',                                NULL                             FROM DUAL UNION ALL
+        SELECT '940830-05-5846',              'Cikgu Kavitha a/p Subramaniam',                     NULL                             FROM DUAL
     ) s
     ON (t.IC_NUMBER = s.IC_NUMBER)
     WHEN MATCHED THEN
-        UPDATE SET t.TEACHER_NAME = s.TEACHER_NAME,
-                   t.UPDATED_AT   = SYSTIMESTAMP,
-                   t.UPDATED_BY   = COALESCE(SYS_CONTEXT('APEX$SESSION', 'APP_USER'), USER)
+        UPDATE SET t.TEACHER_NAME  = s.TEACHER_NAME,
+                   t.APEX_USERNAME = NVL(t.APEX_USERNAME, s.APEX_USERNAME),
+                   t.UPDATED_AT    = SYSTIMESTAMP,
+                   t.UPDATED_BY    = COALESCE(SYS_CONTEXT('APEX$SESSION', 'APP_USER'), USER)
     WHEN NOT MATCHED THEN
-        INSERT (IC_NUMBER, TEACHER_NAME, RECORD_STATUS)
-        VALUES (s.IC_NUMBER, s.TEACHER_NAME, 'AKTIF');
+        INSERT (IC_NUMBER, TEACHER_NAME, APEX_USERNAME, RECORD_STATUS)
+        VALUES (s.IC_NUMBER, s.TEACHER_NAME, s.APEX_USERNAME, 'AKTIF');
 
     v_t('T1') := get_teacher('780412-10-5123');
     v_t('T2') := get_teacher('800724-10-5214');

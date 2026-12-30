@@ -28,10 +28,10 @@ All standalone SQL lifecycle scripts live in `database/` so they can be verified
 
 | Script | Purpose | Dev / Staging | Production | Key Rule |
 | --- | --- | --- | --- | --- |
-| [`01_INSTALL.sql`](../database/01_INSTALL.sql) | Idempotently creates 12 `KOKU_` tables, 8 indexes, 4 triggers, and 2 dashboard views | Yes | Yes | Inserts **zero** rows; safe to re-run |
-| [`02_SEED_DATA.sql`](../database/02_SEED_DATA.sql) | Inserts minimal synthetic SMK Kampung Jawa test data (`MERGE` / existence checks) | Yes (optional) | **NEVER** | No real PII, no `KOKU_PAYMENT` rows, **never** wired into APEX `supporting-objects` |
+| [`01_INSTALL.sql`](../database/01_INSTALL.sql) | Idempotently creates 12 `KOKU_` tables (with mandatory unique Malaysian `IC_NUMBER` format constraints on `KOKU_STUDENT` and `KOKU_TEACHER`), 8 indexes, 4 triggers, and 2 dashboard views | Yes | Yes | Inserts **zero** rows; safe to re-run |
+| [`02_SEED_DATA.sql`](../database/02_SEED_DATA.sql) | Inserts expanded synthetic SMK Kampung Jawa test dataset (8 teachers, 24 students T1–T5, 9 groups, 59 memberships, 9 activities, 14 schedules, 45 attendance records, 8 achievements) via `MERGE` / existence checks | Yes (optional) | **NEVER** | No real PII, no `KOKU_PAYMENT` rows, **never** wired into APEX `supporting-objects` |
 | [`03_DROP_ALL.sql`](../database/03_DROP_ALL.sql) | Drops all `KOKU_` views, triggers, and tables in dependency order | Yes (reset only) | **NEVER** | No `PURGE` (preserves Recycle Bin recovery); ignores missing objects |
-| [`04_VALIDATE.sql`](../database/04_VALIDATE.sql) | Read-only inventory + rollback-safe boundary-case PL/SQL test suite | Yes | Yes (non-destructive) | Uses `SAVEPOINT` + `ROLLBACK TO`; raises `-20999` on any failure |
+| [`04_VALIDATE.sql`](../database/04_VALIDATE.sql) | Read-only inventory + rollback-safe boundary-case PL/SQL test suite (includes `IC_NUMBER` format `-2290` and uniqueness `-1` checks) | Yes | Yes (non-destructive) | Uses `SAVEPOINT` + `ROLLBACK TO`; raises `-20999` on any failure |
 
 ### Recommended Run Order (Dev / Staging)
 
@@ -44,9 +44,12 @@ All standalone SQL lifecycle scripts live in `database/` so they can be verified
 
 - **Oracle APEX SQL Workshop:** Open **SQL Workshop → SQL Scripts**, upload the script (`01_INSTALL.sql` first), click **Run**. Check **Script Output** for `DBMS_OUTPUT` results when running `04_VALIDATE.sql`.
 - **SQL Developer / VS Code SQL Developer Extension:** Connect to the target schema, run `SET SERVEROUTPUT ON;`, then execute the script as a script (`F5`).
-- **SQLcl CLI:**
+- **SQLcl CLI (Dev/Staging reset & re-seed cycle):**
   ```sql
+  cd "C:\PROJECTS\SMKKJ KOKU APP"
   SET SERVEROUTPUT ON
+  -- Run 03_DROP_ALL.sql only when resetting an older Dev/Staging schema:
+  @database/03_DROP_ALL.sql
   @database/01_INSTALL.sql
   @database/04_VALIDATE.sql
   -- Dev/Staging only:
@@ -84,7 +87,7 @@ Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have *
 
 ## Phase 3 — Master Data & Memberships (Pages `10`–`41`) *(Implemented in `.apx` — Pending Import)*
 
-- Built `Senarai Murid` / `Profil Murid` (`10`–`11`), `Senarai Guru` / `Profil Guru` (`20`–`21`), `Kumpulan Kokurikulum` / `Butiran Kumpulan` (`30`–`31`), and `Keahlian Murid` / `Rekod Keahlian` (`40`–`41`).
+- Built `Senarai Murid` / `Profil Murid` (`10`–`11`), `Senarai Guru` / `Profil Guru` (`20`–`21`), `Kumpulan Kokurikulum` / `Butiran Kumpulan` (`30`–`31`), and `Keahlian Murid` / `Rekod Keahlian` (`40`–`41`), using mandatory Malaysian `No. Kad Pengenalan` (`IC_NUMBER`, `YYMMDD-PB-###G`, regex-validated) across student/teacher forms, reports, and LOVs.
 - Page `31` maintains the matching subtype row (`KOKU_CLUB`, `KOKU_UNIFORMED_BODY`, or `KOKU_SPORTS_TEAM`) in the same transaction on `CREATE` and cleans it up before `DELETE`.
 - Page `41` validates `MEMBERSHIP_END >= MEMBERSHIP_START` and rejects overlapping non-`BATAL` memberships in the same category with clear Bahasa Melayu feedback (backed by `KOKU_MEMBERSHIP_NO_OVERLAP_TRG`).
 
@@ -93,7 +96,7 @@ Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have *
 ## Phase 4 — Activities, Schedules & Attendance (Pages `50`–`61`) *(Implemented in `.apx` — Pending Import)*
 
 - Built `Senarai Aktiviti` / `Butiran Aktiviti` (`50`–`51`) and `Kalendar dan Jadual` / `Rekod Jadual` (`52`–`53`) with Calendar + Interactive Report views, server-side `GROUP_ID` resolution on `CREATE`/`SAVE`, and `ENDS_AT > STARTS_AT` validation.
-- Built `Rekod Kehadiran` (`60`) with cascading same-group active member LOV, individual save (`SIMPAN_SATU`), batch mark-all-present (`TANDA_SEMUA`), and live attendance report, plus `Laporan Kehadiran` (`61`).
+- Built `Rekod Kehadiran` (`60`) with cascading same-group active member LOV, individual save (`SIMPAN_SATU`), batch mark-all-present (`TANDA_SEMUA`), `warnOnUnsavedChanges: false` / `doNotCheck` (prevents spurious browser leave-site dialogs on save), `No. Kad Pengenalan` display, and live attendance report, plus `Laporan Kehadiran` (`61`).
 
 ---
 
@@ -108,7 +111,7 @@ Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have *
 
 ## Phase 6 — User Administration & Audit Logs (Pages `100`–`103`) *(Implemented in `.apx` — Pending Import)*
 
-- Built `Pentadbiran` (`100`), `Akaun Pengguna` (`101`), `Butiran Pengguna dan Peranan` (`102`, with self-lockout protection preventing removal of `PENTADBIR` from `:APP_USER`), and `Aktiviti Pengguna` (`103`), all guarded by `@administration-rights`.
+- Built `Pentadbiran` (`100`), `Akaun Pengguna` (`101`, showing `E-mel` and `Akaun APEX` status via `APEX_WORKSPACE_APEX_USERS`), `Butiran Pengguna dan Peranan` (`102`, provisioning missing APEX Workspace End-User accounts via `APEX_UTIL.CREATE_USER` with `modifyWorkspaceRepository` enabled in `application.apx` and self-lockout protection preventing removal of `PENTADBIR` from `:APP_USER`), and `Aktiviti Pengguna` (`103`), all guarded by `@administration-rights`.
 
 ---
 

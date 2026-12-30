@@ -31,8 +31,8 @@ STUDENT 1 --- * PAYMENT
 
 | Logical Table | Minimum / Proposed Attributes | Keys & Purpose |
 | --- | --- | --- |
-| `STUDENT` | `student_id`, `full_name`, `class_name`, record status | PK `student_id`; student profile. Add identifier fields only if necessary and approved. |
-| `TEACHER` | `teacher_id`, `full_name`, record status | PK `teacher_id`; teacher profile. |
+| `STUDENT` | `student_id`, `ic_number`, `student_name`, `class_name`, `record_status` | PK `student_id`; mandatory unique `ic_number` (`No. Kad Pengenalan`, `YYMMDD-PB-###G`) replaces synthetic `student_code` (confirmed by project owner; treat as PDPA-sensitive personal data). |
+| `TEACHER` | `teacher_id`, `ic_number`, `teacher_name`, `record_status` | PK `teacher_id`; mandatory unique `ic_number` (`No. Kad Pengenalan`, `YYMMDD-PB-###G`) replaces optional `staff_code` (confirmed by project owner; treat as PDPA-sensitive personal data). |
 | `COCURRICULAR_GROUP` | `group_id`, `group_name`, `category_code`, `advisor_teacher_id` | PK `group_id`; FK to primary advisor if `1:N` is confirmed. |
 | `CLUB` | `group_id`, school-defined club attributes | PK/FK `group_id`; club/association subtype. |
 | `UNIFORMED_BODY` | `group_id`, school-defined uniformed body attributes | PK/FK `group_id`; uniformed body subtype. |
@@ -88,7 +88,7 @@ Read-only views should support dashboards and reports for active memberships, up
 ## 7. Pending Schema Decisions
 
 1. Cross-check entity names, columns, and subtypes against the original ICT501 proposal PDF.
-2. Confirm student/teacher ID formats, minimum profile attributes, and data retention periods.
+2. Mandatory Malaysian MyKad `IC_NUMBER` (`YYMMDD-PB-###G`) is confirmed by the project owner as the natural unique identifier for `KOKU_STUDENT` and `KOKU_TEACHER`; exact PDPA masking/export rules, additional profile attributes, and data retention periods remain open.
 3. Confirm whether teachers may advise multiple groups and whether groups may have multiple advisors.
 4. Confirm whether only one active membership per category is allowed and how group transfers are recorded.
 5. Confirm controlled value lists for attendance statuses and achievement levels.
@@ -101,10 +101,10 @@ Read-only views should support dashboards and reports for active memberships, up
 
 | Script | Scope | Notes |
 | --- | --- | --- |
-| `database/01_INSTALL.sql` | Dev / Staging / Production | Idempotent creation of 12 `KOKU_` tables, 8 `IX_KOKU_` indexes, 4 triggers, and 2 views (`KOKU_DASHBOARD_SUMMARY_V`, `KOKU_UPCOMING_ACTIVITY_V`). Inserts **zero** rows. |
-| `database/02_SEED_DATA.sql` | **Dev / Staging only** | Idempotent (`MERGE` / existence check) synthetic SMK Kampung Jawa test records. **Zero** real PII, **zero** `KOKU_PAYMENT` rows, and **never** wired into APEX `supporting-objects`. |
+| `database/01_INSTALL.sql` | Dev / Staging / Production | Idempotent creation of 12 `KOKU_` tables (with mandatory unique `IC_NUMBER` and `CK_KOKU_STUDENT_IC` / `CK_KOKU_TEACHER_IC` regex `^[0-9]{6}-[0-9]{2}-[0-9]{4}$` on `KOKU_STUDENT` and `KOKU_TEACHER`), 8 `IX_KOKU_` indexes, 4 triggers, and 2 views (`KOKU_DASHBOARD_SUMMARY_V`, `KOKU_UPCOMING_ACTIVITY_V`). Inserts **zero** rows. |
+| `database/02_SEED_DATA.sql` | **Dev / Staging only** | Idempotent (`MERGE` / existence check) expanded synthetic SMK Kampung Jawa test dataset: 8 teachers, 24 students across Tingkatan 1–5 (with JPN-compliant synthetic MyKad ICs matching birth year, Selangor/Malaysian state codes, and odd/even gender), 9 co-curricular groups across 3 categories, 59 memberships, 9 activities, 14 schedules, 45 attendance records, and 8 achievements. **Zero** real PII, **zero** `KOKU_PAYMENT` rows, and **never** wired into APEX `supporting-objects`. |
 | `database/03_DROP_ALL.sql` | **Dev / Staging reset only** | Idempotent teardown in reverse dependency order without `PURGE` (preserves Oracle Recycle Bin recovery). |
-| `database/04_VALIDATE.sql` | Dev / Staging / Production | Read-only inventory plus rollback-safe (`SAVEPOINT` / `ROLLBACK TO`) structural and boundary-case test suite (raises `-20999` on failure). |
+| `database/04_VALIDATE.sql` | Dev / Staging / Production | Read-only inventory plus rollback-safe (`SAVEPOINT` / `ROLLBACK TO`) structural and boundary-case test suite, including `IC_NUMBER` format (`-2290`) and uniqueness (`-1`) enforcement checks (raises `-20999` on failure). |
 
 Physical implementation conventions used in `database/01_INSTALL.sql`:
 

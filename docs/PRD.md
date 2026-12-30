@@ -75,7 +75,7 @@ Desired outcomes:
 - **Least-Privilege Security:** Users may view and modify only data within their assigned role and group scope.
 - **Server/DB Integrity:** Relationships and core business rules are enforced in the database or trusted server-side processes.
 - **Responsive UI:** Usable on both desktop and mobile browsers.
-- **Data Minimization & Privacy:** Collect only necessary student personal data; access, export, retention, and disposal follow school policy.
+- **Data Minimization & Privacy:** Collect only necessary student personal data; mandatory Malaysian `No. Kad Pengenalan` (`IC_NUMBER`, format `YYMMDD-PB-###G`) for students and teachers is confirmed by the project owner as the natural unique identifier and must be treated as sensitive personal data scoped strictly by role and never committed as real PII to Git. Access, export, retention, and disposal follow school policy.
 - **Operability:** Backup, recovery, and error monitoring procedures must be defined and verified before official launch.
 - **Secrets Hygiene:** No passwords, API keys, or connection credentials in APEX exports, documentation, or Git.
 

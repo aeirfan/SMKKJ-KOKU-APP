@@ -63,7 +63,8 @@ In `smkkj koku app/`:
 - **Authentication:** `shared-components/authentications.apx` uses `oracle-apex-accounts` (`Oracle APEX Accounts`).
 - **ACL Roles:** `shared-components/acl-roles.apx` defines `Pentadbir Kokurikulum` (`PENTADBIR`), `Guru Penasihat` (`GURU_PENASIHAT`), and `Pembaca` (`PEMBACA`).
 - **Authorization schemes:** `shared-components/authorizations.apx` replaces the starter `return true;` stub with `administration-rights` (`Pentadbir Kokurikulum`), `advisor-or-admin-rights` (`Pentadbir Kokurikulum`, `Guru Penasihat`), and fail-closed `app-access-rights` (`apex_acl.has_user_any_roles`).
-- **App-level hardening:** `application.apx` sets `authorization { scheme: @app-access-rights }`, `allowBotAccess: false`, `allowFeedback: false`, and `globalization { primaryLanguage: ms }`.
+- **App-level hardening:** `application.apx` sets `authorization { scheme: @app-access-rights }`, `allowBotAccess: false`, `allowFeedback: false`, `runtimeApiUsage: [ modifyThisApp, modifyWorkspaceRepository ]`, and `globalization { primaryLanguage: ms }`.
+- **Workspace user provisioning (Page `102`):** `Butiran Pengguna dan Peranan` creates missing Oracle APEX Workspace End-User accounts via `APEX_UTIL.CREATE_USER` (`p_developer_privs => null` End User only, `p_change_password_on_first_use => 'Y'`, temporary password stored with `sessionState { storage: request }` and cleared immediately in PL/SQL without logging/persistence). Creating new workspace accounts requires a Workspace Administrator session.
 - **Verification status:** `apex validate` and APEX import have not been executed from this workspace yet (SQLcl is not installed locally). Assign an initial `Pentadbir Kokurikulum` user role after import before signing in.
 
 ### Proposed Security Model

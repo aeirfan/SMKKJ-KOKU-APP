@@ -22,6 +22,7 @@
 
 -- Autonomous Database HIGH/MEDIUM services enable Parallel DML by default.
 -- Disable it so sequential parent/child DML in one transaction avoids ORA-12839.
+SET DEFINE OFF;
 ALTER SESSION DISABLE PARALLEL DML;
 
 DECLARE
@@ -297,7 +298,7 @@ BEGIN
     USING (
         SELECT 'Kelab Robotik'                    AS GROUP_NAME, 'KELAB'            AS CATEGORY_CODE, v_t('T1') AS ADVISOR_TEACHER_ID FROM DUAL UNION ALL
         SELECT 'Kelab Bahasa Melayu',                            'KELAB',                             v_t('T2')                       FROM DUAL UNION ALL
-        SELECT 'Persatuan Sains & Matematik',                    'KELAB',                             v_t('T6')                       FROM DUAL UNION ALL
+        SELECT 'Persatuan Sains dan Matematik',                  'KELAB',                             v_t('T6')                       FROM DUAL UNION ALL
         SELECT 'Pengakap',                                       'BADAN_BERUNIFORM',                  v_t('T3')                       FROM DUAL UNION ALL
         SELECT 'Kadet Remaja Sekolah (KRS)',                     'BADAN_BERUNIFORM',                  v_t('T5')                       FROM DUAL UNION ALL
         SELECT 'Bulan Sabit Merah Malaysia (BSMM)',              'BADAN_BERUNIFORM',                  v_t('T8')                       FROM DUAL UNION ALL
@@ -316,7 +317,7 @@ BEGIN
 
     v_g('ROB')  := get_group('Kelab Robotik', 'KELAB');
     v_g('BM')   := get_group('Kelab Bahasa Melayu', 'KELAB');
-    v_g('SM')   := get_group('Persatuan Sains & Matematik', 'KELAB');
+    v_g('SM')   := get_group('Persatuan Sains dan Matematik', 'KELAB');
     v_g('PENG') := get_group('Pengakap', 'BADAN_BERUNIFORM');
     v_g('KRS')  := get_group('Kadet Remaja Sekolah (KRS)', 'BADAN_BERUNIFORM');
     v_g('BSMM') := get_group('Bulan Sabit Merah Malaysia (BSMM)', 'BADAN_BERUNIFORM');
@@ -429,12 +430,12 @@ BEGIN
     v_m('S24_BJAR') := ensure_membership(v_s('S24'), v_g('BJAR'), DATE '2026-01-15', NULL, 'AKTIF');
 
     -- ------------------------------------------------------------------------
-    -- 5. Activities (9) & Schedules (8 current-month past + 6 upcoming)
+    -- 5. Activities (9) and Schedules (8 current-month past + 6 upcoming)
     -- ------------------------------------------------------------------------
     v_act('ROB')  := ensure_activity(v_g('ROB'),  'Latihan Pengaturcaraan Robotik', 'AKTIF');
     v_act('BM')   := ensure_activity(v_g('BM'),   'Bengkel Debat Bahasa Melayu',    'AKTIF');
     v_act('SM')   := ensure_activity(v_g('SM'),   'Eksperimen Sains STEM',          'AKTIF');
-    v_act('PENG') := ensure_activity(v_g('PENG'), 'Latihan Kawad & Ikatan',         'AKTIF');
+    v_act('PENG') := ensure_activity(v_g('PENG'), 'Latihan Kawad dan Ikatan',       'AKTIF');
     v_act('KRS')  := ensure_activity(v_g('KRS'),  'Latihan Kawad Kaki KRS',         'AKTIF');
     v_act('BSMM') := ensure_activity(v_g('BSMM'), 'Latihan Pertolongan Cemas',      'AKTIF');
     v_act('BOLA') := ensure_activity(v_g('BOLA'), 'Latihan Taktikal Bola Sepak',    'AKTIF');
@@ -480,7 +481,7 @@ BEGIN
     ensure_attendance(v_m('S19_BM'), v_sch('BM_P'), v_g('BM'), 'HADIR',    NULL);
     ensure_attendance(v_m('S22_BM'), v_sch('BM_P'), v_g('BM'), 'HADIR',    NULL);
 
-    -- Persatuan Sains & Matematik (6)
+    -- Persatuan Sains dan Matematik (6)
     ensure_attendance(v_m('S04_SM'), v_sch('SM_P'), v_g('SM'), 'HADIR',       NULL);
     ensure_attendance(v_m('S09_SM'), v_sch('SM_P'), v_g('SM'), 'HADIR',       NULL);
     ensure_attendance(v_m('S10_SM'), v_sch('SM_P'), v_g('SM'), 'TIDAK_HADIR', 'Tidak hadir tanpa sebab');

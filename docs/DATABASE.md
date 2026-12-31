@@ -67,11 +67,12 @@ Technical audit columns (`created_at`, `created_by`, `updated_at`, `updated_by`)
 - `group_id` is mandatory on every achievement.
 - `membership_id` is nullable to allow group-level awards; when non-null, its membership must belong to the same `group_id`.
 
-### Payments (Conditional)
+### Payments
 
-- The RM10 amount and "one-time" rule are **not** finalized by this design.
-- If the school confirms a one-time RM10 registration fee per student, enforce approved payment type, amount, and uniqueness consistently, and separately define cancellation, exemption, and adjustment handling.
-- Do not store card details or implement online payment processing in this scope.
+- Confirmed for the ICT501 build by the project owner: one-time **RM10.00** registration fee (`PAYMENT_TYPE = 'YURAN_PENDAFTARAN'`) per student, record-keeping and optional receipt reference only (**no card details or online payment gateways**).
+- Enforced at both the database layer (`UQ_KOKU_PAYMENT_REG_ONE_TIME` partial unique index on `CASE WHEN PAYMENT_TYPE = 'YURAN_PENDAFTARAN' AND PAYMENT_STATUS <> 'DIBATALKAN' THEN STUDENT_ID END` + `CK_KOKU_PAYMENT_AMOUNT CHECK (AMOUNT > 0)`) and Page `81` server-side validations.
+- Cancelled (`DIBATALKAN`) records are retained for audit history while permitting a replacement payment to be recorded.
+- Exemption categories (e.g., B40/asnaf) and sequential receipt numbering remain open for school administration confirmation before production launch.
 
 ## 5. Oracle Physical Design Guidelines
 
@@ -101,10 +102,10 @@ Read-only views should support dashboards and reports for active memberships, up
 
 | Script | Scope | Notes |
 | --- | --- | --- |
-| `database/01_INSTALL.sql` | Dev / Staging / Production | Idempotent creation/upgrade of 12 `KOKU_` tables (with mandatory unique `IC_NUMBER` on `KOKU_STUDENT` / `KOKU_TEACHER` and optional unique uppercase `APEX_USERNAME` on `KOKU_TEACHER`), 8 `IX_KOKU_` indexes, 4 triggers, 1 fail-closed role/group security package (`KOKU_SECURITY_PKG`), and 2 role-scoped dashboard views (`KOKU_DASHBOARD_SUMMARY_V`, `KOKU_UPCOMING_ACTIVITY_V`). Inserts **zero** rows. |
-| `database/02_SEED_DATA.sql` | **Dev / Staging only** | Idempotent (`MERGE` / existence check) expanded synthetic SMK Kampung Jawa test dataset: 8 teachers (including synthetic advisor links `GURU_ROBOTIK` and `GURU_PENGAKAP` preserved via `NVL` on re-run), 24 students across Tingkatan 1–5 (with JPN-compliant synthetic MyKad ICs matching birth year, Selangor/Malaysian state codes, and odd/even gender), 9 co-curricular groups across 3 categories, 59 memberships, 9 activities, 14 schedules, 45 attendance records, and 8 achievements. **Zero** real PII, **zero** `KOKU_PAYMENT` rows, and **never** wired into APEX `supporting-objects`. |
+| `database/01_INSTALL.sql` | Dev / Staging / Production | Idempotent creation/upgrade of 12 `KOKU_` tables (mandatory unique `IC_NUMBER`, optional unique uppercase `KOKU_TEACHER.APEX_USERNAME`), 8 `IX_KOKU_` indexes + 1 partial unique index (`UQ_KOKU_PAYMENT_REG_ONE_TIME`), 4 triggers, 1 fail-closed role/group security package (`KOKU_SECURITY_PKG` with Admin-only preview persona support), and 2 role-scoped dashboard views. Inserts **zero** rows. |
+| `database/02_SEED_DATA.sql` | **Dev / Staging only** | Idempotent (`MERGE` / existence check) expanded synthetic SMK Kampung Jawa test dataset: 8 teachers (`GURU_ROBOTIK`, `GURU_PENGAKAP` links preserved via `NVL`), 24 students across Tingkatan 1–5 (JPN-compliant synthetic MyKad ICs), 9 groups, 59 memberships, 9 activities, 14 schedules, 45 attendance records, 8 achievements, and 21 synthetic RM10 payment records (16 `DISAHKAN`, 4 `DIREKOD`, 1 historical `DIBATALKAN`, 4 unpaid). **Zero** real PII and **never** wired into APEX `supporting-objects`. |
 | `database/03_DROP_ALL.sql` | **Dev / Staging reset only** | Idempotent teardown of views, `KOKU_SECURITY_PKG`, triggers, and tables in reverse dependency order without `PURGE` (preserves Oracle Recycle Bin recovery). |
-| `database/04_VALIDATE.sql` | Dev / Staging / Production | Read-only inventory plus rollback-safe (`SAVEPOINT` / `ROLLBACK TO`) structural and boundary-case test suite, including `IC_NUMBER` format (`-2290`), uniqueness (`-1`), `APEX_USERNAME` uppercase/uniqueness, and `KOKU_SECURITY_PKG` advisor-scoping / fail-closed (`-20030`) checks (raises `-20999` on failure). |
+| `database/04_VALIDATE.sql` | Dev / Staging / Production | Read-only inventory plus rollback-safe (`SAVEPOINT` / `ROLLBACK TO` + closing `ROLLBACK;`) structural and boundary-case test suite covering `IC_NUMBER`, membership overlap, attendance composite-FK, achievements, `APEX_USERNAME`, `KOKU_SECURITY_PKG` fail-closed (`-20030`), `UQ_KOKU_PAYMENT_REG_ONE_TIME`, and `AMOUNT <= 0` checks. |
 
 Physical implementation conventions used in `database/01_INSTALL.sql`:
 

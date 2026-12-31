@@ -64,7 +64,7 @@ Desired outcomes:
 | `FR-04` | Activities | Authorized users can manage activities and one or more schedules per activity. |
 | `FR-05` | Attendance | Attendance must reference a membership and a schedule belonging to the **same group**. Duplicate records for the same `(membership_id, schedule_id)` pair are blocked. |
 | `FR-06` | Achievements | Supports both individual and group achievements; the membership link is optional for group-level achievements. |
-| `FR-07` | Payments (Conditional) | Records payment transactions/status only — no online payment processing. The proposed RM10 one-time registration fee must be confirmed before enforcement. |
+| `FR-07` | Payments | Records one-time RM10.00 `YURAN_PENDAFTARAN` payment transactions/status (`DIREKOD`, `DISAHKAN`, `DIBATALKAN`) with optional receipt reference — **no online payment processing or card fields**. Duplicate active registration payments per student are rejected; cancelled payments may be re-recorded. *(Confirmed for ICT501 deliverable by project owner; confirm exemption rules with school administration before production.)* |
 | `FR-08` | Accounts & Access | Authorized administrators manage user accounts and access levels. Access is enforced server-side on pages and data operations, not via menu visibility alone. |
 | `FR-09` | Reports | Users can filter reports by category, group, date range, and status within their role and group scope. |
 | `FR-10` | Audit Trail | Sensitive changes (such as user access updates, attendance changes, and payment records) are traceable in line with school policy. |
@@ -88,18 +88,17 @@ Desired outcomes:
 5. Group achievements can be recorded without linking an individual membership.
 6. Reports read real application records, respect user access boundaries, and support filtering.
 7. No setup wizard or demo/sample records exist in the school application.
-8. Payment amounts, rules, and workflows remain disabled/unfinalized until formally approved by the school.
+8. Payment module records RM10.00 one-time `YURAN_PENDAFTARAN` transactions without card/gateway processing, blocks duplicate active payments per student, allows re-recording after cancellation (`DIBATALKAN`), and restricts `Laporan Bayaran` (`Page 94`) to `Pentadbir Kokurikulum` and `Pembaca`.
 
 ## 8. Open Decisions
 
-These items are **not** finalized and require confirmation from school administration / the original ICT501 proposal PDF:
+These items still require formal confirmation from school administration before official production launch:
 
-1. **Fee policy:** Is the proposed RM10 registration fee confirmed? Who is charged, when is it due, and how are exemptions or cancellations handled?
-2. **Receipts & financial reporting:** Is simple payment status tracking enough, or are receipt numbers, approval steps, and formal financial reports required?
-3. **Teacher–group cardinality:** Can one teacher advise multiple groups, and can one group have multiple advisor teachers?
-4. **Student/guardian access:** Will students or guardians require accounts and self-service features in a future phase?
-5. **Identity provider:** Local Oracle APEX accounts, school SSO, or another approved identity source?
-6. **Exact schema & ops parameters:** Exact field list from the ICT501 proposal PDF, data retention period, export rules, and target hosting environment.
+1. **Fee exemptions & receipts:** Are fee exemptions (e.g., B40/asnaf) or formal sequential receipt numbering/approvals required? *(Core RM10.00 one-time `YURAN_PENDAFTARAN` record-keeping is confirmed for the ICT501 build.)*
+2. **Teacher–group cardinality:** Can one teacher advise multiple groups, and can one group have multiple advisor teachers? *(Current schema defaults to `1:N` via `ADVISOR_TEACHER_ID`.)*
+3. **Student/guardian access:** Will students or guardians require accounts and self-service features in a future phase?
+4. **Identity provider:** Local Oracle APEX accounts, school SSO, or another approved identity source?
+5. **Exact schema & ops parameters:** Formal data retention period, PDPA IC masking/export rules, and target hosting environment.
 
 ## 9. Phased Delivery Plan
 

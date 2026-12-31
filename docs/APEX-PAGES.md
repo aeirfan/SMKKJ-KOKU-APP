@@ -14,12 +14,13 @@ This document inventories the pages needed for SMKKJ KOKU. Page IDs below are pl
 
 | File | Current State | Next Step |
 | --- | --- | --- |
-| `pages/p00000-global-page.apx` | Page `0` (`Global Page`), empty shell | Keep as global system page for shared UI elements (no sensitive data). |
-| `pages/p00001-papan-pemuka.apx` | Page `1` (`Papan Pemuka`, alias `PAPAN-PEMUKA`), hero + role-scoped KPI cards + 3 role-scoped Oracle JET charts + `Aktiviti Akan Datang` + unlinked-advisor alert (`notis-tiada-kumpulan`) | Polish layout/visuals against `https://spdk-smkkj.vercel.app/` after live multi-role E2E testing. |
+| `pages/p00000-global-page.apx` | Page `0` (`Global Page`), displays warning banner (`banner-mod-pratonton`) strictly when `@real-administration-rights` + `MOD_PRATONTON_DEMO` preview is active | Zero sensitive data; disable `MOD_PRATONTON_DEMO` for production. |
+| `pages/p00001-papan-pemuka.apx` | Page `1` (`Papan Pemuka`, alias `PAPAN-PEMUKA`), hero + role-scoped KPI cards + `Tindakan Saya` unrecorded-attendance queue (deep-links to Page `60`) + 3 Oracle JET charts + `Aktiviti Akan Datang` + unlinked-advisor alert | UI visual polish against `https://spdk-smkkj.vercel.app/` (deferred). |
 | `pages/p00010`–`p00041` | Phase 3 master data & memberships (Murid, Guru + optional `Nama Pengguna APEX` link, Kumpulan + subtype sync, Keahlian + overlap validation); mandatory Malaysian `No. Kad Pengenalan` (`IC_NUMBER`, `YYMMDD-PB-###G`, regex-validated) and `KOKU_SECURITY_PKG` group scoping + Page `41` `beforeHeader`/submit guards | Run live multi-role E2E testing after import. |
 | `pages/p00050`–`p00061` | Phase 4 activities, Calendar + IR schedules, cascading attendance recorder (`SIMPAN_SATU` / `TANDA_SEMUA`, `warnOnUnsavedChanges: false` + `doNotCheck`, `No. Kad Pengenalan`), and attendance report — all group-scoped via `KOKU_SECURITY_PKG` with `beforeHeader`/submit guards on Pages `51`, `53`, `60` | Run live multi-role E2E testing after import. |
 | `pages/p00070`–`p00071`, `p00090`–`p00093` | Phase 5 achievements (optional `MEMBERSHIP_ID`, `beforeHeader`/submit guards on Page `71`), report hub (`Pusat Laporan`), and core reports (`91`–`93` group-scoped via `KOKU_SECURITY_PKG`) | Run live multi-role E2E testing after import. |
-| `pages/p00100`–`p00103` | Phase 6 `Pentadbiran`, ACL user management (Page `101` joins `APEX_WORKSPACE_APEX_USERS` for `E-mel` and `Akaun APEX` status; Page `102` provisions missing APEX Workspace End-User accounts via `APEX_UTIL.CREATE_USER` alongside ACL roles, with self-lockout guard), and `APEX_ACTIVITY_LOG` viewer | Validate & test end-to-end on import. |
+| `pages/p00080`–`p00081`, `p00094` | RM10.00 one-time registration fee module (`Rekod Bayaran`, `Butiran Bayaran`, `Laporan Bayaran` for `@school-read-rights`) backed by `UQ_KOKU_PAYMENT_REG_ONE_TIME` | Live verification + confirm exemption rules before production. |
+| `pages/p00100`–`p00109`, `p01001` | `Pentadbiran`, `Akaun Pengguna` (adds `Guru Dipautkan`, `Akses Akaun`, `Log Masuk Terakhir`), `Butiran Pengguna` (APEX End-User provisioning), `Aktiviti Pengguna` (Calendar + IR), `Carian Global` (`104`), `Panduan Pengguna` (`105`), `Keselamatan Halaman` (`106`), `Sejarah Murid` timeline (`107`), `Profil Saya` (`108`), `Pratonton Peranan` demo switcher (`109`, Build Option `MOD_PRATONTON_DEMO`), `Bantuan Halaman` modal (`1001`) + BM `helpText` on all 36 pages | Live multi-role E2E verification. |
 | `pages/p09999-login.apx` | Page `9999` (`Log Masuk`, alias `LOGIN`), localized to Bahasa Melayu, `APEX_AUTHENTICATION.LOGIN` | Retain auth flow. |
 | `shared-components/lists/` | `navigation-menu.apx`, `navigation-bar.apx`, `pusat-laporan.apx`, `pentadbiran.apx` (role-scoped BM menus; no `Bayaran` entry) | Add `Bayaran` only after policy sign-off. |
 | `shared-components/breadcrumbs/breadcrumb.apx` | Breadcrumb hierarchy covering Pages `1`, `10`, `20`, `30`, `40`, `50`, `52`, `60`, `61`, `70`, `90`–`93`, `100`, `101`, `103` | Complete for Phases 3–6. |
@@ -86,11 +87,11 @@ Keep these pages **hidden from navigation and disabled** until school administra
 
 | ID | Page Name (BM) | APEX Type | Primary Access | Content / Actions |
 | --- | --- | --- | --- | --- |
-| `80` | `Rekod Bayaran` | Interactive Report | Approved administrators | Search and filter payment records once policy, fields, and financial access are confirmed. |
-| `81` | `Butiran Bayaran` | Form / detail | Approved administrators | Record/review payment and receipt reference; no card or online gateway processing in initial scope. |
-| `94` | `Laporan Bayaran` | Interactive Report | Approved administrators | Payment status and summary reporting once approved. |
+| `80` | `Rekod Bayaran` | Interactive Report | `@administration-rights` | Manage RM10.00 one-time registration fee records (no online gateway). |
+| `81` | `Butiran Bayaran` | Modal Form | `@administration-rights` | Record/confirm/cancel RM10.00 `YURAN_PENDAFTARAN` fee; blocks duplicate active payments. |
+| `94` | `Laporan Bayaran` | Cards + Interactive Report | `@school-read-rights` | School-wide RM10 fee summary & paid/unpaid student status (`Pentadbir` & `Pembaca`). |
 
-> **Open decision:** The RM10 amount, meaning of "one-time" (`sekali sahaja`), exemptions, cancellations, and receipt process are not finalized.
+> **Note:** Core RM10.00 one-time `YURAN_PENDAFTARAN` workflow is implemented for the ICT501 deliverable. Exemption rules (e.g., B40/asnaf) and sequential receipt numbering remain open for school confirmation before production launch.
 
 ## 6. Administration Pages
 
@@ -99,7 +100,14 @@ Keep these pages **hidden from navigation and disabled** until school administra
 | `100` | `Pentadbiran` | Cards / index page | App administrators | Entry point to approved account management and admin tools. |
 | `101` | `Akaun Pengguna` | Interactive Report | App administrators | List and search user accounts and roles, showing `E-mel` and `Akaun APEX` status (`Aktif` / `Belum Dicipta`) via `APEX_WORKSPACE_APEX_USERS`. |
 | `102` | `Butiran Pengguna dan Peranan` | Form | App administrators | Manage ACL roles and provision missing APEX Workspace End-User accounts via `APEX_UTIL.CREATE_USER` (`p_developer_privs => null`, `p_change_password_on_first_use => 'Y'`; requires Workspace Administrator). |
-| `103` | `Aktiviti Pengguna` | Interactive Report | App administrators only | Review administrative activity logs if permitted by school privacy/retention policy. |
+| `103` | `Aktiviti Pengguna` | Calendar + Interactive Report | `@administration-rights` | Daily activity calendar and full `apex_activity_log` audit viewer. |
+| `104` | `Carian Global` | Search Form + IR (`APEX_SEARCH`) | `@advisor-or-admin-rights` | Role-scoped global search across 6 shared `searchConfig`s (no `IC_NUMBER` in titles). |
+| `105` | `Panduan Pengguna` | Static Content | `@app-access-rights` | Bahasa Melayu guide covering all 3 roles and core data integrity rules. |
+| `106` | `Keselamatan Halaman` | Interactive Report | `@administration-rights` | Review authorization schemes, authentication flags, build options, and help coverage across all pages. |
+| `107` | `Sejarah Murid` | Classic Report (`@/timeline`) | `@advisor-or-admin-rights` | Unified student history timeline (memberships, attendance, achievements, and Admin-only payments). |
+| `108` | `Profil Saya` | Cards + IR | `@app-access-rights` | Read-only account summary, effective role label, and scoped active groups. |
+| `109` | `Pratonton Peranan` | Form (`MOD_PRATONTON_DEMO`) | `@real-administration-rights` | Safe 1-click demo role switcher (zero hardcoded passwords; excluded before production). |
+| `1001` | `Bantuan Halaman` | Modal Dialog | `@app-access-rights` | Contextual Bahasa Melayu help dialog reading `apex_application_pages.help_text`. |
 
 Protect all pages and processes in this section with the `@administration-rights` server-side authorization scheme (`shared-components/authorizations.apx`).
 

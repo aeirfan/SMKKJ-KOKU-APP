@@ -120,10 +120,13 @@ Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have *
 
 ---
 
-## Phase 7 — Conditional Payments & Production Readiness
+## Phase 7 — Payments, Global Search, Help, Timeline, Admin Parity & Demo Role Preview *(Built & Validated — UI Polish Deferred)*
 
-- **Conditional (`80`–`81`, `94`):** Keep hidden and disabled until school administration signs off on the RM10 registration fee policy, exemptions, cancellations, and receipts.
-- **Validation & Release Gate:**
-  - Run `apex validate` (via SQLcl / `.github/skills/apex/apexlang-compile/`).
-  - Test both **allowed** and **denied** paths for every role, including direct URL navigation and Interactive Report filter/download bypass attempts.
-  - Complete UAT, security review, and backup/recovery verification before marking production-ready.
+- **RM10 Registration Fee Module (`80`, `81`, `94`):** Added partial unique index `UQ_KOKU_PAYMENT_REG_ONE_TIME` in `01_INSTALL.sql`, synthetic RM10 seed records in `02_SEED_DATA.sql` (DEV/STAGING ONLY), boundary tests `9a`–`9b` in `04_VALIDATE.sql`, `status-bayaran` / `jenis-bayaran` LOVs, Admin maintenance (`80`, `81`), and school-read summary report (`94`).
+- **Native Global Search (`104`):** Created 6 shared `searchConfig`s (`CARIAN_MURID`, `CARIAN_GURU`, `CARIAN_KUMPULAN`, `CARIAN_KEAHLIAN`, `CARIAN_AKTIVITI`, `CARIAN_PENCAPAIAN`) queried via `APEX_SEARCH.SEARCH` with role/group scoping and no `IC_NUMBER` in result titles.
+- **Dashboard Work Queue (`Tindakan Saya` on Page `1`):** Highlights scoped schedules with unrecorded active members and deep-links straight to Page `60` (`P60_SCHEDULE_ID`).
+- **Admin Parity, Security Review & Timeline:** Upgraded Page `101` (`Guru Dipautkan`, `Akses Akaun`, `Log Masuk Terakhir`), added daily Activity Calendar on Page `103`, Page `106` (`Keselamatan Halaman`), Page `107` (`Sejarah Murid` `@/timeline`), and Page `108` (`Profil Saya`).
+- **Bahasa Melayu Help:** Added `helpText` across all 36 pages, modal Page `1001` (`Bantuan Halaman`), and Page `105` (`Panduan Pengguna`).
+- **Safe 1-Click Role Demo Switcher (`MOD_PRATONTON_DEMO`):** Build Option + restricted `G_PREVIEW_PERSONA` + Page `109` + Page `0` warning banner (zero demo passwords in code; strictly real-admin-only).
+- **Deferred backlog:** Sprint 6 UI/theme visual polish against `https://spdk-smkkj.vercel.app/` (kept last per project owner).
+- **Release Gate:** Flip `MOD_PRATONTON_DEMO` to `Exclude`, confirm exemption rules/retention/backups with school administration, and complete final UAT before production launch.

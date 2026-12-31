@@ -1,4 +1,4 @@
-installScript "Create SMKKJ KOKU database objects" (
+installScript "Create SMKKJ KOKU tables, indexes, and triggers" (
     execution {
         sequence: 10
     }
@@ -527,7 +527,17 @@ installScript "Create SMKKJ KOKU database objects" (
                 END AFTER STATEMENT;
             END;
             /
+            ```
+    }
+)
 
+installScript "Create SMKKJ KOKU security package and views" (
+    execution {
+        sequence: 20
+    }
+    script {
+        content:
+            ```
             -- ----------------------------------------------------------------------------
             -- 6. Role & Group Security Package (KOKU_SECURITY_PKG)
             --    Single source of truth for fail-closed role and assigned-group scoping

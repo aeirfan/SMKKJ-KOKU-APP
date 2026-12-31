@@ -332,6 +332,80 @@ page 21 (
         }
     )
 
+    validation semak-ic-guru-unik (
+        name: Semak Keunikan No. Kad Pengenalan Guru
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_cnt pls_integer;
+                begin
+                    if trim(:P21_IC_NUMBER) is null then
+                        return true;
+                    end if;
+
+                    select count(*)
+                      into l_cnt
+                      from KOKU_TEACHER
+                     where ic_number = trim(:P21_IC_NUMBER)
+                       and (:P21_TEACHER_ID is null or teacher_id <> to_number(:P21_TEACHER_ID));
+
+                    return l_cnt = 0;
+                end;
+                ```
+        }
+        error {
+            errorMessage: No. Kad Pengenalan ini telah didaftarkan untuk guru lain.
+            displayLocation: inlineWithFieldAndInNotification
+            associatedItem: @P21_IC_NUMBER
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
+        }
+    )
+
+    validation semak-pengguna-apex-unik (
+        name: Semak Keunikan Nama Pengguna APEX
+        execution {
+            sequence: 30
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_cnt pls_integer;
+                begin
+                    if trim(:P21_APEX_USERNAME) is null then
+                        return true;
+                    end if;
+
+                    select count(*)
+                      into l_cnt
+                      from KOKU_TEACHER
+                     where apex_username = upper(trim(:P21_APEX_USERNAME))
+                       and (:P21_TEACHER_ID is null or teacher_id <> to_number(:P21_TEACHER_ID));
+
+                    return l_cnt = 0;
+                end;
+                ```
+        }
+        error {
+            errorMessage: Nama Pengguna APEX ini telah dipautkan kepada guru lain.
+            displayLocation: inlineWithFieldAndInNotification
+            associatedItem: @P21_APEX_USERNAME
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
+        }
+    )
+
     process initialize-form-guru (
         name: Muat Rekod Guru
         type: formInitialization
@@ -351,6 +425,8 @@ page 21 (
         source {
             plsqlCode:
                 ```plsql
+                :P21_IC_NUMBER     := trim(:P21_IC_NUMBER);
+                :P21_TEACHER_NAME  := trim(:P21_TEACHER_NAME);
                 :P21_APEX_USERNAME := upper(trim(:P21_APEX_USERNAME));
                 ```
         }

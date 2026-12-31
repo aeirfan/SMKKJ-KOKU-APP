@@ -119,7 +119,7 @@ page 71 (
                        m.membership_id r
                 from KOKU_STUDENT_MEMBERSHIP m
                 join KOKU_STUDENT s on s.student_id = m.student_id
-                where m.group_id = to_number(:P71_GROUP_ID)
+                where m.group_id = to_number(:P71_GROUP_ID default null on conversion error)
                   and KOKU_SECURITY_PKG.can_manage_group(m.group_id) = 'Y'
                   and m.record_status <> 'BATAL'
                 order by s.student_name

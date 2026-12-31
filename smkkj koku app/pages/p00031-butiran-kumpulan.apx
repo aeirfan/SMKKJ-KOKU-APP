@@ -321,6 +321,44 @@ page 31 (
 
     )
 
+    validation semak-nama-kumpulan-unik (
+        name: Semak Keunikan Nama Kumpulan
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_cnt pls_integer;
+                begin
+                    if trim(:P31_GROUP_NAME) is null or :P31_CATEGORY_CODE is null then
+                        return true;
+                    end if;
+
+                    select count(*)
+                      into l_cnt
+                      from KOKU_COCURRICULAR_GROUP
+                     where upper(trim(group_name)) = upper(trim(:P31_GROUP_NAME))
+                       and category_code = :P31_CATEGORY_CODE
+                       and (:P31_GROUP_ID is null or group_id <> to_number(:P31_GROUP_ID));
+
+                    return l_cnt = 0;
+                end;
+                ```
+        }
+        error {
+            errorMessage: Nama kumpulan ini sudah wujud dalam kategori yang dipilih.
+            displayLocation: inlineWithFieldAndInNotification
+            associatedItem: @P31_GROUP_NAME
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
+        }
+    )
+
     process initialize-form-kumpulan (
         name: Muat Rekod Kumpulan
         type: formInitialization
@@ -331,6 +369,27 @@ page 31 (
         }
         advanced {
             executionMappingIdentifier: 9003101
+        }
+    )
+
+    process normalisasi-input-kumpulan (
+        name: Normalisasi Input Kumpulan
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P31_GROUP_NAME := trim(:P31_GROUP_NAME);
+                ```
+        }
+        execution {
+            sequence: 4
+        }
+        advanced {
+            executionMappingIdentifier: 9003106
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
         }
     )
 

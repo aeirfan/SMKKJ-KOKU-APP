@@ -332,6 +332,43 @@ page 11 (
         }
     )
 
+    validation semak-ic-murid-unik (
+        name: Semak Keunikan No. Kad Pengenalan Murid
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_cnt pls_integer;
+                begin
+                    if trim(:P11_IC_NUMBER) is null then
+                        return true;
+                    end if;
+
+                    select count(*)
+                      into l_cnt
+                      from KOKU_STUDENT
+                     where ic_number = trim(:P11_IC_NUMBER)
+                       and (:P11_STUDENT_ID is null or student_id <> to_number(:P11_STUDENT_ID));
+
+                    return l_cnt = 0;
+                end;
+                ```
+        }
+        error {
+            errorMessage: No. Kad Pengenalan ini telah didaftarkan untuk murid lain.
+            displayLocation: inlineWithFieldAndInNotification
+            associatedItem: @P11_IC_NUMBER
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
+        }
+    )
+
     process initialize-form-murid (
         name: Muat Rekod Murid
         type: formInitialization
@@ -342,6 +379,29 @@ page 11 (
         }
         advanced {
             executionMappingIdentifier: 9001101
+        }
+    )
+
+    process normalisasi-input-murid (
+        name: Normalisasi Input Murid
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P11_IC_NUMBER   := trim(:P11_IC_NUMBER);
+                :P11_STUDENT_NAME := trim(:P11_STUDENT_NAME);
+                :P11_CLASS_NAME  := trim(:P11_CLASS_NAME);
+                ```
+        }
+        execution {
+            sequence: 5
+        }
+        advanced {
+            executionMappingIdentifier: 9001104
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
         }
     )
 

@@ -419,6 +419,32 @@ page 102 (
         }
     )
 
+    process halang-padam-diri-sendiri (
+        name: Halang Padam Akaun Sendiri
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                if upper(trim(:P102_USER_NAME)) = upper(:APP_USER) then
+                    raise_application_error(
+                        -20021,
+                        'Anda tidak boleh memadam akaun Pentadbir Kokurikulum anda sendiri.'
+                    );
+                end if;
+                ```
+        }
+        execution {
+            sequence: 5
+        }
+        advanced {
+            executionMappingIdentifier: 9010205
+        }
+        serverSideCondition {
+            type: request=Value
+            value: DELETE
+        }
+    )
+
     process cipta-akaun-apex (
         name: Cipta Akaun APEX Jika Belum Wujud
         type: executeCode

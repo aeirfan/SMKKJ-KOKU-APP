@@ -377,9 +377,11 @@ BEGIN
         END;
 
         ROLLBACK TO sp_koku_validate;
+        ROLLBACK; -- End validation transaction cleanly so subsequent ALTER SESSION commands succeed
     EXCEPTION
         WHEN OTHERS THEN
             ROLLBACK TO sp_koku_validate;
+            ROLLBACK;
             record_fail('Unexpected validation harness error', SQLERRM);
     END;
 

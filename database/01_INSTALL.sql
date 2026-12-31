@@ -400,6 +400,7 @@ BEGIN
     ensure_index('CREATE INDEX IX_KOKU_ATTENDANCE_SCHEDULE ON KOKU_ATTENDANCE_RECORD (SCHEDULE_ID, ATTENDANCE_STATUS)');
     ensure_index('CREATE INDEX IX_KOKU_ACHIEVEMENT_GROUP  ON KOKU_ACHIEVEMENT (GROUP_ID, ACHIEVED_ON)');
     ensure_index('CREATE INDEX IX_KOKU_PAYMENT_STUDENT    ON KOKU_PAYMENT (STUDENT_ID, PAYMENT_STATUS)');
+    ensure_index('CREATE UNIQUE INDEX UQ_KOKU_PAYMENT_REG_ONE_TIME ON KOKU_PAYMENT (CASE WHEN PAYMENT_TYPE = ''YURAN_PENDAFTARAN'' AND PAYMENT_STATUS <> ''DIBATALKAN'' THEN STUDENT_ID END)');
 END;
 /
 
@@ -530,7 +531,32 @@ END;
 -- ----------------------------------------------------------------------------
 
 CREATE OR REPLACE PACKAGE KOKU_SECURITY_PKG AS
+    FUNCTION is_real_admin (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
+    FUNCTION is_preview_active (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
+    FUNCTION effective_role_label (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
+    FUNCTION preview_banner_text (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
     FUNCTION is_admin (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2;
+
+    FUNCTION has_advisor_or_admin_rights (
         p_app_id   IN NUMBER   DEFAULT NULL,
         p_username IN VARCHAR2 DEFAULT NULL
     ) RETURN VARCHAR2;
@@ -615,7 +641,36 @@ CREATE OR REPLACE PACKAGE BODY KOKU_SECURITY_PKG AS
             RETURN FALSE; -- Fail closed outside valid APEX workspace context.
     END has_role;
 
-    FUNCTION is_admin (
+    -- Returns active preview persona ONLY when the real caller is PENTADBIR.
+    -- Non-admin callers can never spoof G_PREVIEW_PERSONA.
+    FUNCTION resolve_preview_persona (
+        p_app_id   IN NUMBER,
+        p_username IN VARCHAR2
+    ) RETURN VARCHAR2 IS
+        l_raw VARCHAR2(255);
+    BEGIN
+        IF p_username IS NOT NULL AND p_username <> UPPER(TRIM(SYS_CONTEXT('APEX$SESSION', 'APP_USER'))) THEN
+            RETURN NULL; -- Explicit username checks evaluate real identity, not caller preview.
+        END IF;
+
+        IF NOT has_role(p_app_id, p_username, 'PENTADBIR') THEN
+            RETURN NULL;
+        END IF;
+
+        l_raw := UPPER(TRIM(V('G_PREVIEW_PERSONA')));
+        IF l_raw = 'PEMBACA' THEN
+            RETURN 'PEMBACA';
+        ELSIF l_raw LIKE 'ADVISOR:%' AND LENGTH(l_raw) > 8 THEN
+            RETURN l_raw;
+        END IF;
+
+        RETURN NULL;
+    EXCEPTION
+        WHEN OTHERS THEN
+            RETURN NULL;
+    END resolve_preview_persona;
+
+    FUNCTION is_real_admin (
         p_app_id   IN NUMBER   DEFAULT NULL,
         p_username IN VARCHAR2 DEFAULT NULL
     ) RETURN VARCHAR2 IS
@@ -623,15 +678,117 @@ CREATE OR REPLACE PACKAGE BODY KOKU_SECURITY_PKG AS
         l_user   VARCHAR2(255) := resolve_username(p_username);
     BEGIN
         RETURN CASE WHEN has_role(l_app_id, l_user, 'PENTADBIR') THEN 'Y' ELSE 'N' END;
-    END is_admin;
+    END is_real_admin;
 
-    FUNCTION has_school_read_scope (
+    FUNCTION is_preview_active (
         p_app_id   IN NUMBER   DEFAULT NULL,
         p_username IN VARCHAR2 DEFAULT NULL
     ) RETURN VARCHAR2 IS
         l_app_id NUMBER        := resolve_app_id(p_app_id);
         l_user   VARCHAR2(255) := resolve_username(p_username);
     BEGIN
+        RETURN CASE WHEN resolve_preview_persona(l_app_id, l_user) IS NOT NULL THEN 'Y' ELSE 'N' END;
+    END is_preview_active;
+
+    FUNCTION effective_role_label (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+        l_app_id  NUMBER        := resolve_app_id(p_app_id);
+        l_user    VARCHAR2(255) := resolve_username(p_username);
+        l_persona VARCHAR2(255) := resolve_preview_persona(l_app_id, l_user);
+        l_adv     VARCHAR2(255);
+        l_tname   KOKU_TEACHER.TEACHER_NAME%TYPE;
+    BEGIN
+        IF l_persona = 'PEMBACA' THEN
+            RETURN 'Pembaca (Pratonton)';
+        ELSIF l_persona LIKE 'ADVISOR:%' THEN
+            l_adv := SUBSTR(l_persona, 9);
+            BEGIN
+                SELECT TEACHER_NAME
+                  INTO l_tname
+                  FROM KOKU_TEACHER
+                 WHERE APEX_USERNAME = l_adv
+                   AND ROWNUM = 1;
+                RETURN 'Guru Penasihat — ' || l_tname || ' (' || l_adv || ', Pratonton)';
+            EXCEPTION
+                WHEN NO_DATA_FOUND THEN
+                    RETURN 'Guru Penasihat (' || l_adv || ', Pratonton)';
+            END;
+        END IF;
+
+        IF has_role(l_app_id, l_user, 'PENTADBIR') THEN
+            RETURN 'Pentadbir Kokurikulum';
+        ELSIF has_role(l_app_id, l_user, 'GURU_PENASIHAT') THEN
+            RETURN 'Guru Penasihat';
+        ELSIF has_role(l_app_id, l_user, 'PEMBACA') THEN
+            RETURN 'Pembaca';
+        END IF;
+
+        RETURN 'Tiada Peranan';
+    END effective_role_label;
+
+    FUNCTION preview_banner_text (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+    BEGIN
+        IF is_preview_active(p_app_id, p_username) <> 'Y' THEN
+            RETURN NULL;
+        END IF;
+        RETURN 'Mod Pratonton Aktif: ' || effective_role_label(p_app_id, p_username)
+               || '. Klik Tukar / Kembali ke Pentadbir untuk menamatkan sesi pratonton.';
+    END preview_banner_text;
+
+    FUNCTION is_admin (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+        l_app_id  NUMBER        := resolve_app_id(p_app_id);
+        l_user    VARCHAR2(255) := resolve_username(p_username);
+        l_persona VARCHAR2(255) := resolve_preview_persona(l_app_id, l_user);
+    BEGIN
+        IF l_persona IS NOT NULL THEN
+            RETURN 'N';
+        END IF;
+        RETURN CASE WHEN has_role(l_app_id, l_user, 'PENTADBIR') THEN 'Y' ELSE 'N' END;
+    END is_admin;
+
+    FUNCTION has_advisor_or_admin_rights (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+        l_app_id  NUMBER        := resolve_app_id(p_app_id);
+        l_user    VARCHAR2(255) := resolve_username(p_username);
+        l_persona VARCHAR2(255) := resolve_preview_persona(l_app_id, l_user);
+    BEGIN
+        IF l_persona = 'PEMBACA' THEN
+            RETURN 'N';
+        ELSIF l_persona LIKE 'ADVISOR:%' THEN
+            RETURN 'Y';
+        END IF;
+
+        IF has_role(l_app_id, l_user, 'PENTADBIR')
+           OR has_role(l_app_id, l_user, 'GURU_PENASIHAT') THEN
+            RETURN 'Y';
+        END IF;
+        RETURN 'N';
+    END has_advisor_or_admin_rights;
+
+    FUNCTION has_school_read_scope (
+        p_app_id   IN NUMBER   DEFAULT NULL,
+        p_username IN VARCHAR2 DEFAULT NULL
+    ) RETURN VARCHAR2 IS
+        l_app_id  NUMBER        := resolve_app_id(p_app_id);
+        l_user    VARCHAR2(255) := resolve_username(p_username);
+        l_persona VARCHAR2(255) := resolve_preview_persona(l_app_id, l_user);
+    BEGIN
+        IF l_persona = 'PEMBACA' THEN
+            RETURN 'Y';
+        ELSIF l_persona LIKE 'ADVISOR:%' THEN
+            RETURN 'N';
+        END IF;
+
         IF has_role(l_app_id, l_user, 'PENTADBIR')
            OR has_role(l_app_id, l_user, 'PEMBACA') THEN
             RETURN 'Y';
@@ -666,11 +823,18 @@ CREATE OR REPLACE PACKAGE BODY KOKU_SECURITY_PKG AS
         p_app_id   IN NUMBER   DEFAULT NULL,
         p_username IN VARCHAR2 DEFAULT NULL
     ) RETURN VARCHAR2 IS
-        l_app_id NUMBER        := resolve_app_id(p_app_id);
-        l_user   VARCHAR2(255) := resolve_username(p_username);
+        l_app_id  NUMBER        := resolve_app_id(p_app_id);
+        l_user    VARCHAR2(255) := resolve_username(p_username);
+        l_persona VARCHAR2(255) := resolve_preview_persona(l_app_id, l_user);
     BEGIN
         IF p_group_id IS NULL OR l_app_id IS NULL OR l_user IS NULL THEN
             RETURN 'N';
+        END IF;
+
+        IF l_persona = 'PEMBACA' THEN
+            RETURN 'Y';
+        ELSIF l_persona LIKE 'ADVISOR:%' THEN
+            RETURN is_group_advisor(p_group_id, SUBSTR(l_persona, 9));
         END IF;
 
         IF has_role(l_app_id, l_user, 'PENTADBIR')
@@ -691,11 +855,18 @@ CREATE OR REPLACE PACKAGE BODY KOKU_SECURITY_PKG AS
         p_app_id   IN NUMBER   DEFAULT NULL,
         p_username IN VARCHAR2 DEFAULT NULL
     ) RETURN VARCHAR2 IS
-        l_app_id NUMBER        := resolve_app_id(p_app_id);
-        l_user   VARCHAR2(255) := resolve_username(p_username);
+        l_app_id  NUMBER        := resolve_app_id(p_app_id);
+        l_user    VARCHAR2(255) := resolve_username(p_username);
+        l_persona VARCHAR2(255) := resolve_preview_persona(l_app_id, l_user);
     BEGIN
         IF p_group_id IS NULL OR l_app_id IS NULL OR l_user IS NULL THEN
             RETURN 'N';
+        END IF;
+
+        IF l_persona = 'PEMBACA' THEN
+            RETURN 'N';
+        ELSIF l_persona LIKE 'ADVISOR:%' THEN
+            RETURN is_group_advisor(p_group_id, SUBSTR(l_persona, 9));
         END IF;
 
         IF has_role(l_app_id, l_user, 'PENTADBIR') THEN
@@ -715,12 +886,31 @@ CREATE OR REPLACE PACKAGE BODY KOKU_SECURITY_PKG AS
         p_app_id     IN NUMBER   DEFAULT NULL,
         p_username   IN VARCHAR2 DEFAULT NULL
     ) RETURN VARCHAR2 IS
-        l_app_id NUMBER        := resolve_app_id(p_app_id);
-        l_user   VARCHAR2(255) := resolve_username(p_username);
-        l_cnt    PLS_INTEGER;
+        l_app_id   NUMBER        := resolve_app_id(p_app_id);
+        l_user     VARCHAR2(255) := resolve_username(p_username);
+        l_persona  VARCHAR2(255) := resolve_preview_persona(l_app_id, l_user);
+        l_adv_user VARCHAR2(255);
+        l_cnt      PLS_INTEGER;
     BEGIN
         IF p_student_id IS NULL OR l_app_id IS NULL OR l_user IS NULL THEN
             RETURN 'N';
+        END IF;
+
+        IF l_persona = 'PEMBACA' THEN
+            RETURN 'Y';
+        ELSIF l_persona LIKE 'ADVISOR:%' THEN
+            l_adv_user := SUBSTR(l_persona, 9);
+            SELECT COUNT(*)
+              INTO l_cnt
+              FROM KOKU_STUDENT_MEMBERSHIP m
+              JOIN KOKU_COCURRICULAR_GROUP g ON g.GROUP_ID = m.GROUP_ID
+              JOIN KOKU_TEACHER t ON t.TEACHER_ID = g.ADVISOR_TEACHER_ID
+             WHERE m.STUDENT_ID    = p_student_id
+               AND m.RECORD_STATUS <> 'BATAL'
+               AND t.RECORD_STATUS = 'AKTIF'
+               AND t.APEX_USERNAME = l_adv_user;
+
+            RETURN CASE WHEN l_cnt > 0 THEN 'Y' ELSE 'N' END;
         END IF;
 
         IF has_role(l_app_id, l_user, 'PENTADBIR')
@@ -749,12 +939,29 @@ CREATE OR REPLACE PACKAGE BODY KOKU_SECURITY_PKG AS
         p_app_id   IN NUMBER   DEFAULT NULL,
         p_username IN VARCHAR2 DEFAULT NULL
     ) RETURN VARCHAR2 IS
-        l_app_id NUMBER        := resolve_app_id(p_app_id);
-        l_user   VARCHAR2(255) := resolve_username(p_username);
-        l_cnt    PLS_INTEGER;
+        l_app_id   NUMBER        := resolve_app_id(p_app_id);
+        l_user     VARCHAR2(255) := resolve_username(p_username);
+        l_persona  VARCHAR2(255) := resolve_preview_persona(l_app_id, l_user);
+        l_adv_user VARCHAR2(255);
+        l_cnt      PLS_INTEGER;
     BEGIN
         IF l_app_id IS NULL OR l_user IS NULL THEN
             RETURN 'N';
+        END IF;
+
+        IF l_persona = 'PEMBACA' THEN
+            RETURN 'N';
+        ELSIF l_persona LIKE 'ADVISOR:%' THEN
+            l_adv_user := SUBSTR(l_persona, 9);
+            SELECT COUNT(*)
+              INTO l_cnt
+              FROM KOKU_COCURRICULAR_GROUP g
+              JOIN KOKU_TEACHER t ON t.TEACHER_ID = g.ADVISOR_TEACHER_ID
+             WHERE g.RECORD_STATUS = 'AKTIF'
+               AND t.RECORD_STATUS = 'AKTIF'
+               AND t.APEX_USERNAME = l_adv_user;
+
+            RETURN CASE WHEN l_cnt = 0 THEN 'Y' ELSE 'N' END;
         END IF;
 
         IF has_role(l_app_id, l_user, 'PENTADBIR')

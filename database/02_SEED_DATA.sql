@@ -188,6 +188,33 @@ DECLARE
             INSERT (GROUP_ID, MEMBERSHIP_ID, ACHIEVEMENT_TITLE, ACHIEVEMENT_LEVEL, ACHIEVED_ON, NOTES)
             VALUES (s.GROUP_ID, s.MEMBERSHIP_ID, s.ACHIEVEMENT_TITLE, s.ACHIEVEMENT_LEVEL, s.ACHIEVED_ON, s.NOTES);
     END ensure_achievement;
+
+    PROCEDURE ensure_payment(
+        p_student_id      IN NUMBER,
+        p_payment_type    IN VARCHAR2,
+        p_amount          IN NUMBER,
+        p_paid_on         IN DATE,
+        p_payment_status  IN VARCHAR2,
+        p_receipt_ref     IN VARCHAR2
+    ) IS
+    BEGIN
+        MERGE /*+ DISABLE_PARALLEL_DML */ INTO KOKU_PAYMENT p
+        USING (
+            SELECT p_student_id     AS STUDENT_ID,
+                   p_payment_type   AS PAYMENT_TYPE,
+                   p_amount         AS AMOUNT,
+                   p_paid_on        AS PAID_ON,
+                   p_payment_status AS PAYMENT_STATUS,
+                   p_receipt_ref    AS RECEIPT_REFERENCE
+              FROM DUAL
+        ) s
+        ON (p.STUDENT_ID = s.STUDENT_ID
+            AND p.PAYMENT_TYPE = s.PAYMENT_TYPE
+            AND p.RECEIPT_REFERENCE = s.RECEIPT_REFERENCE)
+        WHEN NOT MATCHED THEN
+            INSERT (STUDENT_ID, PAYMENT_TYPE, AMOUNT, PAID_ON, PAYMENT_STATUS, RECEIPT_REFERENCE)
+            VALUES (s.STUDENT_ID, s.PAYMENT_TYPE, s.AMOUNT, s.PAID_ON, s.PAYMENT_STATUS, s.RECEIPT_REFERENCE);
+    END ensure_payment;
 BEGIN
     -- ------------------------------------------------------------------------
     -- 1. Teachers (8 synthetic Malaysian advisors)
@@ -535,10 +562,34 @@ BEGIN
     ensure_achievement(v_g('BADM'), v_m('S08_BADM'), 'Tempat Ketiga Perseorangan Lelaki B-18',     'Daerah',     DATE '2026-07-30', 'Kejohanan Badminton MSSD Klang.');
     ensure_achievement(v_g('BJAR'), v_m('S07_BJAR'), 'Penjaring Terbanyak Bola Jaring Sekolah',    'Sekolah',    DATE '2026-08-14', 'Kejohanan Antara Rumah Sukan.');
 
-    -- 8. KOKU_PAYMENT: Intentionally NOT seeded (open policy decision).
+    -- ------------------------------------------------------------------------
+    -- 8. Synthetic RM10 Registration Fee Records (DEV/STAGING ONLY)
+    --    16 DISAHKAN + 4 DIREKOD + 1 historical DIBATALKAN; 4 unpaid (S21-S24)
+    -- ------------------------------------------------------------------------
+    ensure_payment(v_s('S01'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-12', 'DIBATALKAN', 'RESIT-2026-BATAL-01');
+    ensure_payment(v_s('S01'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-14', 'DISAHKAN',   'RESIT-2026-0001');
+    ensure_payment(v_s('S02'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-14', 'DISAHKAN',   'RESIT-2026-0002');
+    ensure_payment(v_s('S03'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-15', 'DISAHKAN',   'RESIT-2026-0003');
+    ensure_payment(v_s('S04'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-15', 'DISAHKAN',   'RESIT-2026-0004');
+    ensure_payment(v_s('S05'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-16', 'DISAHKAN',   'RESIT-2026-0005');
+    ensure_payment(v_s('S06'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-16', 'DISAHKAN',   'RESIT-2026-0006');
+    ensure_payment(v_s('S07'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-17', 'DISAHKAN',   'RESIT-2026-0007');
+    ensure_payment(v_s('S08'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-18', 'DISAHKAN',   'RESIT-2026-0008');
+    ensure_payment(v_s('S09'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-19', 'DISAHKAN',   'RESIT-2026-0009');
+    ensure_payment(v_s('S10'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-19', 'DISAHKAN',   'RESIT-2026-0010');
+    ensure_payment(v_s('S11'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-20', 'DISAHKAN',   'RESIT-2026-0011');
+    ensure_payment(v_s('S12'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-20', 'DISAHKAN',   'RESIT-2026-0012');
+    ensure_payment(v_s('S13'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-21', 'DISAHKAN',   'RESIT-2026-0013');
+    ensure_payment(v_s('S14'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-21', 'DISAHKAN',   'RESIT-2026-0014');
+    ensure_payment(v_s('S15'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-22', 'DISAHKAN',   'RESIT-2026-0015');
+    ensure_payment(v_s('S16'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-22', 'DISAHKAN',   'RESIT-2026-0016');
+    ensure_payment(v_s('S17'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-25', 'DIREKOD',    'RESIT-2026-0017');
+    ensure_payment(v_s('S18'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-25', 'DIREKOD',    'RESIT-2026-0018');
+    ensure_payment(v_s('S19'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-26', 'DIREKOD',    'RESIT-2026-0019');
+    ensure_payment(v_s('S20'), 'YURAN_PENDAFTARAN', 10.00, DATE '2026-01-26', 'DIREKOD',    'RESIT-2026-0020');
 
     COMMIT;
-    DBMS_OUTPUT.PUT_LINE('02_SEED_DATA.sql selesai (8 guru, 24 murid, 9 kumpulan, 59 keahlian, 9 aktiviti, 14 jadual, 45 kehadiran, 8 pencapaian).');
+    DBMS_OUTPUT.PUT_LINE('02_SEED_DATA.sql selesai (8 guru, 24 murid, 9 kumpulan, 59 keahlian, 9 aktiviti, 14 jadual, 45 kehadiran, 8 pencapaian, 21 bayaran).');
 END;
 /
 

@@ -109,6 +109,12 @@ BEGIN
     assert_count('8 IX_KOKU_ indexes exist', v_count, 8);
 
     SELECT COUNT(*) INTO v_count
+      FROM USER_INDEXES
+     WHERE INDEX_NAME = 'UQ_KOKU_PAYMENT_REG_ONE_TIME'
+       AND UNIQUENESS = 'UNIQUE';
+    assert_count('UQ_KOKU_PAYMENT_REG_ONE_TIME unique index exists', v_count, 1);
+
+    SELECT COUNT(*) INTO v_count
       FROM USER_OBJECTS
      WHERE OBJECT_NAME = 'KOKU_SECURITY_PKG'
        AND OBJECT_TYPE IN ('PACKAGE', 'PACKAGE BODY')
@@ -375,6 +381,59 @@ BEGIN
                 record_fail('Test 8c: Fail-closed outside APEX', 'can_view_group or can_manage_group did not return N');
             END IF;
         END;
+
+        -- Test 9a: Duplicate active RM10 YURAN_PENDAFTARAN must fail with -1
+        DECLARE
+            v_pay_id NUMBER;
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_PAYMENT (STUDENT_ID, PAYMENT_TYPE, AMOUNT, PAID_ON, PAYMENT_STATUS, RECEIPT_REFERENCE)
+            VALUES (v_student_id, 'YURAN_PENDAFTARAN', 10.00, DATE '2026-02-01', 'DIREKOD', '__VAL_R1')
+            RETURNING PAYMENT_ID INTO v_pay_id;
+
+            BEGIN
+                INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_PAYMENT (STUDENT_ID, PAYMENT_TYPE, AMOUNT, PAID_ON, PAYMENT_STATUS, RECEIPT_REFERENCE)
+                VALUES (v_student_id, 'YURAN_PENDAFTARAN', 10.00, DATE '2026-02-02', 'DISAHKAN', '__VAL_R2');
+                record_fail('Test 9a: Duplicate active registration payment rejected', 'second insert unexpectedly succeeded');
+            EXCEPTION
+                WHEN DUP_VAL_ON_INDEX THEN
+                    record_pass('Test 9a: Duplicate active YURAN_PENDAFTARAN rejected (-1)');
+                WHEN OTHERS THEN
+                    record_fail('Test 9a: Duplicate active registration payment rejected', 'unexpected SQLCODE ' || SQLCODE);
+            END;
+
+            -- Test 9b: Cancelling prior fee allows re-recording; AMOUNT <= 0 fails with -2290
+            UPDATE /*+ DISABLE_PARALLEL_DML */ KOKU_PAYMENT
+               SET PAYMENT_STATUS = 'DIBATALKAN'
+             WHERE PAYMENT_ID = v_pay_id;
+
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_PAYMENT (STUDENT_ID, PAYMENT_TYPE, AMOUNT, PAID_ON, PAYMENT_STATUS, RECEIPT_REFERENCE)
+            VALUES (v_student_id, 'YURAN_PENDAFTARAN', 10.00, DATE '2026-02-03', 'DISAHKAN', '__VAL_R3');
+
+            BEGIN
+                INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_PAYMENT (STUDENT_ID, PAYMENT_TYPE, AMOUNT, PAID_ON, PAYMENT_STATUS)
+                VALUES (v_student_id, 'LAIN_LAIN', 0, DATE '2026-02-04', 'DIREKOD');
+                record_fail('Test 9b: Zero amount payment rejected', 'insert unexpectedly succeeded');
+            EXCEPTION
+                WHEN OTHERS THEN
+                    IF SQLCODE = -2290 THEN
+                        record_pass('Test 9b: Re-record after DIBATALKAN allowed and AMOUNT <= 0 rejected (-2290)');
+                    ELSE
+                        record_fail('Test 9b: Zero amount payment rejected', 'unexpected SQLCODE ' || SQLCODE);
+                    END IF;
+            END;
+        EXCEPTION
+            WHEN OTHERS THEN
+                record_fail('Test 9a/9b: Payment rules', SQLERRM);
+        END;
+
+        -- Test 9c: Real admin & preview mode fail closed outside APEX session
+        IF KOKU_SECURITY_PKG.is_real_admin = 'N'
+           AND KOKU_SECURITY_PKG.is_preview_active = 'N'
+           AND KOKU_SECURITY_PKG.has_advisor_or_admin_rights = 'N' THEN
+            record_pass('Test 9c: Preview mode & real admin checks fail closed outside APEX');
+        ELSE
+            record_fail('Test 9c: Preview mode fail-closed', 'expected all N outside APEX session');
+        END IF;
 
         ROLLBACK TO sp_koku_validate;
         ROLLBACK; -- End validation transaction cleanly so subsequent ALTER SESSION commands succeed

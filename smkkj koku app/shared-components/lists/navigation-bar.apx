@@ -1,16 +1,65 @@
 list navigation-bar (
     name: Navigation Bar
 
-    entry --- (
-        label: ---
+    entry carian-global (
+        label: Carian
+        icon {
+            imageIconCssClasses: fa-search
+        }
         layout {
-            sequence: 20
-            parentEntry: @app-user
+            sequence: 5
         }
         link {
             target: {
-                type: url
-                url: separator
+                page: 104
+            }
+        }
+        security {
+            authorizationScheme: @advisor-or-admin-rights
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry pratonton-peranan (
+        label: Pratonton Peranan
+        icon {
+            imageIconCssClasses: fa-eye
+        }
+        layout {
+            sequence: 7
+        }
+        link {
+            target: {
+                page: 109
+            }
+        }
+        security {
+            authorizationScheme: @real-administration-rights
+        }
+        config {
+            buildOption: @mod-pratonton-demo
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry bantuan-halaman (
+        label: Bantuan
+        icon {
+            imageIconCssClasses: fa-question-circle-o
+        }
+        layout {
+            sequence: 8
+        }
+        link {
+            target: {
+                page: 1001
+                items: {
+                    P1001_PAGE_ID: &APP_PAGE_ID.
+                }
             }
         }
         serverSideCondition {
@@ -37,6 +86,42 @@ list navigation-bar (
         }
     )
 
+    entry profil-saya (
+        label: Profil Saya
+        icon {
+            imageIconCssClasses: fa-id-badge
+        }
+        layout {
+            sequence: 15
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                page: 108
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry --- (
+        label: ---
+        layout {
+            sequence: 20
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                type: url
+                url: separator
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
     entry sign-out (
         label: Log Keluar
         icon {
@@ -58,4 +143,3 @@ list navigation-bar (
     )
 
 )
-

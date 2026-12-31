@@ -1,31 +1,68 @@
 authorization administration-rights (
     name: Hak Pentadbiran
-    type: isInRoleOrGroup
+    type: plSqlFunctionBody
     settings {
-        names: Pentadbir Kokurikulum
+        plsqlFunctionBody:
+            ```plsql
+            return KOKU_SECURITY_PKG.is_admin = 'Y';
+            ```
     }
     error {
         errorMessage: Akses ditolak. Hanya Pentadbir Kokurikulum dibenarkan mengakses fungsi ini.
     }
     advanced {
-        evaluationType: perSession
+        evaluationType: perPageView
+    }
+)
+
+authorization real-administration-rights (
+    name: Hak Pentadbiran Sebenar
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            return KOKU_SECURITY_PKG.is_real_admin = 'Y';
+            ```
+    }
+    error {
+        errorMessage: Akses ditolak. Fungsi ini hanya dibenarkan untuk akaun Pentadbir Kokurikulum sebenar.
+    }
+    advanced {
+        evaluationType: perPageView
     }
 )
 
 authorization advisor-or-admin-rights (
     name: Hak Guru Penasihat atau Pentadbir
-    type: isInRoleOrGroup
+    type: plSqlFunctionBody
     settings {
-        names: [
-            Pentadbir Kokurikulum
-            Guru Penasihat
-        ]
+        plsqlFunctionBody:
+            ```plsql
+            return KOKU_SECURITY_PKG.has_advisor_or_admin_rights = 'Y';
+            ```
     }
     error {
         errorMessage: Akses ditolak. Fungsi ini hanya dibenarkan untuk Guru Penasihat atau Pentadbir Kokurikulum.
     }
     advanced {
-        evaluationType: perSession
+        evaluationType: perPageView
+    }
+)
+
+authorization school-read-rights (
+    name: Hak Bacaan Peringkat Sekolah
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            return KOKU_SECURITY_PKG.has_school_read_scope = 'Y';
+            ```
+    }
+    error {
+        errorMessage: Akses ditolak. Laporan ini hanya dibenarkan untuk Pentadbir Kokurikulum atau Pembaca.
+    }
+    advanced {
+        evaluationType: perPageView
     }
 )
 

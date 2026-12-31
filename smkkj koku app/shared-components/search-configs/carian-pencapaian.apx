@@ -1,0 +1,53 @@
+searchConfig CARIAN_PENCAPAIAN (
+    name: Pencapaian
+    type: simple
+    source {
+        location: localDatabase
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select a.achievement_id,
+                   a.achievement_title,
+                   g.group_name,
+                   nvl(s.student_name, 'Pencapaian Kumpulan') as penerima,
+                   nvl(a.achievement_level, 'Sekolah') as tahap_paparan,
+                   a.achieved_on as last_modified
+            from KOKU_ACHIEVEMENT a
+            join KOKU_COCURRICULAR_GROUP g on g.group_id = a.group_id
+            left join KOKU_STUDENT_MEMBERSHIP m on m.membership_id = a.membership_id
+            left join KOKU_STUDENT s on s.student_id = m.student_id
+            where KOKU_SECURITY_PKG.can_view_group(a.group_id) = 'Y'
+            ```
+        searchableColumns: ACHIEVEMENT_TITLE,GROUP_NAME,PENERIMA,TAHAP_PAPARAN
+    }
+    columnMapping {
+        primaryKey1Column: ACHIEVEMENT_ID
+        titleColumn: ACHIEVEMENT_TITLE
+        subtitleColumn: GROUP_NAME
+        descriptionColumn: PENERIMA
+        badgeColumn: TAHAP_PAPARAN
+        lastModifiedColumn: LAST_MODIFIED
+    }
+    iconAndBadge {
+        iconSource: iconClass
+        iconCssClasses: fa-trophy
+    }
+    link {
+        type: redirectThisApp
+        target: {
+            page: 71
+            items: {
+                P71_ACHIEVEMENT_ID: \#ACHIEVEMENT_ID#\
+            }
+        }
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+    performance {
+        maxRowsToReturn: 20
+    }
+    messages {
+        whenNoDataFound: Tiada pencapaian ditemui.
+    }
+)

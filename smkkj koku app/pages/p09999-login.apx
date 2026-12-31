@@ -249,5 +249,9 @@ page 9999 (
 
     )
 
+
+    help {
+        helpText: Log masuk menggunakan akaun Oracle APEX yang dibenarkan oleh Pentadbir Kokurikulum SMKKJ.
+    }
 )
 

@@ -1,0 +1,12 @@
+appItem G_PREVIEW_PERSONA (
+    scope: app
+    security {
+        sessionStateProtection: restricted
+    }
+    config {
+        buildOption: @mod-pratonton-demo
+    }
+    comments {
+        comments: Menyimpan persona pratonton aktif bagi Pentadbir Kokurikulum sahaja. Diabaikan sepenuhnya bagi pengguna bukan pentadbir.
+    }
+)

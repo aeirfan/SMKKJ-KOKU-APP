@@ -1,0 +1,505 @@
+page 81 (
+    name: Butiran Bayaran
+    alias: BUTIRAN-BAYARAN
+    title: Butiran Bayaran
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+
+    region buttons (
+        name: Butang Tindakan
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region butiran-bayaran (
+        name: Butiran Bayaran Yuran Kokurikulum
+        type: form
+        source {
+            location: localDatabase
+            tableName: KOKU_PAYMENT
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P81_PAYMENT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @butiran-bayaran
+            slot: regionBody
+        }
+        source {
+            formRegion: @butiran-bayaran
+            column: PAYMENT_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P81_STUDENT_ID (
+        type: selectList
+        label {
+            label: Murid
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @senarai-murid
+            displayExtraValues: false
+            displayNullValue: true
+            nullDisplayValue: - Pilih Murid -
+        }
+        layout {
+            sequence: 20
+            region: @butiran-bayaran
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @butiran-bayaran
+            column: STUDENT_ID
+            dataType: number
+        }
+    )
+
+    pageItem P81_PAYMENT_TYPE (
+        type: selectList
+        label {
+            label: Jenis Bayaran
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @jenis-bayaran
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @butiran-bayaran
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: YURAN_PENDAFTARAN
+        }
+        source {
+            formRegion: @butiran-bayaran
+            column: PAYMENT_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P81_AMOUNT (
+        type: numberField
+        label {
+            label: Jumlah (RM)
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @butiran-bayaran
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 20
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: 10
+        }
+        source {
+            formRegion: @butiran-bayaran
+            column: AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P81_PAID_ON (
+        type: datePicker
+        label {
+            label: Tarikh Bayaran
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @butiran-bayaran
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: YYYY-MM-DD
+            width: 32
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: expression
+            plsqlExpression: to_char(sysdate, 'YYYY-MM-DD')
+        }
+        source {
+            formRegion: @butiran-bayaran
+            column: PAID_ON
+            dataType: date
+        }
+    )
+
+    pageItem P81_PAYMENT_STATUS (
+        type: selectList
+        label {
+            label: Status Bayaran
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @status-bayaran
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 60
+            region: @butiran-bayaran
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: DIREKOD
+        }
+        source {
+            formRegion: @butiran-bayaran
+            column: PAYMENT_STATUS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P81_RECEIPT_REFERENCE (
+        type: textField
+        label {
+            label: No. Resit (Pilihan)
+            alignment: right
+        }
+        layout {
+            sequence: 70
+            region: @butiran-bayaran
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 40
+            valuePlaceholder: cth. RESIT-2026-0021
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @butiran-bayaran
+            column: RECEIPT_REFERENCE
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Batal
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Padam
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--simple
+            ]
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Adakah anda pasti mahu memadam rekod bayaran ini? (Untuk menyimpan jejak audit, tukar status kepada Dibatalkan.)
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P81_PAYMENT_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Simpan Perubahan
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P81_PAYMENT_ID
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Simpan
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P81_PAYMENT_ID
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Batal Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation semak-amaun-bayaran (
+        name: Semak Amaun Bayaran RM10
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                if :P81_AMOUNT is null then
+                    return false;
+                end if;
+                if :P81_PAYMENT_TYPE = 'YURAN_PENDAFTARAN' then
+                    return to_number(:P81_AMOUNT) = 10;
+                end if;
+                return to_number(:P81_AMOUNT) > 0;
+                ```
+        }
+        error {
+            errorMessage: Jumlah Yuran Pendaftaran Kokurikulum mestilah tepat RM10.00.
+            displayLocation: inlineWithFieldAndInNotification
+            associatedItem: @P81_AMOUNT
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
+        }
+    )
+
+    validation semak-bayaran-berganda (
+        name: Halang Bayaran Pendaftaran Berganda
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                    l_cnt pls_integer;
+                begin
+                    if :P81_PAYMENT_TYPE <> 'YURAN_PENDAFTARAN'
+                       or :P81_PAYMENT_STATUS = 'DIBATALKAN'
+                       or :P81_STUDENT_ID is null then
+                        return true;
+                    end if;
+
+                    select count(*)
+                      into l_cnt
+                      from KOKU_PAYMENT
+                     where student_id = to_number(:P81_STUDENT_ID)
+                       and payment_type = 'YURAN_PENDAFTARAN'
+                       and payment_status <> 'DIBATALKAN'
+                       and (:P81_PAYMENT_ID is null or payment_id <> to_number(:P81_PAYMENT_ID));
+
+                    return l_cnt = 0;
+                end;
+                ```
+        }
+        error {
+            errorMessage: Murid ini sudah mempunyai rekod Yuran Pendaftaran (RM10) yang aktif. Batalkan rekod terdahulu jika perlu direkod semula.
+            displayLocation: inlineInNotification
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
+        }
+    )
+
+    process initialize-form-bayaran (
+        name: Muat Rekod Bayaran
+        type: formInitialization
+        formRegion: @butiran-bayaran
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 9008101
+        }
+    )
+
+    process process-form-bayaran (
+        name: Simpan Rekod Bayaran
+        type: formAutoRowProcessing
+        formRegion: @butiran-bayaran
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 9008102
+        }
+    )
+
+    process close-dialog (
+        name: Tutup Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: true
+        }
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 9008103
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+
+    help {
+        helpText: Rekod atau sahkan Yuran Pendaftaran Kokurikulum RM10.00 sekali sahaja bagi setiap murid. Batalkan rekod terdahulu jika perlu direkod semula.
+    }
+)

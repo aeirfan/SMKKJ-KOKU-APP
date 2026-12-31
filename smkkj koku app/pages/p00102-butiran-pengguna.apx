@@ -503,4 +503,8 @@ page 102 (
         }
     )
 
+
+    help {
+        helpText: Urus peranan ACL dan cipta akaun pengguna akhir APEX baharu (memerlukan sesi Pentadbir Ruang Kerja). Kata laluan sementara wajib ditukar semasa log masuk pertama.
+    }
 )

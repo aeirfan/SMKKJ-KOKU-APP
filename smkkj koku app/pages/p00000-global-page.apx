@@ -1,4 +1,47 @@
 page 0 (
     name: Global Page
-)
 
+    region banner-mod-pratonton (
+        name: Mod Pratonton Peranan Aktif
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                sys.htp.p(
+                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">'
+                    || '<span><strong>' || apex_escape.html(KOKU_SECURITY_PKG.preview_banner_text) || '</strong></span>'
+                    || '<a class="t-Button t-Button--small t-Button--warning" href="'
+                    || apex_util.prepare_url('f?p=' || :APP_ID || ':109:' || :APP_SESSION)
+                    || '">Tukar / Kembali ke Pentadbir</a>'
+                    || '</div>'
+                );
+                ```
+        }
+        layout {
+            sequence: 1
+            slot: afterHeader
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--colorBG
+                t-Alert--horizontal
+                t-Alert--defaultIcons
+                t-Alert--warning
+                t-Alert--accessibleHeading
+            ]
+        }
+        security {
+            authorizationScheme: @real-administration-rights
+        }
+        config {
+            buildOption: @mod-pratonton-demo
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: KOKU_SECURITY_PKG.is_preview_active = 'Y'
+        }
+    )
+
+)

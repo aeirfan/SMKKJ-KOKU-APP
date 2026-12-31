@@ -1,0 +1,77 @@
+page 1001 (
+    name: Bantuan Halaman
+    alias: BANTUAN-HALAMAN
+    title: Bantuan Halaman
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    security {
+        authorizationScheme: @app-access-rights
+    }
+
+    region kandungan-bantuan (
+        name: Panduan Halaman Semasa
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_found boolean := false;
+                begin
+                    for c1 in (
+                        select page_title, help_text
+                          from apex_application_pages
+                         where application_id = :APP_ID
+                           and page_id = to_number(:P1001_PAGE_ID)
+                    ) loop
+                        l_found := true;
+                        sys.htp.p('<h4>' || apex_escape.html(c1.page_title) || '</h4>');
+                        if c1.help_text is null then
+                            sys.htp.p('<p>Tiada teks bantuan khusus bagi halaman ini. Sila rujuk Panduan Pengguna di menu utama.</p>');
+                        else
+                            sys.htp.p('<p>' || apex_escape.html(apex_application.do_substitutions(c1.help_text)) || '</p>');
+                        end if;
+                    end loop;
+
+                    if not l_found then
+                        sys.htp.p('<p>Sila rujuk Panduan Pengguna di menu utama untuk maklumat lanjut.</p>');
+                    end if;
+                end;
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P1001_PAGE_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @kandungan-bantuan
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+
+    help {
+        helpText: Dialog bantuan kontekstual bagi halaman semasa.
+    }
+)

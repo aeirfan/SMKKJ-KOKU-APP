@@ -37,4 +37,43 @@ list pentadbiran (
         }
     )
 
+    entry keselamatan-halaman (
+        label: Keselamatan Halaman
+        icon {
+            imageIconCssClasses: fa-shield
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 106
+            }
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    entry pratonton-peranan (
+        label: Pratonton Peranan
+        icon {
+            imageIconCssClasses: fa-eye
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 109
+            }
+        }
+        security {
+            authorizationScheme: @real-administration-rights
+        }
+        config {
+            buildOption: @mod-pratonton-demo
+        }
+    )
+
 )

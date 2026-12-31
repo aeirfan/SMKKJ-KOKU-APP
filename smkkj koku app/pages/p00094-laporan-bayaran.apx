@@ -1,0 +1,264 @@
+page 94 (
+    name: Laporan Bayaran
+    alias: LAPORAN-BAYARAN
+    title: Laporan Bayaran
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @school-read-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region ringkasan-bayaran (
+        name: Ringkasan Yuran Pendaftaran (RM10)
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Disahkan' as label,
+                       to_char(count(*)) as nilai,
+                       10 as urutan
+                  from KOKU_PAYMENT p
+                 where p.payment_type = 'YURAN_PENDAFTARAN'
+                   and p.payment_status = 'DISAHKAN'
+                union all
+                select 'Direkod',
+                       to_char(count(*)),
+                       20
+                  from KOKU_PAYMENT p
+                 where p.payment_type = 'YURAN_PENDAFTARAN'
+                   and p.payment_status = 'DIREKOD'
+                union all
+                select 'Belum Membayar',
+                       to_char(count(*)),
+                       30
+                  from KOKU_STUDENT s
+                 where s.record_status = 'AKTIF'
+                   and not exists (
+                       select 1
+                         from KOKU_PAYMENT p
+                        where p.student_id = s.student_id
+                          and p.payment_type = 'YURAN_PENDAFTARAN'
+                          and p.payment_status <> 'DIBATALKAN'
+                   )
+                union all
+                select 'Jumlah Kutipan Disahkan',
+                       'RM ' || to_char(nvl(sum(p.amount), 0), 'FM999G990D00'),
+                       40
+                  from KOKU_PAYMENT p
+                 where p.payment_type = 'YURAN_PENDAFTARAN'
+                   and p.payment_status = 'DISAHKAN'
+                order by 3
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: #DEFAULT#
+        }
+        title {
+            column: LABEL
+        }
+        body {
+            column: NILAI
+        }
+    )
+
+    region laporan-status-bayaran (
+        name: Status Yuran Pendaftaran Mengikut Murid
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select s.student_id,
+                       s.ic_number,
+                       s.student_name,
+                       s.class_name,
+                       nvl(p.amount, 0) as amount,
+                       p.paid_on,
+                       p.receipt_reference,
+                       case p.payment_status
+                           when 'DISAHKAN' then 'Disahkan'
+                           when 'DIREKOD' then 'Direkod'
+                           else 'Belum Dibayar'
+                       end as status_paparan
+                from KOKU_STUDENT s
+                left join KOKU_PAYMENT p
+                  on p.student_id = s.student_id
+                 and p.payment_type = 'YURAN_PENDAFTARAN'
+                 and p.payment_status <> 'DIBATALKAN'
+                where s.record_status = 'AKTIF'
+                order by s.class_name, s.student_name
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Tiada rekod murid aktif ditemui.
+        }
+        actionsMenu {
+            subscription: false
+        }
+
+        column STUDENT_ID (
+            type: hidden
+            heading {
+                heading: ID Murid
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column IC_NUMBER (
+            type: plainText
+            heading {
+                heading: No. Kad Pengenalan
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STUDENT_NAME (
+            type: plainText
+            heading {
+                heading: Nama Murid
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column CLASS_NAME (
+            type: plainText
+            heading {
+                heading: Kelas
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column AMOUNT (
+            type: plainText
+            heading {
+                heading: Jumlah (RM)
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G990D00
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column PAID_ON (
+            type: plainText
+            heading {
+                heading: Tarikh Bayaran
+            }
+            layout {
+                sequence: 60
+            }
+            appearance {
+                formatMask: DD-MM-YYYY
+            }
+            source {
+                dataType: date
+            }
+        )
+
+        column RECEIPT_REFERENCE (
+            type: plainText
+            heading {
+                heading: No. Resit
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STATUS_PAPARAN (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+    )
+
+
+    help {
+        helpText: Ringkasan dan status Yuran Pendaftaran (RM10) semua murid aktif (khusus Pentadbir Kokurikulum dan Pembaca).
+    }
+)

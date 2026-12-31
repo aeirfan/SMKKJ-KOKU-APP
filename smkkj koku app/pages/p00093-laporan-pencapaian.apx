@@ -217,4 +217,8 @@ page 93 (
 
     )
 
+
+    help {
+        helpText: Laporan pencapaian individu dan kumpulan dalam skop kumpulan anda.
+    }
 )

@@ -53,9 +53,7 @@ page 100 (
             templateOptions: [
                 #DEFAULT#
                 u-colors
-                t-Cards--featured
-                t-Cards--block
-                force-fa-lg
+                "t-Cards--featured t-Cards--block force-fa-lg"
                 t-Cards--displayIcons
                 t-Cards--4cols
                 t-Cards--hideBody
@@ -64,4 +62,8 @@ page 100 (
         }
     )
 
+
+    help {
+        helpText: Pusat pentadbiran aplikasi bagi pengurusan akaun, log aktiviti, keselamatan halaman, dan pratonton peranan.
+    }
 )

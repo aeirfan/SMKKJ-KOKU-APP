@@ -61,4 +61,22 @@ list pusat-laporan (
         }
     )
 
+    entry laporan-bayaran (
+        label: Laporan Bayaran
+        icon {
+            imageIconCssClasses: fa-money
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 94
+            }
+        }
+        security {
+            authorizationScheme: @school-read-rights
+        }
+    )
+
 )

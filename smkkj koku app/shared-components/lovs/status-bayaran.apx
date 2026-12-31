@@ -1,0 +1,25 @@
+lov status-bayaran (
+    name: STATUS_BAYARAN
+    source {
+        location: staticValues
+    }
+
+    entry direkod (
+        sequence: 1
+        display: Direkod
+        return: DIREKOD
+    )
+
+    entry disahkan (
+        sequence: 2
+        display: Disahkan
+        return: DISAHKAN
+    )
+
+    entry dibatalkan (
+        sequence: 3
+        display: Dibatalkan
+        return: DIBATALKAN
+    )
+
+)

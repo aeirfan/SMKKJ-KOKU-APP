@@ -81,6 +81,101 @@ page 1 (
         }
     )
 
+    region tindakan-saya (
+        name: Tindakan Saya — Kehadiran Belum Lengkap
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select s.schedule_id,
+                       a.activity_name,
+                       g.group_name || ' - ' || to_char(s.starts_at, 'DD-MM-YYYY HH24:MI') as tajuk_kecil,
+                       (
+                           select count(*)
+                           from KOKU_STUDENT_MEMBERSHIP m
+                           where m.group_id = s.group_id
+                             and m.record_status = 'AKTIF'
+                             and not exists (
+                                 select 1
+                                 from KOKU_ATTENDANCE_RECORD r
+                                 where r.schedule_id = s.schedule_id
+                                   and r.membership_id = m.membership_id
+                             )
+                       ) as bil_belum_rekod
+                from KOKU_ACTIVITY_SCHEDULE s
+                join KOKU_ACTIVITY a on a.activity_id = s.activity_id
+                join KOKU_COCURRICULAR_GROUP g on g.group_id = s.group_id
+                where a.record_status = 'AKTIF'
+                  and g.record_status = 'AKTIF'
+                  and KOKU_SECURITY_PKG.can_manage_group(s.group_id) = 'Y'
+                  and exists (
+                      select 1
+                      from KOKU_STUDENT_MEMBERSHIP m
+                      where m.group_id = s.group_id
+                        and m.record_status = 'AKTIF'
+                        and not exists (
+                            select 1
+                            from KOKU_ATTENDANCE_RECORD r
+                            where r.schedule_id = s.schedule_id
+                              and r.membership_id = m.membership_id
+                        )
+                  )
+                order by s.starts_at
+                fetch first 6 rows only
+                ```
+        }
+        layout {
+            sequence: 15
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: #DEFAULT#
+        }
+        security {
+            authorizationScheme: @advisor-or-admin-rights
+        }
+        title {
+            column: ACTIVITY_NAME
+        }
+        subtitle {
+            column: TAJUK_KECIL
+        }
+        body {
+            advancedFormatting: true
+            htmlExpression: &BIL_BELUM_REKOD. ahli aktif belum direkod kehadiran.
+        }
+        messages {
+            whenNoDataFound: Semua jadual bagi kumpulan anda telah lengkap direkod kehadiran.
+        }
+
+        action rekod-sekarang (
+            type: button
+            label: Rekod Kehadiran
+            layout {
+                sequence: 10
+                position: primary
+            }
+            appearance {
+                displayType: textWithIcon
+                icon: fa-check-square-o
+                hot: true
+            }
+            behavior {
+                type: redirectThisApp
+                target: {
+                    page: 60
+                    items: {
+                        P60_SCHEDULE_ID: \#SCHEDULE_ID#\
+                    }
+                }
+            }
+        )
+
+    )
+
     region carta-kategori-keahlian (
         name: Keahlian Aktif Mengikut Kategori
         type: chart
@@ -326,4 +421,8 @@ page 1 (
         }
     )
 
+
+    help {
+        helpText: Papan pemuka utama mengikut peranan pengguna. Memaparkan ringkasan KPI, tindakan kehadiran belum lengkap, carta statistik, dan aktiviti akan datang bagi kumpulan dalam skop akses anda.
+    }
 )

@@ -1,0 +1,56 @@
+searchConfig CARIAN_KEAHLIAN (
+    name: Keahlian
+    type: simple
+    source {
+        location: localDatabase
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select m.membership_id,
+                   s.student_name,
+                   g.group_name,
+                   s.class_name,
+                   case m.record_status
+                       when 'AKTIF' then 'Aktif'
+                       when 'TAMAT' then 'Tamat'
+                       else 'Batal'
+                   end as status_paparan,
+                   nvl(m.updated_at, m.created_at) as last_modified
+            from KOKU_STUDENT_MEMBERSHIP m
+            join KOKU_STUDENT s on s.student_id = m.student_id
+            join KOKU_COCURRICULAR_GROUP g on g.group_id = m.group_id
+            where KOKU_SECURITY_PKG.can_view_group(m.group_id) = 'Y'
+            ```
+        searchableColumns: STUDENT_NAME,GROUP_NAME,CLASS_NAME
+    }
+    columnMapping {
+        primaryKey1Column: MEMBERSHIP_ID
+        titleColumn: STUDENT_NAME
+        subtitleColumn: GROUP_NAME
+        descriptionColumn: CLASS_NAME
+        badgeColumn: STATUS_PAPARAN
+        lastModifiedColumn: LAST_MODIFIED
+    }
+    iconAndBadge {
+        iconSource: iconClass
+        iconCssClasses: fa-id-card-o
+    }
+    link {
+        type: redirectThisApp
+        target: {
+            page: 41
+            items: {
+                P41_MEMBERSHIP_ID: \#MEMBERSHIP_ID#\
+            }
+        }
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+    performance {
+        maxRowsToReturn: 20
+    }
+    messages {
+        whenNoDataFound: Tiada keahlian ditemui.
+    }
+)

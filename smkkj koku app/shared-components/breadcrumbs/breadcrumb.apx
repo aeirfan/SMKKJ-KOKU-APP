@@ -270,4 +270,116 @@ breadcrumb breadcrumb (
         }
     )
 
+    entry rekod-bayaran (
+        name: Rekod Bayaran
+        pageNumber: 80
+        appearance {
+            parentEntry: @home
+        }
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 80
+            }
+        }
+    )
+
+    entry laporan-bayaran (
+        name: Laporan Bayaran
+        pageNumber: 94
+        appearance {
+            parentEntry: @pusat-laporan
+        }
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 94
+            }
+        }
+    )
+
+    entry carian-global (
+        name: Carian Global
+        pageNumber: 104
+        appearance {
+            parentEntry: @home
+        }
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 104
+            }
+        }
+    )
+
+    entry panduan-pengguna (
+        name: Panduan Pengguna
+        pageNumber: 105
+        appearance {
+            parentEntry: @home
+        }
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 105
+            }
+        }
+    )
+
+    entry keselamatan-halaman (
+        name: Keselamatan Halaman
+        pageNumber: 106
+        appearance {
+            parentEntry: @pentadbiran
+        }
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 106
+            }
+        }
+    )
+
+    entry sejarah-murid (
+        name: Sejarah Murid
+        pageNumber: 107
+        appearance {
+            parentEntry: @senarai-murid
+        }
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 107
+            }
+        }
+    )
+
+    entry profil-saya (
+        name: Profil Saya
+        pageNumber: 108
+        appearance {
+            parentEntry: @home
+        }
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 108
+            }
+        }
+    )
+
 )

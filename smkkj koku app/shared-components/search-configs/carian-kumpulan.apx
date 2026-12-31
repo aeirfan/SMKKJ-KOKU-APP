@@ -1,0 +1,56 @@
+searchConfig CARIAN_KUMPULAN (
+    name: Kumpulan Kokurikulum
+    type: simple
+    source {
+        location: localDatabase
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select g.group_id,
+                   g.group_name,
+                   case g.category_code
+                       when 'KELAB' then 'Kelab / Persatuan'
+                       when 'BADAN_BERUNIFORM' then 'Badan Beruniform'
+                       when 'SUKAN_PERMAINAN' then 'Sukan / Permainan'
+                       else g.category_code
+                   end as kategori_paparan,
+                   nvl(t.teacher_name, 'Tiada guru penasihat') as guru_penasihat,
+                   case g.record_status
+                       when 'AKTIF' then 'Aktif'
+                       else 'Tidak Aktif'
+                   end as status_paparan,
+                   nvl(g.updated_at, g.created_at) as last_modified
+            from KOKU_COCURRICULAR_GROUP g
+            left join KOKU_TEACHER t on t.teacher_id = g.advisor_teacher_id
+            where KOKU_SECURITY_PKG.can_view_group(g.group_id) = 'Y'
+            ```
+        searchableColumns: GROUP_NAME,KATEGORI_PAPARAN,GURU_PENASIHAT
+    }
+    columnMapping {
+        primaryKey1Column: GROUP_ID
+        titleColumn: GROUP_NAME
+        subtitleColumn: KATEGORI_PAPARAN
+        descriptionColumn: GURU_PENASIHAT
+        badgeColumn: STATUS_PAPARAN
+        lastModifiedColumn: LAST_MODIFIED
+    }
+    iconAndBadge {
+        iconSource: iconClass
+        iconCssClasses: fa-sitemap
+    }
+    link {
+        type: redirectThisApp
+        target: {
+            page: 30
+        }
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+    performance {
+        maxRowsToReturn: 20
+    }
+    messages {
+        whenNoDataFound: Tiada kumpulan kokurikulum ditemui.
+    }
+)

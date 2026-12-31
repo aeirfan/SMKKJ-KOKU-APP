@@ -222,4 +222,8 @@ page 91 (
 
     )
 
+
+    help {
+        helpText: Laporan keahlian aktif dan sejarah murid dalam skop kumpulan anda.
+    }
 )

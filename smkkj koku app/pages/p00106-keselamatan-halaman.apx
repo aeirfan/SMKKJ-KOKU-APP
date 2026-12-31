@@ -1,0 +1,191 @@
+page 106 (
+    name: Keselamatan Halaman
+    alias: KESELAMATAN-HALAMAN
+    title: Keselamatan Halaman
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administration-rights
+        deepLinking: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region senarai-keselamatan (
+        name: Semakan Skim Kebenaran Halaman
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select page_id,
+                       page_name,
+                       page_alias,
+                       page_mode,
+                       nvl(authorization_scheme, '(Peringkat Aplikasi)') as authorization_scheme,
+                       page_requires_authentication,
+                       nvl(build_option, '-') as build_option,
+                       nvl(case when help_text is not null then 'Ada' else 'Tiada' end, 'Tiada') as status_bantuan
+                from apex_application_pages
+                where application_id = :APP_ID
+                order by page_id
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Tiada maklumat halaman ditemui.
+        }
+        actionsMenu {
+            subscription: false
+        }
+
+        column PAGE_ID (
+            type: plainText
+            heading {
+                heading: No. Halaman
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
+
+        column PAGE_NAME (
+            type: plainText
+            heading {
+                heading: Nama Halaman
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column PAGE_ALIAS (
+            type: plainText
+            heading {
+                heading: Alias
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column PAGE_MODE (
+            type: plainText
+            heading {
+                heading: Mod
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column AUTHORIZATION_SCHEME (
+            type: plainText
+            heading {
+                heading: Skim Kebenaran
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column PAGE_REQUIRES_AUTHENTICATION (
+            type: plainText
+            heading {
+                heading: Perlu Log Masuk
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column BUILD_OPTION (
+            type: plainText
+            heading {
+                heading: Pilihan Binaan
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STATUS_BANTUAN (
+            type: plainText
+            heading {
+                heading: Teks Bantuan
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+    )
+
+
+    help {
+        helpText: Semakan skim kebenaran, keperluan log masuk, pilihan binaan, dan status teks bantuan bagi setiap halaman aplikasi.
+    }
+)

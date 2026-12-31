@@ -1,4 +1,10 @@
-buildOption commented-out (
-    name: Commented Out
+buildOption mod-pratonton-demo (
+    name: Mod Pratonton Peranan (Demo)
+    status {
+        status: include
+        defaultOnExport: include
+    }
+    comments {
+        comments: Membenarkan Pentadbir Kokurikulum menukar pratonton peranan (Guru Penasihat / Pembaca) untuk tujuan demo ICT501 tanpa kata laluan terbina dalam. Tukar kepada Exclude sebelum pelancaran produksi.
+    }
 )
-

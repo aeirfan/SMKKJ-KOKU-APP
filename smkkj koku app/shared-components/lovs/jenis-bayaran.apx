@@ -1,0 +1,13 @@
+lov jenis-bayaran (
+    name: JENIS_BAYARAN
+    source {
+        location: staticValues
+    }
+
+    entry yuran-pendaftaran (
+        sequence: 1
+        display: Yuran Pendaftaran Kokurikulum (RM10)
+        return: YURAN_PENDAFTARAN
+    )
+
+)

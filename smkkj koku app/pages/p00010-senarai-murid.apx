@@ -116,12 +116,21 @@ page 10 (
         )
 
         column STUDENT_NAME (
-            type: plainText
+            type: link
             heading {
                 heading: Nama Penuh
             }
             layout {
                 sequence: 30
+            }
+            link {
+                target: {
+                    page: 107
+                    items: {
+                        P107_STUDENT_ID: \#STUDENT_ID#\
+                    }
+                }
+                linkText: #STUDENT_NAME#
             }
             source {
                 dataType: varchar2
@@ -220,4 +229,8 @@ page 10 (
 
     )
 
+
+    help {
+        helpText: Senarai murid dalam skop akses anda. Klik nama murid untuk melihat garis masa Sejarah Murid. Hanya Pentadbir Kokurikulum boleh mendaftar atau menyunting profil murid.
+    }
 )

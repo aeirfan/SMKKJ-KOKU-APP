@@ -1,0 +1,177 @@
+page 108 (
+    name: Profil Saya
+    alias: PROFIL-SAYA
+    title: Profil Saya
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @app-access-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region ringkasan-akaun (
+        name: Maklumat Akaun dan Peranan Semasa
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Nama Pengguna' as label, :APP_USER as nilai, 10 as urutan from dual
+                union all
+                select 'Peranan Berkesan', KOKU_SECURITY_PKG.effective_role_label, 20 from dual
+                union all
+                select 'E-mel Akaun',
+                       nvl((select max(w.email) from APEX_WORKSPACE_APEX_USERS w where upper(w.user_name) = upper(:APP_USER)), '-'),
+                       30
+                  from dual
+                union all
+                select 'Log Masuk Terakhir',
+                       nvl((select to_char(max(w.date_last_login), 'DD-MM-YYYY HH24:MI') from APEX_WORKSPACE_APEX_USERS w where upper(w.user_name) = upper(:APP_USER)), '-'),
+                       40
+                  from dual
+                order by 3
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: #DEFAULT#
+        }
+        title {
+            column: LABEL
+        }
+        body {
+            column: NILAI
+        }
+    )
+
+    region kumpulan-saya (
+        name: Kumpulan Kokurikulum Dalam Skop Anda
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select g.group_name,
+                       case g.category_code
+                           when 'KELAB' then 'Kelab / Persatuan'
+                           when 'BADAN_BERUNIFORM' then 'Badan Beruniform'
+                           else 'Sukan / Permainan'
+                       end as kategori_paparan,
+                       nvl(t.teacher_name, '-') as guru_penasihat,
+                       case g.record_status when 'AKTIF' then 'Aktif' else 'Tidak Aktif' end as status_paparan
+                from KOKU_COCURRICULAR_GROUP g
+                left join KOKU_TEACHER t on t.teacher_id = g.advisor_teacher_id
+                where KOKU_SECURITY_PKG.can_view_group(g.group_id) = 'Y'
+                order by g.category_code, g.group_name
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Tiada kumpulan kokurikulum dipautkan kepada akaun anda.
+        }
+        actionsMenu {
+            subscription: false
+        }
+
+        column GROUP_NAME (
+            type: plainText
+            heading {
+                heading: Nama Kumpulan
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column KATEGORI_PAPARAN (
+            type: plainText
+            heading {
+                heading: Kategori
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column GURU_PENASIHAT (
+            type: plainText
+            heading {
+                heading: Guru Penasihat
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STATUS_PAPARAN (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+    )
+
+
+    help {
+        helpText: Maklumat akaun semasa, peranan berkesan, dan senarai kumpulan kokurikulum dalam skop akses anda.
+    }
+)

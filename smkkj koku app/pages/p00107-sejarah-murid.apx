@@ -1,0 +1,376 @@
+page 107 (
+    name: Sejarah Murid
+    alias: SEJARAH-MURID
+    title: Sejarah Murid
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region pilih-murid (
+        name: Pilih Murid
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region ringkasan-murid (
+        name: Profil Ringkas Murid
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select student_name,
+                       class_name || ' | ' || case record_status when 'AKTIF' then 'Aktif' else 'Tidak Aktif' end as info_ringkas,
+                       'No. KP: ' || ic_number as ic_paparan
+                from KOKU_STUDENT
+                where student_id = to_number(:P107_STUDENT_ID)
+                  and KOKU_SECURITY_PKG.can_view_student(student_id) = 'Y'
+                ```
+            pageItemsToSubmit: P107_STUDENT_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P107_STUDENT_ID
+        }
+        title {
+            column: STUDENT_NAME
+        }
+        subtitle {
+            column: INFO_RINGKAS
+        }
+        body {
+            column: IC_PAPARAN
+        }
+    )
+
+    region garis-masa-murid (
+        name: Garis Masa Aktiviti & Rekod Murid
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ev.event_date,
+                       to_char(ev.event_date, 'DD-MM-YYYY') as event_date_disp,
+                       ev.event_title,
+                       ev.event_desc,
+                       ev.event_icon,
+                       ev.event_type,
+                       ev.event_status,
+                       ev.user_name,
+                       ev.user_avatar
+                from (
+                    select m.membership_start as event_date,
+                           'Keahlian: ' || g.group_name as event_title,
+                           case g.category_code
+                               when 'KELAB' then 'Kelab / Persatuan'
+                               when 'BADAN_BERUNIFORM' then 'Badan Beruniform'
+                               else 'Sukan / Permainan'
+                           end
+                           || case when m.membership_end is not null
+                                   then ' (Tamat: ' || to_char(m.membership_end, 'DD-MM-YYYY') || ')'
+                                   else ' (Sedang aktif)'
+                              end as event_desc,
+                           'fa-id-card-o' as event_icon,
+                           'Keahlian' as event_type,
+                           case m.record_status when 'AKTIF' then 'Aktif' when 'TAMAT' then 'Tamat' else 'Batal' end as event_status,
+                           m.created_by as user_name,
+                           'KM' as user_avatar
+                    from KOKU_STUDENT_MEMBERSHIP m
+                    join KOKU_COCURRICULAR_GROUP g on g.group_id = m.group_id
+                    where m.student_id = to_number(:P107_STUDENT_ID)
+                      and KOKU_SECURITY_PKG.can_view_group(m.group_id) = 'Y'
+                    union all
+                    select sch.starts_at as event_date,
+                           'Kehadiran: ' || a.activity_name as event_title,
+                           g.group_name || case when r.remarks is not null then ' — ' || r.remarks else '' end as event_desc,
+                           case r.attendance_status when 'HADIR' then 'fa-check-circle' when 'BERSEBAB' then 'fa-exclamation-circle' else 'fa-times-circle' end as event_icon,
+                           'Kehadiran' as event_type,
+                           case r.attendance_status when 'HADIR' then 'Hadir' when 'BERSEBAB' then 'Bersebab' else 'Tidak Hadir' end as event_status,
+                           r.recorded_by as user_name,
+                           'KH' as user_avatar
+                    from KOKU_ATTENDANCE_RECORD r
+                    join KOKU_STUDENT_MEMBERSHIP m on m.membership_id = r.membership_id
+                    join KOKU_ACTIVITY_SCHEDULE sch on sch.schedule_id = r.schedule_id
+                    join KOKU_ACTIVITY a on a.activity_id = sch.activity_id
+                    join KOKU_COCURRICULAR_GROUP g on g.group_id = r.group_id
+                    where m.student_id = to_number(:P107_STUDENT_ID)
+                      and KOKU_SECURITY_PKG.can_view_group(r.group_id) = 'Y'
+                    union all
+                    select ach.achieved_on as event_date,
+                           'Pencapaian: ' || ach.achievement_title as event_title,
+                           g.group_name || ' (' || nvl(ach.achievement_level, 'Sekolah') || ')' as event_desc,
+                           'fa-trophy' as event_icon,
+                           'Pencapaian' as event_type,
+                           nvl(ach.achievement_level, 'Sekolah') as event_status,
+                           ach.created_by as user_name,
+                           'PC' as user_avatar
+                    from KOKU_ACHIEVEMENT ach
+                    join KOKU_STUDENT_MEMBERSHIP m on m.membership_id = ach.membership_id
+                    join KOKU_COCURRICULAR_GROUP g on g.group_id = ach.group_id
+                    where m.student_id = to_number(:P107_STUDENT_ID)
+                      and KOKU_SECURITY_PKG.can_view_group(ach.group_id) = 'Y'
+                    union all
+                    select p.paid_on as event_date,
+                           'Bayaran: RM ' || to_char(p.amount, 'FM990D00') as event_title,
+                           'Yuran Pendaftaran Kokurikulum' || case when p.receipt_reference is not null then ' — Resit: ' || p.receipt_reference else '' end as event_desc,
+                           'fa-money' as event_icon,
+                           'Bayaran' as event_type,
+                           case p.payment_status when 'DISAHKAN' then 'Disahkan' when 'DIREKOD' then 'Direkod' else 'Dibatalkan' end as event_status,
+                           p.created_by as user_name,
+                           'BY' as user_avatar
+                    from KOKU_PAYMENT p
+                    where p.student_id = to_number(:P107_STUDENT_ID)
+                      and KOKU_SECURITY_PKG.is_admin = 'Y'
+                ) ev
+                where KOKU_SECURITY_PKG.can_view_student(to_number(:P107_STUDENT_ID)) = 'Y'
+                order by ev.event_date desc, ev.event_title
+                ```
+            pageItemsToSubmit: P107_STUDENT_ID
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/timeline
+            templateOptions: #DEFAULT#
+        }
+        messages {
+            whenNoDataFound: Tiada sejarah aktiviti direkodkan bagi murid yang dipilih.
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P107_STUDENT_ID
+        }
+
+        column EVENT_DATE (
+            type: plainText
+            heading {
+                heading: Tarikh
+            }
+            layout {
+                sequence: 10
+            }
+            appearance {
+                formatMask: DD-MM-YYYY
+            }
+        )
+
+        column EVENT_DATE_DISP (
+            type: hidden
+            layout {
+                sequence: 15
+            }
+        )
+
+        column EVENT_TITLE (
+            type: plainText
+            heading {
+                heading: Peristiwa
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+        column EVENT_DESC (
+            type: plainText
+            heading {
+                heading: Keterangan
+            }
+            layout {
+                sequence: 30
+            }
+        )
+
+        column EVENT_ICON (
+            type: plainText
+            heading {
+                heading: Ikon
+            }
+            layout {
+                sequence: 40
+            }
+        )
+
+        column EVENT_TYPE (
+            type: plainText
+            heading {
+                heading: Jenis
+            }
+            layout {
+                sequence: 50
+            }
+        )
+
+        column EVENT_STATUS (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+        column USER_NAME (
+            type: plainText
+            heading {
+                heading: Direkod Oleh
+            }
+            layout {
+                sequence: 70
+            }
+        )
+
+        column USER_AVATAR (
+            type: plainText
+            heading {
+                heading: Kod
+            }
+            layout {
+                sequence: 80
+            }
+        )
+
+    )
+
+    pageItem P107_STUDENT_ID (
+        type: selectList
+        label {
+            label: Murid
+            alignment: right
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select student_name || ' (' || class_name || ')' d,
+                       student_id r
+                from KOKU_STUDENT
+                where KOKU_SECURITY_PKG.can_view_student(student_id) = 'Y'
+                order by student_name
+                ```
+            displayExtraValues: false
+            displayNullValue: true
+            nullDisplayValue: - Pilih Murid -
+        }
+        layout {
+            sequence: 10
+            region: @pilih-murid
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+    )
+
+    button papar-sejarah (
+        buttonName: PAPAR
+        label: Papar Sejarah
+        layout {
+            sequence: 10
+            region: @pilih-murid
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process semak-akses-murid (
+        name: Semak Akses Murid
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                if :P107_STUDENT_ID is not null
+                   and KOKU_SECURITY_PKG.can_view_student(to_number(:P107_STUDENT_ID)) <> 'Y' then
+                    raise_application_error(
+                        -20031,
+                        'Akses ditolak. Anda hanya dibenarkan melihat sejarah murid dalam kumpulan kokurikulum anda.'
+                    );
+                end if;
+                ```
+        }
+        execution {
+            sequence: 5
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 9010701
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P107_STUDENT_ID
+        }
+    )
+
+
+    help {
+        helpText: Garis masa bersepadu bagi keahlian, kehadiran, pencapaian, dan (bagi Pentadbir) yuran pendaftaran murid dalam skop akses anda.
+    }
+)

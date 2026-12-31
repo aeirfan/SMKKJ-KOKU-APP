@@ -229,4 +229,8 @@ page 70 (
 
     )
 
+
+    help {
+        helpText: Senarai pencapaian individu dan kumpulan bagi kumpulan dalam skop akses anda.
+    }
 )

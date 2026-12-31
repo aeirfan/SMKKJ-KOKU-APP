@@ -560,4 +560,8 @@ page 60 (
         }
     )
 
+
+    help {
+        helpText: Pilih jadual aktiviti untuk merekod kehadiran ahli secara individu atau menandakan semua ahli aktif yang belum direkod sebagai Hadir.
+    }
 )

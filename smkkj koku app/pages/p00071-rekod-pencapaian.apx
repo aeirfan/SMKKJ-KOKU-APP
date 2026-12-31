@@ -501,4 +501,8 @@ page 71 (
         }
     )
 
+
+    help {
+        helpText: Rekod pencapaian kumpulan atau individu. Kosongkan pilihan Keahlian Murid jika pencapaian adalah untuk kumpulan.
+    }
 )

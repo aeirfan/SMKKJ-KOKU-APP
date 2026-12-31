@@ -234,4 +234,8 @@ page 20 (
 
     )
 
+
+    help {
+        helpText: Senarai guru penasihat (khusus Pentadbir Kokurikulum). Lajur Nama Pengguna APEX menghubungkan guru kepada kumpulan kokurikulum yang diuruskan.
+    }
 )

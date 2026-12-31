@@ -16,6 +16,24 @@ list navigation-menu (
         }
     )
 
+    entry carian-global (
+        label: Carian Global
+        icon {
+            imageIconCssClasses: fa-search
+        }
+        layout {
+            sequence: 15
+        }
+        link {
+            target: {
+                page: 104
+            }
+        }
+        security {
+            authorizationScheme: @advisor-or-admin-rights
+        }
+    )
+
     entry murid (
         label: Murid
         icon {
@@ -160,6 +178,24 @@ list navigation-menu (
         }
     )
 
+    entry bayaran (
+        label: Bayaran
+        icon {
+            imageIconCssClasses: fa-money
+        }
+        layout {
+            sequence: 95
+        }
+        link {
+            target: {
+                page: 80
+            }
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
     entry pusat-laporan (
         label: Pusat Laporan
         icon {
@@ -190,6 +226,21 @@ list navigation-menu (
         }
         security {
             authorizationScheme: @administration-rights
+        }
+    )
+
+    entry panduan-pengguna (
+        label: Panduan Pengguna
+        icon {
+            imageIconCssClasses: fa-question-circle
+        }
+        layout {
+            sequence: 120
+        }
+        link {
+            target: {
+                page: 105
+            }
         }
     )
 

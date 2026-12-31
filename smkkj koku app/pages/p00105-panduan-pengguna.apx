@@ -1,0 +1,74 @@
+page 105 (
+    name: Panduan Pengguna
+    alias: PANDUAN-PENGGUNA
+    title: Panduan Pengguna
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @app-access-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region panduan-ringkas (
+        name: Panduan Peranan dan Peraturan Utama SMKKJ KOKU
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <h3>Peranan Pengguna</h3>
+                <ul>
+                  <li><strong>Pentadbir Kokurikulum:</strong> Akses penuh kepada data induk (Murid, Guru, Kumpulan Kokurikulum), Keahlian, Aktiviti, Jadual, Kehadiran, Pencapaian, Bayaran (RM10 sekali sahaja), Pusat Laporan, Carian Global, serta Pentadbiran akaun dan keselamatan halaman.</li>
+                  <li><strong>Guru Penasihat:</strong> Akses terhad kepada kumpulan kokurikulum yang ditugaskan sahaja (dipautkan melalui <em>Nama Pengguna APEX</em> pada Profil Guru). Boleh mengurus Keahlian, Aktiviti, Jadual, Kehadiran, dan Pencapaian bagi kumpulan sendiri serta melihat Sejarah Murid ahli.</li>
+                  <li><strong>Pembaca:</strong> Akses baca sahaja peringkat sekolah untuk Papan Pemuka dan Pusat Laporan (termasuk Laporan Bayaran). Tidak boleh menambah, menyunting, atau memadam rekod.</li>
+                </ul>
+                <h3>Peraturan Integriti Data</h3>
+                <ul>
+                  <li><strong>No. Kad Pengenalan:</strong> Wajib bagi murid dan guru dengan format <code>YYMMDD-PB-###G</code> (unik).</li>
+                  <li><strong>Keahlian:</strong> Tempoh keahlian murid tidak boleh bertindih dalam kategori kokurikulum yang sama.</li>
+                  <li><strong>Kehadiran:</strong> Rekod kehadiran mestilah bagi keahlian dan jadual daripada kumpulan yang sama, serta tidak boleh digandakan.</li>
+                  <li><strong>Pencapaian:</strong> Boleh direkod secara individu atau kumpulan (keahlian murid adalah pilihan bagi pencapaian kumpulan).</li>
+                  <li><strong>Yuran Pendaftaran:</strong> RM10.00 sekali sahaja bagi setiap murid. Rekod berstatus <em>Direkod</em> atau <em>Disahkan</em> tidak boleh digandakan; batalkan rekod terdahulu (<em>Dibatalkan</em>) jika perlu direkod semula.</li>
+                </ul>
+                <h3>Bantuan Pantas</h3>
+                <p>Klik ikon <strong>Bantuan</strong> di bar atas pada mana-mana halaman untuk melihat panduan khusus halaman tersebut, atau gunakan <strong>Carian Global</strong> untuk mencari rekod mengikut skop akses anda.</p>
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+
+    help {
+        helpText: Panduan ringkas peranan pengguna dan peraturan integriti data aplikasi SMKKJ KOKU.
+    }
+)

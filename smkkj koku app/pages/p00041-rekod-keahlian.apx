@@ -549,4 +549,8 @@ page 41 (
         }
     )
 
+
+    help {
+        helpText: Daftar, tamatkan, atau kemas kini tempoh keahlian murid. Sistem menghalang pertindihan tempoh dalam kategori kokurikulum yang sama.
+    }
 )

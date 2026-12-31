@@ -34,6 +34,41 @@ page 103 (
         }
     )
 
+    region kalendar-aktiviti-pengguna (
+        name: Kalendar Aktiviti Harian
+        type: calendar
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select trunc(time_stamp) as event_date,
+                       count(*) || ' paparan (' || count(distinct userid_lc) || ' pengguna)' as event_title
+                from apex_activity_log
+                where flow_id = :APP_ID
+                  and userid is not null
+                  and step_id is not null
+                group by trunc(time_stamp)
+                ```
+        }
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            displayColumn: EVENT_TITLE
+            startDateColumn: EVENT_DATE
+            additionalCalendarViews: [
+                list
+                navigation
+            ]
+        }
+    )
+
     region aktiviti-pengguna (
         name: Log Aktiviti Pengguna
         type: interactiveReport
@@ -207,4 +242,8 @@ page 103 (
 
     )
 
+
+    help {
+        helpText: Kalendar dan log aktiviti halaman pengguna daripada apex_activity_log untuk pemantauan pentadbir.
+    }
 )

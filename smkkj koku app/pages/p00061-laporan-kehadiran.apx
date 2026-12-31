@@ -236,4 +236,8 @@ page 61 (
 
     )
 
+
+    help {
+        helpText: Laporan kehadiran yang boleh ditapis mengikut murid, kumpulan, aktiviti, tarikh, dan status dalam skop akses anda.
+    }
 )

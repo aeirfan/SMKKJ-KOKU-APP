@@ -1,0 +1,310 @@
+page 104 (
+    name: Carian Global
+    alias: CARIAN-GLOBAL
+    title: Carian Global
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region kotak-carian (
+        name: Carian Merentas Modul SMKKJ KOKU
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region hasil-carian (
+        name: Hasil Carian
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select r.config_label,
+                       r.title,
+                       r.subtitle,
+                       r.description,
+                       r.badge,
+                       r.link,
+                       r.last_modified
+                from table(
+                    apex_search.search(
+                        p_search_static_ids => apex_string.split(
+                            case
+                                when nvl(:P104_SKOP, 'SEMUA') = 'SEMUA' then
+                                    case when KOKU_SECURITY_PKG.is_admin = 'Y'
+                                         then 'CARIAN_MURID:CARIAN_GURU:CARIAN_KUMPULAN:CARIAN_KEAHLIAN:CARIAN_AKTIVITI:CARIAN_PENCAPAIAN'
+                                         else 'CARIAN_MURID:CARIAN_KUMPULAN:CARIAN_KEAHLIAN:CARIAN_AKTIVITI:CARIAN_PENCAPAIAN'
+                                    end
+                                when :P104_SKOP = 'CARIAN_GURU' and KOKU_SECURITY_PKG.is_admin <> 'Y' then
+                                    'CARIAN_TIADA'
+                                else :P104_SKOP
+                            end,
+                            ':'
+                        ),
+                        p_search_expression => trim(:P104_SEARCH)
+                    )
+                ) r
+                where trim(:P104_SEARCH) is not null
+                order by r.config_label, r.title
+                ```
+            pageItemsToSubmit: P104_SEARCH,P104_SKOP
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Taip kata kunci (cth. nama murid, kumpulan, aktiviti, atau pencapaian) untuk memulakan carian.
+        }
+        actionsMenu {
+            subscription: false
+        }
+
+        column CONFIG_LABEL (
+            type: plainText
+            heading {
+                heading: Kategori
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column TITLE (
+            type: link
+            heading {
+                heading: Tajuk / Nama
+            }
+            layout {
+                sequence: 20
+            }
+            link {
+                target: {
+                    type: url
+                    url: #LINK#
+                }
+                linkText: #TITLE#
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column SUBTITLE (
+            type: plainText
+            heading {
+                heading: Maklumat Tambahan
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column DESCRIPTION (
+            type: plainText
+            heading {
+                heading: Perincian
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column BADGE (
+            type: plainText
+            heading {
+                heading: Status / Tahap
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column LINK (
+            type: hidden
+            heading {
+                heading: Pautan
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column LAST_MODIFIED (
+            type: plainText
+            heading {
+                heading: Dikemas Kini
+            }
+            layout {
+                sequence: 70
+            }
+            appearance {
+                formatMask: DD-MM-YYYY
+            }
+            source {
+                dataType: date
+            }
+        )
+
+    )
+
+    pageItem P104_SEARCH (
+        type: textField
+        label {
+            label: Kata Kunci Carian
+            alignment: right
+        }
+        layout {
+            sequence: 10
+            region: @kotak-carian
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            valuePlaceholder: Cari murid, kumpulan, aktiviti, pencapaian...
+        }
+        validation {
+            maxLength: 200
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+    )
+
+    pageItem P104_SKOP (
+        type: selectList
+        label {
+            label: Skop Carian
+            alignment: right
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Semua Modul' as d, 'SEMUA' as r, 1 as urutan from dual
+                union all
+                select 'Murid', 'CARIAN_MURID', 2 from dual
+                union all
+                select 'Guru', 'CARIAN_GURU', 3 from dual where KOKU_SECURITY_PKG.is_admin = 'Y'
+                union all
+                select 'Kumpulan Kokurikulum', 'CARIAN_KUMPULAN', 4 from dual
+                union all
+                select 'Keahlian', 'CARIAN_KEAHLIAN', 5 from dual
+                union all
+                select 'Aktiviti', 'CARIAN_AKTIVITI', 6 from dual
+                union all
+                select 'Pencapaian', 'CARIAN_PENCAPAIAN', 7 from dual
+                order by 3
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @kotak-carian
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        default {
+            type: static
+            staticValue: SEMUA
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+    )
+
+    button cari (
+        buttonName: CARI
+        label: Cari
+        layout {
+            sequence: 10
+            region: @kotak-carian
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+
+    help {
+        helpText: Cari rekod Murid, Guru (Pentadbir sahaja), Kumpulan, Keahlian, Aktiviti, dan Pencapaian secara serentak mengikut skop akses anda.
+    }
+)

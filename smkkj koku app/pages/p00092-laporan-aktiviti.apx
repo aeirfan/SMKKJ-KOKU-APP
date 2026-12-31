@@ -236,4 +236,8 @@ page 92 (
 
     )
 
+
+    help {
+        helpText: Laporan aktiviti, jadual, dan ringkasan kehadiran dalam skop kumpulan anda.
+    }
 )

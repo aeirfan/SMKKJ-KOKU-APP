@@ -406,4 +406,8 @@ page 51 (
         }
     )
 
+
+    help {
+        helpText: Cipta atau kemas kini aktiviti kokurikulum bagi kumpulan yang anda uruskan.
+    }
 )

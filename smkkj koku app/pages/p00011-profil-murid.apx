@@ -375,4 +375,8 @@ page 11 (
         }
     )
 
+
+    help {
+        helpText: Daftar atau kemas kini profil murid. No. Kad Pengenalan wajib menggunakan format YYMMDD-PB-###G dan mestilah unik.
+    }
 )

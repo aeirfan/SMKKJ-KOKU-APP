@@ -1,0 +1,50 @@
+searchConfig CARIAN_GURU (
+    name: Guru
+    type: simple
+    source {
+        location: localDatabase
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select teacher_id,
+                   teacher_name,
+                   nvl(apex_username, 'Belum dipautkan') as pautan_apex,
+                   case record_status
+                       when 'AKTIF' then 'Aktif'
+                       else 'Tidak Aktif'
+                   end as status_paparan,
+                   nvl(updated_at, created_at) as last_modified
+            from KOKU_TEACHER
+            ```
+        searchableColumns: TEACHER_NAME,PAUTAN_APEX
+    }
+    columnMapping {
+        primaryKey1Column: TEACHER_ID
+        titleColumn: TEACHER_NAME
+        subtitleColumn: PAUTAN_APEX
+        badgeColumn: STATUS_PAPARAN
+        lastModifiedColumn: LAST_MODIFIED
+    }
+    iconAndBadge {
+        iconSource: iconClass
+        iconCssClasses: fa-user-circle
+    }
+    link {
+        type: redirectThisApp
+        target: {
+            page: 21
+            items: {
+                P21_TEACHER_ID: \#TEACHER_ID#\
+            }
+        }
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    performance {
+        maxRowsToReturn: 20
+    }
+    messages {
+        whenNoDataFound: Tiada guru ditemui.
+    }
+)

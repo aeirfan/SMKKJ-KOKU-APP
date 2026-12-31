@@ -46,7 +46,17 @@ page 101 (
                        u.user_name_lc as username,
                        w.email,
                        u.role_names as access_role,
-                       case when w.user_name is not null then 'Aktif' else 'Belum Dicipta' end as status_akaun_apex
+                       (select t.teacher_name
+                          from KOKU_TEACHER t
+                         where t.apex_username = upper(u.user_name)
+                           and rownum = 1) as guru_dipautkan,
+                       case when w.user_name is not null then 'Aktif' else 'Belum Dicipta' end as status_akaun_apex,
+                       case w.account_locked
+                           when 'Yes' then 'Dikunci'
+                           when 'No' then 'Tidak Dikunci'
+                           else '-'
+                       end as status_kunci,
+                       w.date_last_login
                 from APEX_APPL_ACL_USERS u
                 left join APEX_WORKSPACE_APEX_USERS w on upper(w.user_name) = upper(u.user_name)
                 where u.application_id = :APP_ID
@@ -150,6 +160,48 @@ page 101 (
             }
         )
 
+        column GURU_DIPAUTKAN (
+            type: plainText
+            heading {
+                heading: Guru Dipautkan
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column STATUS_KUNCI (
+            type: plainText
+            heading {
+                heading: Akses Akaun
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        column DATE_LAST_LOGIN (
+            type: plainText
+            heading {
+                heading: Log Masuk Terakhir
+            }
+            layout {
+                sequence: 70
+            }
+            appearance {
+                formatMask: DD-MM-YYYY HH24:MI
+            }
+            source {
+                dataType: date
+            }
+        )
+
     )
 
     button tambah-pengguna (
@@ -200,4 +252,8 @@ page 101 (
 
     )
 
+
+    help {
+        helpText: Senarai akaun pengguna, peranan ACL, pautan guru, status akaun APEX, status kunci, dan log masuk terakhir. Tiada kata laluan dipaparkan.
+    }
 )

@@ -1,0 +1,51 @@
+searchConfig CARIAN_MURID (
+    name: Murid
+    type: simple
+    source {
+        location: localDatabase
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select student_id,
+                   student_name,
+                   class_name,
+                   case record_status
+                       when 'AKTIF' then 'Aktif'
+                       else 'Tidak Aktif'
+                   end as status_paparan,
+                   nvl(updated_at, created_at) as last_modified
+            from KOKU_STUDENT
+            where KOKU_SECURITY_PKG.can_view_student(student_id) = 'Y'
+            ```
+        searchableColumns: STUDENT_NAME,CLASS_NAME
+    }
+    columnMapping {
+        primaryKey1Column: STUDENT_ID
+        titleColumn: STUDENT_NAME
+        subtitleColumn: CLASS_NAME
+        badgeColumn: STATUS_PAPARAN
+        lastModifiedColumn: LAST_MODIFIED
+    }
+    iconAndBadge {
+        iconSource: iconClass
+        iconCssClasses: fa-graduation-cap
+    }
+    link {
+        type: redirectThisApp
+        target: {
+            page: 107
+            items: {
+                P107_STUDENT_ID: \#STUDENT_ID#\
+            }
+        }
+    }
+    security {
+        authorizationScheme: @advisor-or-admin-rights
+    }
+    performance {
+        maxRowsToReturn: 20
+    }
+    messages {
+        whenNoDataFound: Tiada murid ditemui.
+    }
+)

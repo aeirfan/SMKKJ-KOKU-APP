@@ -1,0 +1,209 @@
+page 109 (
+    name: Pratonton Peranan
+    alias: PRATONTON-PERANAN
+    title: Pratonton Peranan (Demo)
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    security {
+        authorizationScheme: @real-administration-rights
+    }
+    config {
+        buildOption: @mod-pratonton-demo
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region pilih-persona (
+        name: Pilih Persona Pratonton
+        type: staticContent
+        source {
+            htmlCode: <p>Pilih peranan untuk menguji paparan dan sekatan akses SMKKJ KOKU dalam sesi anda sendiri. Tiada kata laluan demo disimpan dalam kod sumber. Selepas menekan <strong>Aktifkan Persona</strong>, anda akan dibawa semula ke <strong>Papan Pemuka</strong>. Ciri ini dikawal oleh pilihan binaan <code>MOD_PRATONTON_DEMO</code>.</p>
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P109_PERSONA (
+        type: radioGroup
+        label {
+            label: Persona Pratonton
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Pentadbir Kokurikulum (Akses Penuh — Asal)' as d, 'ADMIN' as r, 1 as urutan from dual
+                union all
+                select 'Pembaca (Baca Sahaja Peringkat Sekolah)', 'PEMBACA', 2 from dual
+                union all
+                select 'Guru Penasihat — ' || t.teacher_name || ' (' || t.apex_username || ')',
+                       'ADVISOR:' || t.apex_username,
+                       10
+                  from KOKU_TEACHER t
+                 where t.record_status = 'AKTIF'
+                   and t.apex_username is not null
+                 order by 3, 1
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @pilih-persona
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    button kembali (
+        buttonName: CANCEL
+        label: Kembali ke Papan Pemuka
+        layout {
+            sequence: 10
+            region: @pilih-persona
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button guna-persona (
+        buttonName: APPLY
+        label: Aktifkan Persona
+        layout {
+            sequence: 20
+            region: @pilih-persona
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process muat-persona-semasa (
+        name: Muat Persona Semasa
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P109_PERSONA := nvl(:G_PREVIEW_PERSONA, 'ADMIN');
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 9010901
+        }
+    )
+
+    process tetapkan-persona (
+        name: Tetapkan Persona Pratonton
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                if KOKU_SECURITY_PKG.is_real_admin <> 'Y' then
+                    raise_application_error(-20032, 'Hanya Pentadbir Kokurikulum sebenar dibenarkan menukar mod pratonton.');
+                end if;
+
+                if :P109_PERSONA = 'ADMIN' then
+                    :G_PREVIEW_PERSONA := null;
+                elsif :P109_PERSONA = 'PEMBACA'
+                   or :P109_PERSONA like 'ADVISOR:%' then
+                    :G_PREVIEW_PERSONA := upper(trim(:P109_PERSONA));
+                else
+                    :G_PREVIEW_PERSONA := null;
+                end if;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 9010902
+        }
+        successMessage {
+            successMessage: Persona pratonton berjaya dikemas kini.
+        }
+        serverSideCondition {
+            type: request=Value
+            value: APPLY
+        }
+    )
+
+    branch ke-papan-pemuka (
+        name: Kembali ke Papan Pemuka
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 1
+            }
+        }
+        serverSideCondition {
+            type: request=Value
+            value: APPLY
+        }
+    )
+
+
+    help {
+        helpText: Mod pratonton demo khas untuk Pentadbir Kokurikulum sebenar bagi menukar paparan peranan tanpa kata laluan terbina dalam.
+    }
+)

@@ -268,4 +268,8 @@ page 52 (
 
     )
 
+
+    help {
+        helpText: Paparan kalendar dan senarai jadual aktiviti bagi kumpulan dalam skop akses anda.
+    }
 )

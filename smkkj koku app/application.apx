@@ -32,6 +32,9 @@ app SMKKJ_KOKU_APP (
         globalPage: 0
         addBuiltWithApexToFooter: false
     }
+    javaScript {
+        fileUrls: #APP_FILES#js/koku-ir-bil.js
+    }
     appFormatMasks {
         date: DS
         timestamp: DS

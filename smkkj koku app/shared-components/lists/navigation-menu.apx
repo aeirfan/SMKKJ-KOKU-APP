@@ -16,24 +16,6 @@ list navigation-menu (
         }
     )
 
-    entry carian-global (
-        label: Carian Global
-        icon {
-            imageIconCssClasses: fa-search
-        }
-        layout {
-            sequence: 15
-        }
-        link {
-            target: {
-                page: 104
-            }
-        }
-        security {
-            authorizationScheme: @advisor-or-admin-rights
-        }
-    )
-
     entry murid (
         label: Murid
         icon {

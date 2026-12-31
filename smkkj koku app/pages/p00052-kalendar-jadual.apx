@@ -130,6 +130,21 @@ page 52 (
                 sequence: 5
                 columnAlignment: end
             }
+            appearance {
+                cssClasses: koku-bil-col
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
             source {
                 dataType: number
             }

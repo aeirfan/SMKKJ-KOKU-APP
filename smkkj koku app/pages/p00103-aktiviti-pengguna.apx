@@ -77,7 +77,8 @@ page 103 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select step_id || '. ' || (select page_name
+                select row_number() over (order by l.time_stamp desc, l.step_id, l.userid_lc) as bil,
+                       step_id || '. ' || (select page_name
                                             from apex_application_pages p
                                             where p.page_id = l.step_id
                                               and p.application_id = :APP_ID) as page_name,
@@ -93,7 +94,7 @@ page 103 (
                 where flow_id = :APP_ID
                   and userid is not null
                   and step_id is not null
-                order by time_stamp desc
+                order by time_stamp desc, step_id, userid_lc
                 ```
         }
         layout {
@@ -107,8 +108,12 @@ page 103 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada rekod aktiviti pengguna ditemui.
@@ -116,6 +121,21 @@ page 103 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column PAGE_NAME (
             type: plainText
@@ -165,6 +185,9 @@ page 103 (
             layout {
                 sequence: 40
                 columnAlignment: end
+            }
+            appearance {
+                formatMask: FM990D000
             }
             source {
                 dataType: number
@@ -238,6 +261,54 @@ page 103 (
             source {
                 dataType: varchar2
             }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn PAGE_NAME (
+                sequence: 2
+            )
+
+            displayColumn USER_ID (
+                sequence: 3
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 4
+            )
+
+            displayColumn ELAPSED (
+                sequence: 5
+            )
+
+            displayColumn PAGE (
+                sequence: 6
+            )
+
+            displayColumn PAGE_MODE (
+                sequence: 7
+            )
+
+            displayColumn COMPONENT_NAME (
+                sequence: 8
+            )
+
+            displayColumn NUM_ROWS (
+                sequence: 9
+            )
+
+            displayColumn ERROR (
+                sequence: 10
+            )
+
         )
 
     )

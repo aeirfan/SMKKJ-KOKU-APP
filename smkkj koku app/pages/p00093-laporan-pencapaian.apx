@@ -41,7 +41,8 @@ page 93 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select a.achievement_id,
+                select row_number() over (order by a.achieved_on desc, g.group_name, a.achievement_id desc) as bil,
+                       a.achievement_id,
                        case when a.membership_id is null then 'Kumpulan' else 'Individu' end as jenis,
                        case g.category_code
                            when 'KELAB' then 'Kelab / Persatuan'
@@ -61,7 +62,7 @@ page 93 (
                 left join KOKU_STUDENT_MEMBERSHIP m on m.membership_id = a.membership_id
                 left join KOKU_STUDENT s on s.student_id = m.student_id
                 where KOKU_SECURITY_PKG.can_view_group(a.group_id) = 'Y'
-                order by a.achieved_on desc, g.group_name
+                order by a.achieved_on desc, g.group_name, a.achievement_id desc
                 ```
         }
         layout {
@@ -75,8 +76,12 @@ page 93 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada rekod pencapaian ditemui.
@@ -84,6 +89,21 @@ page 93 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column ACHIEVEMENT_ID (
             type: hidden
@@ -213,6 +233,54 @@ page 93 (
             source {
                 dataType: varchar2
             }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn JENIS (
+                sequence: 2
+            )
+
+            displayColumn KATEGORI_PAPARAN (
+                sequence: 3
+            )
+
+            displayColumn GROUP_NAME (
+                sequence: 4
+            )
+
+            displayColumn STUDENT_NAME (
+                sequence: 5
+            )
+
+            displayColumn CLASS_NAME (
+                sequence: 6
+            )
+
+            displayColumn ACHIEVEMENT_TITLE (
+                sequence: 7
+            )
+
+            displayColumn ACHIEVEMENT_LEVEL (
+                sequence: 8
+            )
+
+            displayColumn ACHIEVED_ON (
+                sequence: 9
+            )
+
+            displayColumn NOTES (
+                sequence: 10
+            )
+
         )
 
     )

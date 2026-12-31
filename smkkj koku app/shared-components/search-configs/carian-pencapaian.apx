@@ -18,7 +18,7 @@ searchConfig CARIAN_PENCAPAIAN (
             left join KOKU_STUDENT s on s.student_id = m.student_id
             where KOKU_SECURITY_PKG.can_view_group(a.group_id) = 'Y'
             ```
-        searchableColumns: ACHIEVEMENT_TITLE,GROUP_NAME,PENERIMA,TAHAP_PAPARAN
+        searchableColumns: ACHIEVEMENT_TITLE:GROUP_NAME:PENERIMA:TAHAP_PAPARAN
     }
     columnMapping {
         primaryKey1Column: ACHIEVEMENT_ID
@@ -37,7 +37,7 @@ searchConfig CARIAN_PENCAPAIAN (
         target: {
             page: 71
             items: {
-                P71_ACHIEVEMENT_ID: \#ACHIEVEMENT_ID#\
+                P71_ACHIEVEMENT_ID: &ACHIEVEMENT_ID.
             }
         }
     }

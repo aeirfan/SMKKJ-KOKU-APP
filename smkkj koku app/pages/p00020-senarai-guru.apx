@@ -41,7 +41,8 @@ page 20 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select t.teacher_id,
+                select row_number() over (order by t.teacher_name, t.teacher_id) as bil,
+                       t.teacher_id,
                        t.ic_number,
                        t.teacher_name,
                        t.apex_username,
@@ -54,9 +55,10 @@ page 20 (
                            when 'TIDAK_AKTIF' then 'Tidak Aktif'
                            else t.record_status
                        end as status_paparan,
-                       t.created_at
+                       t.created_at,
+                       'Sunting' as tindakan
                 from KOKU_TEACHER t
-                order by t.teacher_name
+                order by t.teacher_name, t.teacher_id
                 ```
         }
         layout {
@@ -70,19 +72,15 @@ page 20 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         link {
-            linkColumn: customTarget
-            target: {
-                page: 21
-                items: {
-                    P21_TEACHER_ID: \#TEACHER_ID#\
-                }
-                action: resetPagination
-            }
-            linkIcon: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            linkColumn: exclude
         }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada rekod guru ditemui.
@@ -90,6 +88,21 @@ page 20 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column TEACHER_ID (
             type: hidden
@@ -182,6 +195,83 @@ page 20 (
             source {
                 dataType: date
             }
+        )
+
+        column TINDAKAN (
+            type: link
+            heading {
+                heading: Tindakan
+                alignment: center
+            }
+            layout {
+                sequence: 999
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 21
+                    items: {
+                        P21_TEACHER_ID: \#TEACHER_ID#\
+                    }
+                    action: resetPagination
+                }
+                linkText: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn IC_NUMBER (
+                sequence: 2
+            )
+
+            displayColumn TEACHER_NAME (
+                sequence: 3
+            )
+
+            displayColumn APEX_USERNAME (
+                sequence: 4
+            )
+
+            displayColumn BIL_KUMPULAN (
+                sequence: 5
+            )
+
+            displayColumn STATUS_PAPARAN (
+                sequence: 6
+            )
+
+            displayColumn CREATED_AT (
+                sequence: 7
+            )
+
+            displayColumn TINDAKAN (
+                sequence: 8
+            )
+
         )
 
     )

@@ -41,7 +41,8 @@ page 40 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select m.membership_id,
+                select row_number() over (order by m.record_status, s.student_name, m.membership_start desc, m.membership_id) as bil,
+                       m.membership_id,
                        s.ic_number,
                        s.student_name,
                        s.class_name,
@@ -59,12 +60,13 @@ page 40 (
                            when 'TAMAT' then 'Tamat'
                            when 'BATAL' then 'Batal'
                            else m.record_status
-                       end as status_paparan
+                       end as status_paparan,
+                       'Sunting' as tindakan
                 from KOKU_STUDENT_MEMBERSHIP m
                 join KOKU_STUDENT s on s.student_id = m.student_id
                 join KOKU_COCURRICULAR_GROUP g on g.group_id = m.group_id
                 where KOKU_SECURITY_PKG.can_view_group(m.group_id) = 'Y'
-                order by m.record_status, s.student_name, m.membership_start desc
+                order by m.record_status, s.student_name, m.membership_start desc, m.membership_id
                 ```
         }
         layout {
@@ -78,19 +80,15 @@ page 40 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         link {
-            linkColumn: customTarget
-            target: {
-                page: 41
-                items: {
-                    P41_MEMBERSHIP_ID: \#MEMBERSHIP_ID#\
-                }
-                action: resetPagination
-            }
-            linkIcon: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            linkColumn: exclude
         }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada rekod keahlian ditemui.
@@ -98,6 +96,21 @@ page 40 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column MEMBERSHIP_ID (
             type: hidden
@@ -214,6 +227,91 @@ page 40 (
             source {
                 dataType: varchar2
             }
+        )
+
+        column TINDAKAN (
+            type: link
+            heading {
+                heading: Tindakan
+                alignment: center
+            }
+            layout {
+                sequence: 999
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 41
+                    items: {
+                        P41_MEMBERSHIP_ID: \#MEMBERSHIP_ID#\
+                    }
+                    action: resetPagination
+                }
+                linkText: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn IC_NUMBER (
+                sequence: 2
+            )
+
+            displayColumn STUDENT_NAME (
+                sequence: 3
+            )
+
+            displayColumn CLASS_NAME (
+                sequence: 4
+            )
+
+            displayColumn KATEGORI_PAPARAN (
+                sequence: 5
+            )
+
+            displayColumn GROUP_NAME (
+                sequence: 6
+            )
+
+            displayColumn MEMBERSHIP_START (
+                sequence: 7
+            )
+
+            displayColumn MEMBERSHIP_END (
+                sequence: 8
+            )
+
+            displayColumn STATUS_PAPARAN (
+                sequence: 9
+            )
+
+            displayColumn TINDAKAN (
+                sequence: 10
+            )
+
         )
 
     )

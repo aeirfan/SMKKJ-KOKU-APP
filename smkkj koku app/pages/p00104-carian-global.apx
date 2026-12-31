@@ -57,7 +57,8 @@ page 104 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select r.config_label,
+                select row_number() over (order by r.config_label, r.title) as bil,
+                       r.config_label,
                        r.title,
                        r.subtitle,
                        r.description,
@@ -98,8 +99,12 @@ page 104 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Taip kata kunci (cth. nama murid, kumpulan, aktiviti, atau pencapaian) untuk memulakan carian.
@@ -107,6 +112,21 @@ page 104 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column CONFIG_LABEL (
             type: plainText
@@ -209,6 +229,42 @@ page 104 (
             }
         )
 
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn CONFIG_LABEL (
+                sequence: 2
+            )
+
+            displayColumn TITLE (
+                sequence: 3
+            )
+
+            displayColumn SUBTITLE (
+                sequence: 4
+            )
+
+            displayColumn DESCRIPTION (
+                sequence: 5
+            )
+
+            displayColumn BADGE (
+                sequence: 6
+            )
+
+            displayColumn LAST_MODIFIED (
+                sequence: 7
+            )
+
+        )
+
     )
 
     pageItem P104_SEARCH (
@@ -247,20 +303,23 @@ page 104 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select 'Semua Modul' as d, 'SEMUA' as r, 1 as urutan from dual
-                union all
-                select 'Murid', 'CARIAN_MURID', 2 from dual
-                union all
-                select 'Guru', 'CARIAN_GURU', 3 from dual where KOKU_SECURITY_PKG.is_admin = 'Y'
-                union all
-                select 'Kumpulan Kokurikulum', 'CARIAN_KUMPULAN', 4 from dual
-                union all
-                select 'Keahlian', 'CARIAN_KEAHLIAN', 5 from dual
-                union all
-                select 'Aktiviti', 'CARIAN_AKTIVITI', 6 from dual
-                union all
-                select 'Pencapaian', 'CARIAN_PENCAPAIAN', 7 from dual
-                order by 3
+                select d, r
+                from (
+                    select 'Semua Modul' as d, 'SEMUA' as r, 1 as urutan from dual
+                    union all
+                    select 'Murid', 'CARIAN_MURID', 2 from dual
+                    union all
+                    select 'Guru', 'CARIAN_GURU', 3 from dual where KOKU_SECURITY_PKG.is_admin = 'Y'
+                    union all
+                    select 'Kumpulan Kokurikulum', 'CARIAN_KUMPULAN', 4 from dual
+                    union all
+                    select 'Keahlian', 'CARIAN_KEAHLIAN', 5 from dual
+                    union all
+                    select 'Aktiviti', 'CARIAN_AKTIVITI', 6 from dual
+                    union all
+                    select 'Pencapaian', 'CARIAN_PENCAPAIAN', 7 from dual
+                )
+                order by urutan
                 ```
             displayExtraValues: false
             displayNullValue: false

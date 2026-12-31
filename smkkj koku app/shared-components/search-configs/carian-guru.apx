@@ -16,7 +16,7 @@ searchConfig CARIAN_GURU (
                    nvl(updated_at, created_at) as last_modified
             from KOKU_TEACHER
             ```
-        searchableColumns: TEACHER_NAME,PAUTAN_APEX
+        searchableColumns: TEACHER_NAME:PAUTAN_APEX
     }
     columnMapping {
         primaryKey1Column: TEACHER_ID
@@ -34,7 +34,7 @@ searchConfig CARIAN_GURU (
         target: {
             page: 21
             items: {
-                P21_TEACHER_ID: \#TEACHER_ID#\
+                P21_TEACHER_ID: &TEACHER_ID.
             }
         }
     }

@@ -41,7 +41,8 @@ page 30 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select g.group_id,
+                select row_number() over (order by g.category_code, g.group_name, g.group_id) as bil,
+                       g.group_id,
                        g.group_name,
                        case g.category_code
                            when 'KELAB' then 'Kelab / Persatuan'
@@ -58,11 +59,12 @@ page 30 (
                            when 'AKTIF' then 'Aktif'
                            when 'TIDAK_AKTIF' then 'Tidak Aktif'
                            else g.record_status
-                       end as status_paparan
+                       end as status_paparan,
+                       'Sunting' as tindakan
                 from KOKU_COCURRICULAR_GROUP g
                 left join KOKU_TEACHER t on t.teacher_id = g.advisor_teacher_id
                 where KOKU_SECURITY_PKG.can_view_group(g.group_id) = 'Y'
-                order by g.category_code, g.group_name
+                order by g.category_code, g.group_name, g.group_id
                 ```
         }
         layout {
@@ -76,20 +78,15 @@ page 30 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         link {
-            linkColumn: customTarget
-            target: {
-                page: 31
-                items: {
-                    P31_GROUP_ID: \#GROUP_ID#\
-                }
-                action: resetPagination
-            }
-            linkIcon: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
-            authorizationScheme: @administration-rights
+            linkColumn: exclude
         }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada kumpulan kokurikulum ditemui.
@@ -97,6 +94,21 @@ page 30 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column GROUP_ID (
             type: hidden
@@ -176,6 +188,82 @@ page 30 (
             source {
                 dataType: varchar2
             }
+        )
+
+        column TINDAKAN (
+            type: link
+            heading {
+                heading: Tindakan
+                alignment: center
+            }
+            layout {
+                sequence: 999
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 31
+                    items: {
+                        P31_GROUP_ID: \#GROUP_ID#\
+                    }
+                    action: resetPagination
+                }
+                linkText: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            security {
+                authorizationScheme: @administration-rights
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn GROUP_NAME (
+                sequence: 2
+            )
+
+            displayColumn KATEGORI_PAPARAN (
+                sequence: 3
+            )
+
+            displayColumn GURU_PENASIHAT (
+                sequence: 4
+            )
+
+            displayColumn BIL_AHLI_AKTIF (
+                sequence: 5
+            )
+
+            displayColumn STATUS_PAPARAN (
+                sequence: 6
+            )
+
+            displayColumn TINDAKAN (
+                sequence: 7
+            )
+
         )
 
     )

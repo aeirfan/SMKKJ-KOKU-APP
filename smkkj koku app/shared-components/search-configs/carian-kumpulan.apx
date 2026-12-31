@@ -24,7 +24,7 @@ searchConfig CARIAN_KUMPULAN (
             left join KOKU_TEACHER t on t.teacher_id = g.advisor_teacher_id
             where KOKU_SECURITY_PKG.can_view_group(g.group_id) = 'Y'
             ```
-        searchableColumns: GROUP_NAME,KATEGORI_PAPARAN,GURU_PENASIHAT
+        searchableColumns: GROUP_NAME:KATEGORI_PAPARAN:GURU_PENASIHAT
     }
     columnMapping {
         primaryKey1Column: GROUP_ID

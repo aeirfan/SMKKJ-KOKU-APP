@@ -19,7 +19,7 @@ searchConfig CARIAN_AKTIVITI (
             join KOKU_COCURRICULAR_GROUP g on g.group_id = a.group_id
             where KOKU_SECURITY_PKG.can_view_group(a.group_id) = 'Y'
             ```
-        searchableColumns: ACTIVITY_NAME,GROUP_NAME
+        searchableColumns: ACTIVITY_NAME:GROUP_NAME
     }
     columnMapping {
         primaryKey1Column: ACTIVITY_ID
@@ -37,7 +37,7 @@ searchConfig CARIAN_AKTIVITI (
         target: {
             page: 51
             items: {
-                P51_ACTIVITY_ID: \#ACTIVITY_ID#\
+                P51_ACTIVITY_ID: &ACTIVITY_ID.
             }
         }
     }

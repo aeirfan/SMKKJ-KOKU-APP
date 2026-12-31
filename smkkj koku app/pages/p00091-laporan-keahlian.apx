@@ -41,7 +41,8 @@ page 91 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select m.membership_id,
+                select row_number() over (order by g.category_code, g.group_name, s.student_name, m.membership_start desc, m.membership_id) as bil,
+                       m.membership_id,
                        s.ic_number,
                        s.student_name,
                        s.class_name,
@@ -66,7 +67,7 @@ page 91 (
                 join KOKU_COCURRICULAR_GROUP g on g.group_id = m.group_id
                 left join KOKU_TEACHER t on t.teacher_id = g.advisor_teacher_id
                 where KOKU_SECURITY_PKG.can_view_group(m.group_id) = 'Y'
-                order by g.category_code, g.group_name, s.student_name, m.membership_start desc
+                order by g.category_code, g.group_name, s.student_name, m.membership_start desc, m.membership_id
                 ```
         }
         layout {
@@ -80,8 +81,12 @@ page 91 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada rekod keahlian ditemui.
@@ -89,6 +94,21 @@ page 91 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column MEMBERSHIP_ID (
             type: hidden
@@ -218,6 +238,54 @@ page 91 (
             source {
                 dataType: varchar2
             }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn IC_NUMBER (
+                sequence: 2
+            )
+
+            displayColumn STUDENT_NAME (
+                sequence: 3
+            )
+
+            displayColumn CLASS_NAME (
+                sequence: 4
+            )
+
+            displayColumn KATEGORI_PAPARAN (
+                sequence: 5
+            )
+
+            displayColumn GROUP_NAME (
+                sequence: 6
+            )
+
+            displayColumn GURU_PENASIHAT (
+                sequence: 7
+            )
+
+            displayColumn MEMBERSHIP_START (
+                sequence: 8
+            )
+
+            displayColumn MEMBERSHIP_END (
+                sequence: 9
+            )
+
+            displayColumn STATUS_PAPARAN (
+                sequence: 10
+            )
+
         )
 
     )

@@ -41,7 +41,8 @@ page 50 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select a.activity_id,
+                select row_number() over (order by g.group_name, a.activity_name, a.activity_id) as bil,
+                       a.activity_id,
                        g.group_name,
                        case g.category_code
                            when 'KELAB' then 'Kelab / Persatuan'
@@ -58,11 +59,12 @@ page 50 (
                            when 'SELESAI' then 'Selesai'
                            when 'BATAL' then 'Batal'
                            else a.record_status
-                       end as status_paparan
+                       end as status_paparan,
+                       'Sunting' as tindakan
                 from KOKU_ACTIVITY a
                 join KOKU_COCURRICULAR_GROUP g on g.group_id = a.group_id
                 where KOKU_SECURITY_PKG.can_view_group(a.group_id) = 'Y'
-                order by g.group_name, a.activity_name
+                order by g.group_name, a.activity_name, a.activity_id
                 ```
         }
         layout {
@@ -76,19 +78,15 @@ page 50 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         link {
-            linkColumn: customTarget
-            target: {
-                page: 51
-                items: {
-                    P51_ACTIVITY_ID: \#ACTIVITY_ID#\
-                }
-                action: resetPagination
-            }
-            linkIcon: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            linkColumn: exclude
         }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada aktiviti ditemui.
@@ -96,6 +94,21 @@ page 50 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column ACTIVITY_ID (
             type: hidden
@@ -175,6 +188,79 @@ page 50 (
             source {
                 dataType: varchar2
             }
+        )
+
+        column TINDAKAN (
+            type: link
+            heading {
+                heading: Tindakan
+                alignment: center
+            }
+            layout {
+                sequence: 999
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 51
+                    items: {
+                        P51_ACTIVITY_ID: \#ACTIVITY_ID#\
+                    }
+                    action: resetPagination
+                }
+                linkText: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn GROUP_NAME (
+                sequence: 2
+            )
+
+            displayColumn KATEGORI_PAPARAN (
+                sequence: 3
+            )
+
+            displayColumn ACTIVITY_NAME (
+                sequence: 4
+            )
+
+            displayColumn BIL_JADUAL (
+                sequence: 5
+            )
+
+            displayColumn STATUS_PAPARAN (
+                sequence: 6
+            )
+
+            displayColumn TINDAKAN (
+                sequence: 7
+            )
+
         )
 
     )

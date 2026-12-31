@@ -101,7 +101,8 @@ page 94 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select s.student_id,
+                select row_number() over (order by s.class_name, s.student_name, s.student_id) as bil,
+                       s.student_id,
                        s.ic_number,
                        s.student_name,
                        s.class_name,
@@ -119,7 +120,7 @@ page 94 (
                  and p.payment_type = 'YURAN_PENDAFTARAN'
                  and p.payment_status <> 'DIBATALKAN'
                 where s.record_status = 'AKTIF'
-                order by s.class_name, s.student_name
+                order by s.class_name, s.student_name, s.student_id
                 ```
         }
         layout {
@@ -133,8 +134,12 @@ page 94 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada rekod murid aktif ditemui.
@@ -142,6 +147,21 @@ page 94 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column STUDENT_ID (
             type: hidden
@@ -253,6 +273,46 @@ page 94 (
             source {
                 dataType: varchar2
             }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn IC_NUMBER (
+                sequence: 2
+            )
+
+            displayColumn STUDENT_NAME (
+                sequence: 3
+            )
+
+            displayColumn CLASS_NAME (
+                sequence: 4
+            )
+
+            displayColumn AMOUNT (
+                sequence: 5
+            )
+
+            displayColumn PAID_ON (
+                sequence: 6
+            )
+
+            displayColumn RECEIPT_REFERENCE (
+                sequence: 7
+            )
+
+            displayColumn STATUS_PAPARAN (
+                sequence: 8
+            )
+
         )
 
     )

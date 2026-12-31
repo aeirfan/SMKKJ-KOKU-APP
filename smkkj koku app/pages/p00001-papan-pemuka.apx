@@ -168,7 +168,7 @@ page 1 (
                 target: {
                     page: 60
                     items: {
-                        P60_SCHEDULE_ID: \#SCHEDULE_ID#\
+                        P60_SCHEDULE_ID: &SCHEDULE_ID.
                     }
                 }
             }

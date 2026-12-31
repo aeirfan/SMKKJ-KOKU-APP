@@ -41,7 +41,8 @@ page 10 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select student_id,
+                select row_number() over (order by student_name, student_id) as bil,
+                       student_id,
                        ic_number,
                        student_name,
                        class_name,
@@ -50,10 +51,11 @@ page 10 (
                            when 'TIDAK_AKTIF' then 'Tidak Aktif'
                            else record_status
                        end as status_paparan,
-                       created_at
+                       created_at,
+                       'Sunting' as tindakan
                 from KOKU_STUDENT
                 where KOKU_SECURITY_PKG.can_view_student(student_id) = 'Y'
-                order by student_name
+                order by student_name, student_id
                 ```
         }
         layout {
@@ -67,20 +69,15 @@ page 10 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         link {
-            linkColumn: customTarget
-            target: {
-                page: 11
-                items: {
-                    P11_STUDENT_ID: \#STUDENT_ID#\
-                }
-                action: resetPagination
-            }
-            linkIcon: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
-            authorizationScheme: @administration-rights
+            linkColumn: exclude
         }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada rekod murid ditemui.
@@ -88,6 +85,21 @@ page 10 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column STUDENT_ID (
             type: hidden
@@ -174,6 +186,82 @@ page 10 (
             source {
                 dataType: date
             }
+        )
+
+        column TINDAKAN (
+            type: link
+            heading {
+                heading: Tindakan
+                alignment: center
+            }
+            layout {
+                sequence: 999
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 11
+                    items: {
+                        P11_STUDENT_ID: \#STUDENT_ID#\
+                    }
+                    action: resetPagination
+                }
+                linkText: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            security {
+                authorizationScheme: @administration-rights
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn IC_NUMBER (
+                sequence: 2
+            )
+
+            displayColumn STUDENT_NAME (
+                sequence: 3
+            )
+
+            displayColumn CLASS_NAME (
+                sequence: 4
+            )
+
+            displayColumn STATUS_PAPARAN (
+                sequence: 5
+            )
+
+            displayColumn CREATED_AT (
+                sequence: 6
+            )
+
+            displayColumn TINDAKAN (
+                sequence: 7
+            )
+
         )
 
     )

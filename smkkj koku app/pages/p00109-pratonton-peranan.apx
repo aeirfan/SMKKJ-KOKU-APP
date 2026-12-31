@@ -65,17 +65,20 @@ page 109 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select 'Pentadbir Kokurikulum (Akses Penuh — Asal)' as d, 'ADMIN' as r, 1 as urutan from dual
-                union all
-                select 'Pembaca (Baca Sahaja Peringkat Sekolah)', 'PEMBACA', 2 from dual
-                union all
-                select 'Guru Penasihat — ' || t.teacher_name || ' (' || t.apex_username || ')',
-                       'ADVISOR:' || t.apex_username,
-                       10
-                  from KOKU_TEACHER t
-                 where t.record_status = 'AKTIF'
-                   and t.apex_username is not null
-                 order by 3, 1
+                select d, r
+                from (
+                    select 'Pentadbir Kokurikulum (Akses Penuh — Asal)' as d, 'ADMIN' as r, 1 as urutan from dual
+                    union all
+                    select 'Pembaca (Baca Sahaja Peringkat Sekolah)', 'PEMBACA', 2 from dual
+                    union all
+                    select 'Guru Penasihat — ' || t.teacher_name || ' (' || t.apex_username || ')',
+                           'ADVISOR:' || t.apex_username,
+                           10
+                      from KOKU_TEACHER t
+                     where t.record_status = 'AKTIF'
+                       and t.apex_username is not null
+                )
+                order by urutan, d
                 ```
             displayExtraValues: false
             displayNullValue: false

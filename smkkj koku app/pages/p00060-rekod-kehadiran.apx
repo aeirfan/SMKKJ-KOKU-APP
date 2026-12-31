@@ -57,7 +57,8 @@ page 60 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select r.attendance_id,
+                select row_number() over (order by s.student_name, r.attendance_id) as bil,
+                       r.attendance_id,
                        s.ic_number,
                        s.student_name,
                        s.class_name,
@@ -73,9 +74,9 @@ page 60 (
                 from KOKU_ATTENDANCE_RECORD r
                 join KOKU_STUDENT_MEMBERSHIP m on m.membership_id = r.membership_id
                 join KOKU_STUDENT s on s.student_id = m.student_id
-                where r.schedule_id = to_number(:P60_SCHEDULE_ID)
+                where r.schedule_id = to_number(:P60_SCHEDULE_ID default null on conversion error)
                   and KOKU_SECURITY_PKG.can_manage_group(r.group_id) = 'Y'
-                order by s.student_name
+                order by s.student_name, r.attendance_id
                 ```
             pageItemsToSubmit: P60_SCHEDULE_ID
         }
@@ -90,8 +91,12 @@ page 60 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada rekod kehadiran bagi jadual yang dipilih.
@@ -99,6 +104,21 @@ page 60 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column ATTENDANCE_ID (
             type: hidden
@@ -204,6 +224,46 @@ page 60 (
             }
         )
 
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn IC_NUMBER (
+                sequence: 2
+            )
+
+            displayColumn STUDENT_NAME (
+                sequence: 3
+            )
+
+            displayColumn CLASS_NAME (
+                sequence: 4
+            )
+
+            displayColumn STATUS_PAPARAN (
+                sequence: 5
+            )
+
+            displayColumn REMARKS (
+                sequence: 6
+            )
+
+            displayColumn RECORDED_BY (
+                sequence: 7
+            )
+
+            displayColumn RECORDED_AT (
+                sequence: 8
+            )
+
+        )
+
     )
 
     pageItem P60_SCHEDULE_ID (
@@ -250,7 +310,7 @@ page 60 (
                 from KOKU_STUDENT_MEMBERSHIP m
                 join KOKU_STUDENT s on s.student_id = m.student_id
                 join KOKU_ACTIVITY_SCHEDULE sch on sch.group_id = m.group_id
-                where sch.schedule_id = to_number(:P60_SCHEDULE_ID)
+                where sch.schedule_id = to_number(:P60_SCHEDULE_ID default null on conversion error)
                   and KOKU_SECURITY_PKG.can_manage_group(sch.group_id) = 'Y'
                   and m.record_status = 'AKTIF'
                   and not exists (

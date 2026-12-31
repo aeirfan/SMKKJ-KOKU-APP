@@ -41,7 +41,8 @@ page 61 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select r.attendance_id,
+                select row_number() over (order by sch.starts_at desc, g.group_name, s.student_name, r.attendance_id) as bil,
+                       r.attendance_id,
                        s.ic_number,
                        s.student_name,
                        s.class_name,
@@ -64,7 +65,7 @@ page 61 (
                 join KOKU_ACTIVITY_SCHEDULE sch on sch.schedule_id = r.schedule_id
                 join KOKU_ACTIVITY a on a.activity_id = sch.activity_id
                 where KOKU_SECURITY_PKG.can_view_group(r.group_id) = 'Y'
-                order by sch.starts_at desc, g.group_name, s.student_name
+                order by sch.starts_at desc, g.group_name, s.student_name, r.attendance_id
                 ```
         }
         layout {
@@ -78,8 +79,12 @@ page 61 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada rekod kehadiran ditemui.
@@ -87,6 +92,21 @@ page 61 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column ATTENDANCE_ID (
             type: hidden
@@ -232,6 +252,58 @@ page 61 (
             source {
                 dataType: date
             }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn IC_NUMBER (
+                sequence: 2
+            )
+
+            displayColumn STUDENT_NAME (
+                sequence: 3
+            )
+
+            displayColumn CLASS_NAME (
+                sequence: 4
+            )
+
+            displayColumn GROUP_NAME (
+                sequence: 5
+            )
+
+            displayColumn ACTIVITY_NAME (
+                sequence: 6
+            )
+
+            displayColumn STARTS_AT (
+                sequence: 7
+            )
+
+            displayColumn STATUS_PAPARAN (
+                sequence: 8
+            )
+
+            displayColumn REMARKS (
+                sequence: 9
+            )
+
+            displayColumn RECORDED_BY (
+                sequence: 10
+            )
+
+            displayColumn RECORDED_AT (
+                sequence: 11
+            )
+
         )
 
     )

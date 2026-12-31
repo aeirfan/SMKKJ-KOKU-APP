@@ -41,7 +41,8 @@ page 80 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select p.payment_id,
+                select row_number() over (order by p.paid_on desc, p.payment_id desc) as bil,
+                       p.payment_id,
                        s.ic_number,
                        s.student_name,
                        s.class_name,
@@ -59,7 +60,8 @@ page 80 (
                            else p.payment_status
                        end as status_paparan,
                        p.created_by,
-                       p.created_at
+                       p.created_at,
+                       'Sunting' as tindakan
                 from KOKU_PAYMENT p
                 join KOKU_STUDENT s on s.student_id = p.student_id
                 order by p.paid_on desc, p.payment_id desc
@@ -76,19 +78,15 @@ page 80 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         link {
-            linkColumn: customTarget
-            target: {
-                page: 81
-                items: {
-                    P81_PAYMENT_ID: \#PAYMENT_ID#\
-                }
-                action: resetPagination
-            }
-            linkIcon: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            linkColumn: exclude
         }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada rekod bayaran ditemui.
@@ -96,6 +94,21 @@ page 80 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column PAYMENT_ID (
             type: hidden
@@ -246,6 +259,99 @@ page 80 (
             source {
                 dataType: date
             }
+        )
+
+        column TINDAKAN (
+            type: link
+            heading {
+                heading: Tindakan
+                alignment: center
+            }
+            layout {
+                sequence: 999
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 81
+                    items: {
+                        P81_PAYMENT_ID: \#PAYMENT_ID#\
+                    }
+                    action: resetPagination
+                }
+                linkText: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn IC_NUMBER (
+                sequence: 2
+            )
+
+            displayColumn STUDENT_NAME (
+                sequence: 3
+            )
+
+            displayColumn CLASS_NAME (
+                sequence: 4
+            )
+
+            displayColumn JENIS_PAPARAN (
+                sequence: 5
+            )
+
+            displayColumn AMOUNT (
+                sequence: 6
+            )
+
+            displayColumn PAID_ON (
+                sequence: 7
+            )
+
+            displayColumn RECEIPT_REFERENCE (
+                sequence: 8
+            )
+
+            displayColumn STATUS_PAPARAN (
+                sequence: 9
+            )
+
+            displayColumn CREATED_BY (
+                sequence: 10
+            )
+
+            displayColumn CREATED_AT (
+                sequence: 11
+            )
+
+            displayColumn TINDAKAN (
+                sequence: 12
+            )
+
         )
 
     )

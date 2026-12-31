@@ -118,7 +118,7 @@ page 107 (
                                    then ' (Tamat: ' || to_char(m.membership_end, 'DD-MM-YYYY') || ')'
                                    else ' (Sedang aktif)'
                               end as event_desc,
-                           'fa-id-card-o' as event_icon,
+                           'fa fa-id-card-o' as event_icon,
                            'Keahlian' as event_type,
                            case m.record_status when 'AKTIF' then 'Aktif' when 'TAMAT' then 'Tamat' else 'Batal' end as event_status,
                            m.created_by as user_name,
@@ -130,8 +130,9 @@ page 107 (
                     union all
                     select sch.starts_at as event_date,
                            'Kehadiran: ' || a.activity_name as event_title,
-                           g.group_name || case when r.remarks is not null then ' — ' || r.remarks else '' end as event_desc,
-                           case r.attendance_status when 'HADIR' then 'fa-check-circle' when 'BERSEBAB' then 'fa-exclamation-circle' else 'fa-times-circle' end as event_icon,
+                           g.group_name || ' — ' || case r.attendance_status when 'HADIR' then 'Hadir' when 'BERSEBAB' then 'Bersebab' else 'Tidak Hadir' end
+                           || case when r.remarks is not null then ' (' || r.remarks || ')' else '' end as event_desc,
+                           case r.attendance_status when 'HADIR' then 'fa fa-check-circle' when 'BERSEBAB' then 'fa fa-exclamation-circle' else 'fa fa-times-circle' end as event_icon,
                            'Kehadiran' as event_type,
                            case r.attendance_status when 'HADIR' then 'Hadir' when 'BERSEBAB' then 'Bersebab' else 'Tidak Hadir' end as event_status,
                            r.recorded_by as user_name,
@@ -147,7 +148,7 @@ page 107 (
                     select ach.achieved_on as event_date,
                            'Pencapaian: ' || ach.achievement_title as event_title,
                            g.group_name || ' (' || nvl(ach.achievement_level, 'Sekolah') || ')' as event_desc,
-                           'fa-trophy' as event_icon,
+                           'fa fa-trophy' as event_icon,
                            'Pencapaian' as event_type,
                            nvl(ach.achievement_level, 'Sekolah') as event_status,
                            ach.created_by as user_name,
@@ -160,8 +161,10 @@ page 107 (
                     union all
                     select p.paid_on as event_date,
                            'Bayaran: RM ' || to_char(p.amount, 'FM990D00') as event_title,
-                           'Yuran Pendaftaran Kokurikulum' || case when p.receipt_reference is not null then ' — Resit: ' || p.receipt_reference else '' end as event_desc,
-                           'fa-money' as event_icon,
+                           'Yuran Pendaftaran Kokurikulum — '
+                           || case p.payment_status when 'DISAHKAN' then 'Disahkan' when 'DIREKOD' then 'Direkod' else 'Dibatalkan' end
+                           || case when p.receipt_reference is not null then ' (Resit: ' || p.receipt_reference || ')' else '' end as event_desc,
+                           'fa fa-money' as event_icon,
                            'Bayaran' as event_type,
                            case p.payment_status when 'DISAHKAN' then 'Disahkan' when 'DIREKOD' then 'Direkod' else 'Dibatalkan' end as event_status,
                            p.created_by as user_name,

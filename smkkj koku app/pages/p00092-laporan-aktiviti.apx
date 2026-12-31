@@ -41,7 +41,8 @@ page 92 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select sch.schedule_id,
+                select row_number() over (order by sch.starts_at desc, g.group_name, sch.schedule_id desc) as bil,
+                       sch.schedule_id,
                        case g.category_code
                            when 'KELAB' then 'Kelab / Persatuan'
                            when 'BADAN_BERUNIFORM' then 'Badan Beruniform'
@@ -70,7 +71,7 @@ page 92 (
                 join KOKU_ACTIVITY a on a.activity_id = sch.activity_id
                 join KOKU_COCURRICULAR_GROUP g on g.group_id = sch.group_id
                 where KOKU_SECURITY_PKG.can_view_group(sch.group_id) = 'Y'
-                order by sch.starts_at desc, g.group_name
+                order by sch.starts_at desc, g.group_name, sch.schedule_id desc
                 ```
         }
         layout {
@@ -84,8 +85,12 @@ page 92 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada rekod aktiviti dan jadual ditemui.
@@ -93,6 +98,21 @@ page 92 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column SCHEDULE_ID (
             type: hidden
@@ -232,6 +252,54 @@ page 92 (
             source {
                 dataType: varchar2
             }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn KATEGORI_PAPARAN (
+                sequence: 2
+            )
+
+            displayColumn GROUP_NAME (
+                sequence: 3
+            )
+
+            displayColumn ACTIVITY_NAME (
+                sequence: 4
+            )
+
+            displayColumn STARTS_AT (
+                sequence: 5
+            )
+
+            displayColumn ENDS_AT (
+                sequence: 6
+            )
+
+            displayColumn LOCATION (
+                sequence: 7
+            )
+
+            displayColumn BIL_HADIR (
+                sequence: 8
+            )
+
+            displayColumn BIL_DIREKOD (
+                sequence: 9
+            )
+
+            displayColumn STATUS_AKTIVITI (
+                sequence: 10
+            )
+
         )
 
     )

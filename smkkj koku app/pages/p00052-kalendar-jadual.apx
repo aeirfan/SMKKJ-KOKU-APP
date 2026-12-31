@@ -77,17 +77,19 @@ page 52 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select s.schedule_id,
+                select row_number() over (order by s.starts_at desc, s.schedule_id desc) as bil,
+                       s.schedule_id,
                        g.group_name,
                        a.activity_name,
                        s.starts_at,
                        s.ends_at,
-                       s.location
+                       s.location,
+                       'Sunting' as tindakan
                 from KOKU_ACTIVITY_SCHEDULE s
                 join KOKU_ACTIVITY a on a.activity_id = s.activity_id
                 join KOKU_COCURRICULAR_GROUP g on g.group_id = s.group_id
                 where KOKU_SECURITY_PKG.can_view_group(s.group_id) = 'Y'
-                order by s.starts_at desc
+                order by s.starts_at desc, s.schedule_id desc
                 ```
         }
         layout {
@@ -101,19 +103,15 @@ page 52 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         link {
-            linkColumn: customTarget
-            target: {
-                page: 53
-                items: {
-                    P53_SCHEDULE_ID: \#SCHEDULE_ID#\
-                }
-                action: resetPagination
-            }
-            linkIcon: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            linkColumn: exclude
         }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada jadual aktiviti ditemui.
@@ -121,6 +119,21 @@ page 52 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column SCHEDULE_ID (
             type: hidden
@@ -204,6 +217,79 @@ page 52 (
             source {
                 dataType: varchar2
             }
+        )
+
+        column TINDAKAN (
+            type: link
+            heading {
+                heading: Tindakan
+                alignment: center
+            }
+            layout {
+                sequence: 999
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 53
+                    items: {
+                        P53_SCHEDULE_ID: \#SCHEDULE_ID#\
+                    }
+                    action: resetPagination
+                }
+                linkText: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn GROUP_NAME (
+                sequence: 2
+            )
+
+            displayColumn ACTIVITY_NAME (
+                sequence: 3
+            )
+
+            displayColumn STARTS_AT (
+                sequence: 4
+            )
+
+            displayColumn ENDS_AT (
+                sequence: 5
+            )
+
+            displayColumn LOCATION (
+                sequence: 6
+            )
+
+            displayColumn TINDAKAN (
+                sequence: 7
+            )
+
         )
 
     )

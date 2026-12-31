@@ -42,7 +42,8 @@ page 106 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select page_id,
+                select row_number() over (order by page_id) as bil,
+                       page_id,
                        page_name,
                        page_alias,
                        page_mode,
@@ -66,8 +67,12 @@ page 106 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada maklumat halaman ditemui.
@@ -75,6 +80,21 @@ page 106 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column PAGE_ID (
             type: plainText
@@ -180,6 +200,50 @@ page 106 (
             source {
                 dataType: varchar2
             }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn PAGE_ID (
+                sequence: 2
+            )
+
+            displayColumn PAGE_NAME (
+                sequence: 3
+            )
+
+            displayColumn PAGE_ALIAS (
+                sequence: 4
+            )
+
+            displayColumn PAGE_MODE (
+                sequence: 5
+            )
+
+            displayColumn AUTHORIZATION_SCHEME (
+                sequence: 6
+            )
+
+            displayColumn PAGE_REQUIRES_AUTHENTICATION (
+                sequence: 7
+            )
+
+            displayColumn BUILD_OPTION (
+                sequence: 8
+            )
+
+            displayColumn STATUS_BANTUAN (
+                sequence: 9
+            )
+
         )
 
     )

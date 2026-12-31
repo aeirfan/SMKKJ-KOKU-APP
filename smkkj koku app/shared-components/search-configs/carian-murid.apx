@@ -17,7 +17,7 @@ searchConfig CARIAN_MURID (
             from KOKU_STUDENT
             where KOKU_SECURITY_PKG.can_view_student(student_id) = 'Y'
             ```
-        searchableColumns: STUDENT_NAME,CLASS_NAME
+        searchableColumns: STUDENT_NAME:CLASS_NAME
     }
     columnMapping {
         primaryKey1Column: STUDENT_ID
@@ -35,7 +35,7 @@ searchConfig CARIAN_MURID (
         target: {
             page: 107
             items: {
-                P107_STUDENT_ID: \#STUDENT_ID#\
+                P107_STUDENT_ID: &STUDENT_ID.
             }
         }
     }

@@ -42,7 +42,8 @@ page 101 (
             type: sqlQuery
             sqlQuery:
                 ```sql
-                select u.id,
+                select row_number() over (order by u.user_name_lc, u.id) as bil,
+                       u.id,
                        u.user_name_lc as username,
                        w.email,
                        u.role_names as access_role,
@@ -56,11 +57,12 @@ page 101 (
                            when 'No' then 'Tidak Dikunci'
                            else '-'
                        end as status_kunci,
-                       w.date_last_login
+                       w.date_last_login,
+                       'Sunting' as tindakan
                 from APEX_APPL_ACL_USERS u
                 left join APEX_WORKSPACE_APEX_USERS w on upper(w.user_name) = upper(u.user_name)
                 where u.application_id = :APP_ID
-                order by u.user_name_lc
+                order by u.user_name_lc, u.id
                 ```
         }
         layout {
@@ -74,19 +76,15 @@ page 101 (
                 t-IRR-region--noBorders
             ]
         }
+        searchBar {
+            includeSearchBar: true
+            rowsPerPageSelector: true
+        }
         link {
-            linkColumn: customTarget
-            target: {
-                page: 102
-                items: {
-                    P102_ID: \#ID#\
-                }
-                action: resetPagination
-            }
-            linkIcon: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            linkColumn: exclude
         }
         pagination {
-            type: rowRangesXToY
+            type: rowRangesXToYOfZ
         }
         messages {
             whenNoDataFound: Tiada pengguna ditemui.
@@ -94,6 +92,21 @@ page 101 (
         actionsMenu {
             subscription: false
         }
+
+        column BIL (
+            type: plainText
+            heading {
+                heading: Bil.
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+        )
 
         column ID (
             type: hidden
@@ -200,6 +213,87 @@ page 101 (
             source {
                 dataType: date
             }
+        )
+
+        column TINDAKAN (
+            type: link
+            heading {
+                heading: Tindakan
+                alignment: center
+            }
+            layout {
+                sequence: 999
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 102
+                    items: {
+                        P102_ID: \#ID#\
+                    }
+                    action: resetPagination
+                }
+                linkText: <span aria-label="Sunting"><span class="fa fa-edit" aria-hidden="true" title="Sunting"></span></span>
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            source {
+                dataType: varchar2
+            }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 20
+            }
+
+            displayColumn BIL (
+                sequence: 1
+            )
+
+            displayColumn USERNAME (
+                sequence: 2
+            )
+
+            displayColumn EMAIL (
+                sequence: 3
+            )
+
+            displayColumn ACCESS_ROLE (
+                sequence: 4
+            )
+
+            displayColumn STATUS_AKAUN_APEX (
+                sequence: 5
+            )
+
+            displayColumn GURU_DIPAUTKAN (
+                sequence: 6
+            )
+
+            displayColumn STATUS_KUNCI (
+                sequence: 7
+            )
+
+            displayColumn DATE_LAST_LOGIN (
+                sequence: 8
+            )
+
+            displayColumn TINDAKAN (
+                sequence: 9
+            )
+
         )
 
     )

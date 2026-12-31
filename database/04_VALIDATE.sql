@@ -127,6 +127,22 @@ BEGIN
        AND STATUS <> 'VALID';
     assert_count('0 invalid KOKU_ objects', v_count, 0);
 
+    SELECT COUNT(*) INTO v_count
+      FROM USER_TAB_IDENTITY_COLS
+     WHERE TABLE_NAME LIKE 'KOKU\_%' ESCAPE '\'
+       AND GENERATION_TYPE = 'ALWAYS';
+    assert_count('0 KOKU_ GENERATED ALWAYS identity columns', v_count, 0);
+
+    SELECT COUNT(*) INTO v_count
+      FROM USER_TAB_IDENTITY_COLS i
+      JOIN USER_TAB_COLUMNS c
+        ON c.TABLE_NAME = i.TABLE_NAME
+       AND c.COLUMN_NAME = i.COLUMN_NAME
+     WHERE i.TABLE_NAME LIKE 'KOKU\_%' ESCAPE '\'
+       AND i.GENERATION_TYPE = 'BY DEFAULT'
+       AND c.DEFAULT_ON_NULL = 'YES';
+    assert_count('9 KOKU_ BY DEFAULT ON NULL identity columns', v_count, 9);
+
     -- Functional & boundary-case checks (isolated under SAVEPOINT)
     SAVEPOINT sp_koku_validate;
 
@@ -434,6 +450,74 @@ BEGIN
         ELSE
             record_fail('Test 9c: Preview mode fail-closed', 'expected all N outside APEX session');
         END IF;
+
+        -- Test 10: Simulate APEX formAutoRowProcessing (explicit NULL PK INSERT + UPDATE + DELETE)
+        DECLARE
+            v_c_student NUMBER;
+            v_c_teacher NUMBER;
+            v_c_group   NUMBER;
+            v_c_member  NUMBER;
+            v_c_act     NUMBER;
+            v_c_sch     NUMBER;
+            v_c_ach     NUMBER;
+            v_c_pay     NUMBER;
+        BEGIN
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_STUDENT (STUDENT_ID, IC_NUMBER, STUDENT_NAME, CLASS_NAME, RECORD_STATUS)
+            VALUES (NULL, '110202-10-0999', '__VAL_CRUD_MURID', '4 Val', 'AKTIF')
+            RETURNING STUDENT_ID INTO v_c_student;
+            UPDATE /*+ DISABLE_PARALLEL_DML */ KOKU_STUDENT SET CLASS_NAME = '5 Val' WHERE STUDENT_ID = v_c_student;
+
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_TEACHER (TEACHER_ID, IC_NUMBER, TEACHER_NAME, RECORD_STATUS)
+            VALUES (NULL, '810202-10-0997', '__VAL_CRUD_GURU', 'AKTIF')
+            RETURNING TEACHER_ID INTO v_c_teacher;
+            UPDATE /*+ DISABLE_PARALLEL_DML */ KOKU_TEACHER SET TEACHER_NAME = '__VAL_CRUD_GURU2' WHERE TEACHER_ID = v_c_teacher;
+
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_COCURRICULAR_GROUP (GROUP_ID, GROUP_NAME, CATEGORY_CODE, ADVISOR_TEACHER_ID, RECORD_STATUS)
+            VALUES (NULL, '__VAL_CRUD_KUMP', 'SUKAN_PERMAINAN', v_c_teacher, 'AKTIF')
+            RETURNING GROUP_ID INTO v_c_group;
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_SPORTS_TEAM (GROUP_ID, CATEGORY_CODE) VALUES (v_c_group, 'SUKAN_PERMAINAN');
+            UPDATE /*+ DISABLE_PARALLEL_DML */ KOKU_COCURRICULAR_GROUP SET GROUP_NAME = '__VAL_CRUD_KUMP2' WHERE GROUP_ID = v_c_group;
+
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_STUDENT_MEMBERSHIP (MEMBERSHIP_ID, STUDENT_ID, GROUP_ID, MEMBERSHIP_START, RECORD_STATUS)
+            VALUES (NULL, v_c_student, v_c_group, DATE '2026-01-01', 'AKTIF')
+            RETURNING MEMBERSHIP_ID INTO v_c_member;
+            UPDATE /*+ DISABLE_PARALLEL_DML */ KOKU_STUDENT_MEMBERSHIP SET RECORD_STATUS = 'TAMAT' WHERE MEMBERSHIP_ID = v_c_member;
+
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ACTIVITY (ACTIVITY_ID, GROUP_ID, ACTIVITY_NAME, RECORD_STATUS)
+            VALUES (NULL, v_c_group, '__VAL_CRUD_AKT', 'AKTIF')
+            RETURNING ACTIVITY_ID INTO v_c_act;
+            UPDATE /*+ DISABLE_PARALLEL_DML */ KOKU_ACTIVITY SET ACTIVITY_NAME = '__VAL_CRUD_AKT2' WHERE ACTIVITY_ID = v_c_act;
+
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ACTIVITY_SCHEDULE (SCHEDULE_ID, ACTIVITY_ID, GROUP_ID, STARTS_AT, ENDS_AT, LOCATION)
+            VALUES (NULL, v_c_act, v_c_group, DATE '2026-05-01' + 14/24, DATE '2026-05-01' + 16/24, 'Val')
+            RETURNING SCHEDULE_ID INTO v_c_sch;
+            UPDATE /*+ DISABLE_PARALLEL_DML */ KOKU_ACTIVITY_SCHEDULE SET LOCATION = 'Val 2' WHERE SCHEDULE_ID = v_c_sch;
+
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_ACHIEVEMENT (ACHIEVEMENT_ID, GROUP_ID, MEMBERSHIP_ID, ACHIEVEMENT_TITLE, ACHIEVED_ON)
+            VALUES (NULL, v_c_group, v_c_member, '__VAL_CRUD_ACH', DATE '2026-05-02')
+            RETURNING ACHIEVEMENT_ID INTO v_c_ach;
+            UPDATE /*+ DISABLE_PARALLEL_DML */ KOKU_ACHIEVEMENT SET ACHIEVEMENT_LEVEL = 'Daerah' WHERE ACHIEVEMENT_ID = v_c_ach;
+
+            INSERT /*+ DISABLE_PARALLEL_DML */ INTO KOKU_PAYMENT (PAYMENT_ID, STUDENT_ID, PAYMENT_TYPE, AMOUNT, PAID_ON, PAYMENT_STATUS)
+            VALUES (NULL, v_c_student, 'YURAN_PENDAFTARAN', 10.00, DATE '2026-05-03', 'DIREKOD')
+            RETURNING PAYMENT_ID INTO v_c_pay;
+            UPDATE /*+ DISABLE_PARALLEL_DML */ KOKU_PAYMENT SET PAYMENT_STATUS = 'DISAHKAN' WHERE PAYMENT_ID = v_c_pay;
+
+            DELETE /*+ DISABLE_PARALLEL_DML */ FROM KOKU_PAYMENT            WHERE PAYMENT_ID     = v_c_pay;
+            DELETE /*+ DISABLE_PARALLEL_DML */ FROM KOKU_ACHIEVEMENT        WHERE ACHIEVEMENT_ID = v_c_ach;
+            DELETE /*+ DISABLE_PARALLEL_DML */ FROM KOKU_ACTIVITY_SCHEDULE  WHERE SCHEDULE_ID    = v_c_sch;
+            DELETE /*+ DISABLE_PARALLEL_DML */ FROM KOKU_ACTIVITY           WHERE ACTIVITY_ID    = v_c_act;
+            DELETE /*+ DISABLE_PARALLEL_DML */ FROM KOKU_STUDENT_MEMBERSHIP WHERE MEMBERSHIP_ID  = v_c_member;
+            DELETE /*+ DISABLE_PARALLEL_DML */ FROM KOKU_SPORTS_TEAM        WHERE GROUP_ID       = v_c_group;
+            DELETE /*+ DISABLE_PARALLEL_DML */ FROM KOKU_COCURRICULAR_GROUP WHERE GROUP_ID       = v_c_group;
+            DELETE /*+ DISABLE_PARALLEL_DML */ FROM KOKU_TEACHER            WHERE TEACHER_ID     = v_c_teacher;
+            DELETE /*+ DISABLE_PARALLEL_DML */ FROM KOKU_STUDENT            WHERE STUDENT_ID     = v_c_student;
+
+            record_pass('Test 10: APEX-style NULL PK INSERT + UPDATE + DELETE succeeded across all 8 form tables');
+        EXCEPTION
+            WHEN OTHERS THEN
+                record_fail('Test 10: APEX-style NULL PK CRUD', SQLERRM);
+        END;
 
         ROLLBACK TO sp_koku_validate;
         ROLLBACK; -- End validation transaction cleanly so subsequent ALTER SESSION commands succeed

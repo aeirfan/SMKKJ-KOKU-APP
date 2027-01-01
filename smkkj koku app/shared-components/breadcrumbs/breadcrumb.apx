@@ -382,4 +382,20 @@ breadcrumb breadcrumb (
         }
     )
 
+    entry pratonton-peranan (
+        name: Pratonton Peranan
+        pageNumber: 109
+        appearance {
+            parentEntry: @pentadbiran
+        }
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 109
+            }
+        }
+    )
+
 )

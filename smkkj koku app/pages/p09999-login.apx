@@ -18,6 +18,9 @@ page 9999 (
         name: Log Masuk
         title: &APP_TITLE.
         type: staticContent
+        source {
+            htmlCode: <p class="koku-login-sub">Sistem Pengurusan Kokurikulum &mdash; SMK Kampung Jawa</p>
+        }
         layout {
             sequence: 10
             slot: contentBody

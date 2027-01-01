@@ -72,7 +72,11 @@ page 107 (
         }
         appearance {
             template: @/cards-container
+            cssClasses: koku-profile-card
             templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            layout: horizontal
         }
         serverSideCondition {
             type: itemIsNotNull
@@ -184,6 +188,7 @@ page 107 (
         }
         appearance {
             template: @/standard
+            cssClasses: koku-timeline-region
             templateOptions: #DEFAULT#
         }
         componentAppearance {

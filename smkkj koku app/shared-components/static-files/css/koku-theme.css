@@ -1,0 +1,1148 @@
+/* ==========================================================================
+   SMKKJ KOKU — SPDK SMKKJ Design System for Oracle APEX 26.2 Universal Theme
+   Steel Navy & Cool Ice-Slate (Light Mode Base + Dark Mode Toggle)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    /* Fonts */
+    --koku-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --koku-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Surface & Canvas (Light Mode) */
+    --koku-bg-canvas: #e8eef5;
+    --koku-bg-sidebar: #f1f5f9;
+    --koku-bg-card: rgba(248, 250, 252, 0.94);
+    --koku-bg-card-solid: #f8fafc;
+    --koku-bg-subtle: #eaf0f6;
+    --koku-bg-track: #dae3ee;
+    --koku-hover-row: rgba(214, 230, 245, 0.32);
+
+    /* Borders */
+    --koku-border: rgba(71, 94, 119, 0.16);
+    --koku-border-subtle: rgba(71, 94, 119, 0.11);
+    --koku-border-strong: rgba(71, 94, 119, 0.28);
+
+    /* Text */
+    --koku-text-primary: #1f2d3d;
+    --koku-text-secondary: #4e637a;
+    --koku-text-tertiary: #6a8098;
+
+    /* Brand & Accent */
+    --koku-cta-primary: #355c82;
+    --koku-cta-primary-hover: #2a4b6b;
+    --koku-cta-text: #f8fafc;
+    --koku-accent-sky: #d6e6f5;
+    --koku-accent-sky-hover: #c5dcf0;
+    --koku-accent-nav-text: #1f354d;
+    --koku-accent-soft: #85a6c7;
+    --koku-accent-mid: #4e779e;
+    --koku-accent-deep: #355c82;
+
+    /* Gradients */
+    --koku-card-sky-gradient: linear-gradient(145deg, #e2edf7 0%, #f1f6fb 100%);
+    --koku-card-hero-navy: linear-gradient(145deg, #dce8f4 0%, #e7f0f9 100%);
+
+    /* Shadows */
+    --koku-shadow-card: 0 1px 2px rgba(31, 45, 61, 0.04), 0 6px 18px -10px rgba(31, 45, 61, 0.08);
+    --koku-shadow-float: 0 18px 40px -12px rgba(31, 45, 61, 0.14);
+
+    /* Radii */
+    --koku-radius-card: 20px;
+    --koku-radius-input: 12px;
+    --koku-radius-sm: 8px;
+    --koku-radius-pill: 9999px;
+
+    /* Semantic Pills (Light) */
+    --koku-pill-success-bg: #dcfce7;
+    --koku-pill-success-border: #86efac;
+    --koku-pill-success-text: #111827;
+
+    --koku-pill-warning-bg: #fef9c3;
+    --koku-pill-warning-border: #fde047;
+    --koku-pill-warning-text: #111827;
+
+    --koku-pill-danger-bg: #fee2e2;
+    --koku-pill-danger-border: #fca5a5;
+    --koku-pill-danger-text: #111827;
+
+    --koku-pill-sky-bg: #e0f2fe;
+    --koku-pill-sky-border: #7dd3fc;
+    --koku-pill-sky-text: #111827;
+
+    --koku-pill-teal-bg: #ccfbf1;
+    --koku-pill-teal-border: #5eead4;
+    --koku-pill-teal-text: #111827;
+
+    --koku-pill-lavender-bg: #ede9fe;
+    --koku-pill-lavender-border: #c4b5fd;
+    --koku-pill-lavender-text: #111827;
+
+    --koku-pill-neutral-bg: #d6e6f5;
+    --koku-pill-neutral-border: rgba(71, 94, 119, 0.18);
+    --koku-pill-neutral-text: #111827;
+
+    /* Alerts */
+    --koku-alert-warn-bg: #fef9c3;
+    --koku-alert-warn-border: #fde047;
+    --koku-alert-warn-text: #1f2d3d;
+
+    /* Universal Theme Variable Overrides */
+    --ut-body-main-background-color: var(--koku-bg-canvas);
+    --ut-body-text-color: var(--koku-text-primary);
+    --ut-component-background-color: var(--koku-bg-card);
+    --ut-component-text-default-color: var(--koku-text-primary);
+    --ut-component-border-color: var(--koku-border);
+    --ut-header-background-color: var(--koku-bg-sidebar);
+    --ut-header-text-color: var(--koku-text-primary);
+    --ut-header-item-color: var(--koku-text-secondary);
+    --ut-nav-background-color: var(--koku-bg-sidebar);
+    --ut-nav-text-color: var(--koku-text-secondary);
+    --ut-nav-border-color: var(--koku-border);
+    --ut-palette-primary: var(--koku-cta-primary);
+    --ut-palette-primary-contrast: var(--koku-cta-text);
+    --ut-link-text-color: var(--koku-accent-deep);
+    --ut-focus-outline-color: var(--koku-accent-mid);
+    --a-base-font-family: var(--koku-font-sans);
+}
+
+html.koku-dark {
+    --koku-bg-canvas: #161f2b;
+    --koku-bg-sidebar: #1b2533;
+    --koku-bg-card: rgba(31, 42, 56, 0.95);
+    --koku-bg-card-solid: #1f2a38;
+    --koku-bg-subtle: #263445;
+    --koku-bg-track: #314154;
+    --koku-hover-row: rgba(44, 67, 92, 0.45);
+
+    --koku-border: rgba(164, 184, 206, 0.16);
+    --koku-border-subtle: rgba(164, 184, 206, 0.10);
+    --koku-border-strong: rgba(164, 184, 206, 0.28);
+
+    --koku-text-primary: #dce5ef;
+    --koku-text-secondary: #9eb2c7;
+    --koku-text-tertiary: #7e94ac;
+
+    --koku-cta-primary: #4a769e;
+    --koku-cta-primary-hover: #5b87af;
+    --koku-cta-text: #f1f6fb;
+    --koku-accent-sky: #2c435c;
+    --koku-accent-sky-hover: #365270;
+    --koku-accent-nav-text: #dce5ef;
+    --koku-accent-soft: #6f9cc4;
+    --koku-accent-mid: #7ea6cc;
+    --koku-accent-deep: #8fb4d8;
+
+    --koku-card-sky-gradient: linear-gradient(145deg, #223244 0%, #1f2c3c 100%);
+    --koku-card-hero-navy: linear-gradient(145deg, #25384d 0%, #1f2f41 100%);
+
+    --koku-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.22), 0 10px 24px -14px rgba(0, 0, 0, 0.40);
+    --koku-shadow-float: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+
+    --koku-pill-success-bg: #1e3a2f;
+    --koku-pill-success-border: #3d7a5f;
+    --koku-pill-success-text: #f1f5f9;
+
+    --koku-pill-warning-bg: #3d3318;
+    --koku-pill-warning-border: #8c732b;
+    --koku-pill-warning-text: #f1f5f9;
+
+    --koku-pill-danger-bg: #422226;
+    --koku-pill-danger-border: #94444a;
+    --koku-pill-danger-text: #f1f5f9;
+
+    --koku-pill-sky-bg: #1e3a52;
+    --koku-pill-sky-border: #3b6f9c;
+    --koku-pill-sky-text: #f1f5f9;
+
+    --koku-pill-teal-bg: #1c3d3b;
+    --koku-pill-teal-border: #357a75;
+    --koku-pill-teal-text: #f1f5f9;
+
+    --koku-pill-lavender-bg: #2f2852;
+    --koku-pill-lavender-border: #5b4d9c;
+    --koku-pill-lavender-text: #f1f5f9;
+
+    --koku-pill-neutral-bg: #2c435c;
+    --koku-pill-neutral-border: rgba(164, 184, 206, 0.24);
+    --koku-pill-neutral-text: #f1f5f9;
+
+    --koku-alert-warn-bg: #3d3318;
+    --koku-alert-warn-border: #8c732b;
+    --koku-alert-warn-text: #f1f5f9;
+
+    color-scheme: dark;
+}
+
+/* ---------- Base Typography & Canvas ---------- */
+html,
+body,
+.t-PageBody {
+    font-family: var(--koku-font-sans);
+    background-color: var(--koku-bg-canvas);
+    color: var(--koku-text-primary);
+    -webkit-font-smoothing: antialiased;
+}
+
+.t-Body,
+.t-Body-main,
+.t-Body-content {
+    background-color: var(--koku-bg-canvas);
+    color: var(--koku-text-primary);
+}
+
+.t-Body-contentInner {
+    padding: 20px 24px 32px;
+}
+
+.t-Footer {
+    background: transparent;
+    border-top: 1px solid var(--koku-border);
+    color: var(--koku-text-tertiary);
+    padding: 14px 24px;
+}
+
+/* ---------- Top Header Bar ---------- */
+.t-Header {
+    background: transparent;
+}
+
+.t-Header-branding {
+    height: 64px;
+    min-height: 64px;
+    background-color: var(--koku-bg-sidebar);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--koku-border);
+    box-shadow: none;
+    padding: 0 18px;
+}
+
+.t-Header-controls .t-Button--headerTree {
+    color: var(--koku-text-secondary);
+    border-radius: var(--koku-radius-pill);
+    width: 36px;
+    height: 36px;
+}
+
+.t-Header-controls .t-Button--headerTree:hover {
+    background-color: var(--koku-accent-sky);
+    color: var(--koku-accent-nav-text);
+}
+
+.t-Header-logo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--koku-text-primary);
+}
+
+.t-Header-logo-link::before {
+    content: "\f19d";
+    font-family: 'Font APEX Small', 'font-apex' !important;
+    font-style: normal;
+    font-weight: normal;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background-color: var(--koku-cta-primary);
+    color: #edf4fa;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.apex-logo-text {
+    font-family: var(--koku-font-sans);
+    font-weight: 700;
+    font-size: 15.5px;
+    letter-spacing: -0.02em;
+    color: var(--koku-text-primary);
+}
+
+/* Top Navigation Bar Pills */
+.t-NavigationBar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.t-NavigationBar-item > a,
+.t-NavigationBar-item > button,
+.koku-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: var(--koku-radius-pill) !important;
+    background-color: var(--koku-bg-card-solid) !important;
+    border: 1px solid var(--koku-border) !important;
+    color: var(--koku-text-primary) !important;
+    font-family: var(--koku-font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: none !important;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    cursor: pointer;
+}
+
+.t-NavigationBar-item > a:hover,
+.t-NavigationBar-item > button:hover,
+.koku-theme-toggle:hover {
+    background-color: var(--koku-accent-sky) !important;
+    border-color: var(--koku-border-strong) !important;
+    color: var(--koku-accent-nav-text) !important;
+}
+
+.t-NavigationBar-item .t-Icon {
+    color: var(--koku-accent-mid);
+}
+
+.koku-theme-toggle {
+    padding: 0 11px;
+    min-width: 36px;
+    justify-content: center;
+}
+
+/* ---------- Sidebar Navigation (Pill Style) ---------- */
+.t-Body-nav {
+    background-color: var(--koku-bg-sidebar) !important;
+    border-right: 1px solid var(--koku-border);
+    box-shadow: none;
+}
+
+.t-TreeNav {
+    padding: 12px 0;
+    background-color: transparent !important;
+}
+
+.t-TreeNav .a-TreeView-node {
+    padding: 1px 0;
+}
+
+.t-TreeNav .a-TreeView-row {
+    border-radius: var(--koku-radius-pill);
+    margin: 2px 10px;
+    transition: background-color 150ms ease;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.t-TreeNav .a-TreeView-content {
+    border-radius: var(--koku-radius-pill);
+    padding: 8px 14px;
+    color: var(--koku-text-secondary) !important;
+    background-color: transparent !important;
+    transition: color 150ms ease;
+}
+
+.t-TreeNav .a-TreeView-content .fa {
+    color: var(--koku-text-secondary) !important;
+    font-size: 15px;
+    width: 20px;
+    text-align: center;
+}
+
+.t-TreeNav .a-TreeView-label {
+    font-family: var(--koku-font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.t-TreeNav .a-TreeView-node--topLevel > .a-TreeView-row:hover {
+    background-color: var(--koku-bg-subtle) !important;
+}
+
+.t-TreeNav .a-TreeView-node--topLevel > .a-TreeView-row:hover .a-TreeView-content,
+.t-TreeNav .a-TreeView-node--topLevel > .a-TreeView-row:hover .a-TreeView-content .fa {
+    color: var(--koku-text-primary) !important;
+}
+
+.t-TreeNav .a-TreeView-row.is-current,
+.t-TreeNav .a-TreeView-row.is-selected {
+    background-color: var(--koku-accent-sky) !important;
+    box-shadow: 0 1px 2px rgba(31, 45, 61, 0.06) !important;
+}
+
+.t-TreeNav .a-TreeView-row.is-current::before,
+.t-TreeNav .a-TreeView-row.is-selected::before,
+.t-TreeNav .a-TreeView-content.is-current::before {
+    display: none !important;
+    width: 0 !important;
+}
+
+.t-TreeNav .a-TreeView-content.is-current,
+.t-TreeNav .a-TreeView-row.is-current ~ .a-TreeView-content,
+.t-TreeNav .a-TreeView-row.is-selected ~ .a-TreeView-content {
+    color: var(--koku-accent-nav-text) !important;
+}
+
+.t-TreeNav .a-TreeView-content.is-current .a-TreeView-label,
+.t-TreeNav .a-TreeView-row.is-current ~ .a-TreeView-content .a-TreeView-label,
+.t-TreeNav .a-TreeView-row.is-selected ~ .a-TreeView-content .a-TreeView-label {
+    font-weight: 700 !important;
+    color: var(--koku-accent-nav-text) !important;
+}
+
+.t-TreeNav .a-TreeView-content.is-current .fa,
+.t-TreeNav .a-TreeView-row.is-current ~ .a-TreeView-content .fa,
+.t-TreeNav .a-TreeView-row.is-selected ~ .a-TreeView-content .fa {
+    color: var(--koku-accent-nav-text) !important;
+}
+
+/* ---------- Title Bar & Breadcrumb ---------- */
+.t-BreadcrumbRegion {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 18px 24px 6px !important;
+}
+
+.t-Breadcrumb-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--koku-text-tertiary);
+}
+
+.t-Breadcrumb-item:last-child .t-Breadcrumb-label {
+    color: var(--koku-text-secondary);
+}
+
+.t-BreadcrumbRegion-titleText {
+    font-family: var(--koku-font-sans);
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.025em !important;
+    color: var(--koku-text-primary) !important;
+    margin-top: 2px;
+}
+
+/* ---------- Dashboard Hero Banner ---------- */
+.koku-hero-banner.t-HeroRegion {
+    background: var(--koku-bg-card) !important;
+    border: 1px solid var(--koku-border) !important;
+    border-radius: var(--koku-radius-card);
+    box-shadow: var(--koku-shadow-card);
+    margin: 18px 24px 0;
+    padding: 20px 24px !important;
+}
+
+.koku-hero-banner .t-HeroRegion-wrap {
+    padding: 0;
+    gap: 16px;
+}
+
+.koku-hero-banner .t-HeroRegion-col--left {
+    padding-right: 16px;
+}
+
+.koku-hero-banner .t-HeroRegion-icon {
+    background: var(--koku-cta-primary) !important;
+    color: #edf4fa !important;
+    border-radius: 14px !important;
+    width: 52px !important;
+    height: 52px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px -6px rgba(53, 92, 130, 0.45);
+}
+
+.koku-hero-banner .t-HeroRegion-icon::before {
+    font-size: 24px;
+}
+
+.koku-hero-banner .t-HeroRegion-title {
+    font-family: var(--koku-font-sans);
+    font-size: 23px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.025em;
+    color: var(--koku-text-primary) !important;
+    margin: 0 !important;
+}
+
+.koku-hero-sub {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--koku-text-secondary);
+}
+
+/* ---------- Standard Card & Chart Regions ---------- */
+.t-Region:not(.t-BreadcrumbRegion):not(.t-IRR-region):not(.t-HeroRegion):not(.koku-section-region):not(.t-Alert):not(.t-ButtonRegion) {
+    background: var(--koku-bg-card);
+    border: 1px solid var(--koku-border);
+    border-radius: var(--koku-radius-card);
+    box-shadow: var(--koku-shadow-card);
+    overflow: hidden;
+}
+
+.t-Region-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--koku-border-subtle);
+    padding: 16px 20px 12px;
+}
+
+.t-Region-title {
+    font-family: var(--koku-font-sans);
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--koku-text-primary);
+}
+
+.t-Region-body {
+    padding: 16px 20px;
+}
+
+/* Dashboard Transparent Section Regions (Show crisp headings above Cards grids) */
+.koku-section-region.t-Region {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-bottom: 18px;
+}
+
+.koku-section-region > .t-Region-header {
+    border-bottom: none !important;
+    padding: 4px 2px 10px !important;
+}
+
+.koku-section-region > .t-Region-header .t-Region-title {
+    font-size: 15.5px !important;
+    font-weight: 700 !important;
+    color: var(--koku-text-primary) !important;
+    letter-spacing: -0.015em;
+}
+
+.koku-section-region > .t-Region-bodyWrap > .t-Region-body {
+    padding: 0 !important;
+}
+
+/* Cards Grid Polish (KPIs, Tindakan Saya, Aktiviti Akan Datang, Profil Murid) */
+.a-CardView-items {
+    gap: 14px !important;
+}
+
+.a-CardView {
+    background: var(--koku-bg-card) !important;
+    border: 1px solid var(--koku-border) !important;
+    border-radius: var(--koku-radius-card) !important;
+    box-shadow: var(--koku-shadow-card) !important;
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    overflow: hidden;
+}
+
+.a-CardView:hover {
+    transform: translateY(-2px);
+    border-color: var(--koku-border-strong) !important;
+    box-shadow: var(--koku-shadow-float) !important;
+}
+
+.a-CardView-header {
+    padding: 18px 20px 6px !important;
+    border-bottom: none !important;
+}
+
+.a-CardView-body {
+    padding: 0 20px 18px !important;
+    color: var(--koku-text-secondary);
+    font-size: 13.5px;
+}
+
+.a-CardView-mainContent {
+    padding: 0;
+}
+
+.a-CardView-title {
+    font-family: var(--koku-font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--koku-text-primary);
+}
+
+.a-CardView-subTitle {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--koku-text-secondary);
+    margin-top: 3px;
+}
+
+.a-CardView-actions {
+    padding: 10px 20px 16px !important;
+    border-top: 1px solid var(--koku-border-subtle);
+    background: transparent !important;
+}
+
+/* Dashboard KPI Spotlight Rhythm */
+.koku-kpi-region .a-CardView-item:nth-child(1) .a-CardView {
+    background: var(--koku-card-sky-gradient) !important;
+    border-color: var(--koku-border-strong) !important;
+}
+
+.koku-kpi-region .a-CardView-item:nth-child(3) .a-CardView {
+    background: var(--koku-card-hero-navy) !important;
+    border-color: var(--koku-border-strong) !important;
+}
+
+.koku-kpi-region .a-CardView-title {
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: var(--koku-text-secondary) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.koku-kpi-region .a-CardView-mainContent {
+    font-family: var(--koku-font-mono) !important;
+    font-variant-numeric: tabular-nums;
+    font-size: 30px !important;
+    font-weight: 700 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.03em;
+    color: var(--koku-text-primary) !important;
+    margin-top: 4px;
+}
+
+/* Dashboard Chart Cards */
+.koku-chart-region.t-Region {
+    margin-bottom: 18px;
+}
+
+.koku-chart-region .t-Region-header {
+    border-bottom: none;
+    padding-bottom: 4px;
+}
+
+/* Full-width Horizontal Student Profile Card (Page 107) */
+.koku-profile-card .a-CardView-items {
+    grid-template-columns: 1fr !important;
+}
+
+.koku-profile-card .a-CardView-title {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color: var(--koku-text-primary) !important;
+}
+
+.koku-profile-card .a-CardView-mainContent {
+    font-family: var(--koku-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13.5px;
+    color: var(--koku-text-secondary);
+}
+
+/* Hub Cards (Pages 90 Pusat Laporan, 100 Pentadbiran) */
+.t-Cards--featured .t-Card-wrap {
+    background: var(--koku-bg-card) !important;
+    border: 1px solid var(--koku-border) !important;
+    border-radius: var(--koku-radius-card) !important;
+    box-shadow: var(--koku-shadow-card) !important;
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.t-Cards--featured .t-Card-wrap:hover {
+    transform: translateY(-2px);
+    border-color: var(--koku-border-strong) !important;
+    box-shadow: var(--koku-shadow-float) !important;
+}
+
+.t-Cards--featured .t-Card-title {
+    font-family: var(--koku-font-sans);
+    font-weight: 700;
+    color: var(--koku-text-primary);
+}
+
+.t-Cards--featured .t-Card-icon {
+    background-color: var(--koku-accent-sky) !important;
+    color: var(--koku-cta-primary) !important;
+}
+
+html.koku-dark .t-Cards--featured .t-Card-icon {
+    color: var(--koku-accent-deep) !important;
+}
+
+/* ---------- Interactive Reports (All 19 IRs) ---------- */
+.t-IRR-region {
+    background: var(--koku-bg-card) !important;
+    border: 1px solid var(--koku-border) !important;
+    border-radius: var(--koku-radius-card) !important;
+    box-shadow: var(--koku-shadow-card) !important;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.t-IRR-region .a-IRR {
+    background: transparent !important;
+    border: none !important;
+}
+
+.a-IRR-toolbar {
+    background: transparent !important;
+    border-bottom: 1px solid var(--koku-border) !important;
+    padding: 12px 16px !important;
+    gap: 8px;
+}
+
+.a-IRR-controls {
+    background: transparent !important;
+}
+
+.a-IRR-search-field,
+.a-IRR-selectList {
+    background-color: var(--koku-bg-subtle) !important;
+    border: 1px solid var(--koku-border) !important;
+    border-radius: var(--koku-radius-input) !important;
+    color: var(--koku-text-primary) !important;
+    font-family: var(--koku-font-sans);
+    font-size: 13px;
+}
+
+.a-IRR-search-field:focus,
+.a-IRR-selectList:focus {
+    border-color: var(--koku-accent-mid) !important;
+    box-shadow: 0 0 0 3px rgba(78, 119, 158, 0.18) !important;
+    outline: none;
+}
+
+.a-IRR-button {
+    border-radius: var(--koku-radius-pill) !important;
+    border: 1px solid var(--koku-border) !important;
+    background-color: var(--koku-bg-card-solid) !important;
+    color: var(--koku-text-primary) !important;
+    font-family: var(--koku-font-sans);
+    font-weight: 600;
+    font-size: 12.5px;
+    box-shadow: none !important;
+}
+
+.a-IRR-button:hover {
+    background-color: var(--koku-accent-sky) !important;
+    border-color: var(--koku-border-strong) !important;
+    color: var(--koku-accent-nav-text) !important;
+}
+
+.a-IRR-button--actions {
+    background-color: var(--koku-bg-card-solid) !important;
+}
+
+table.a-IRR-table {
+    background-color: transparent !important;
+    border-collapse: collapse;
+    width: 100%;
+}
+
+table.a-IRR-table th.a-IRR-header {
+    background-color: var(--koku-bg-subtle) !important;
+    border-bottom: 1px solid var(--koku-border) !important;
+    border-right: 1px solid var(--koku-border-subtle) !important;
+    padding: 11px 14px !important;
+}
+
+table.a-IRR-table th.a-IRR-header > a,
+table.a-IRR-table th.a-IRR-header > .a-IRR-headerLabel {
+    font-family: var(--koku-font-sans);
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--koku-text-secondary) !important;
+}
+
+table.a-IRR-table tr:nth-child(even) td,
+table.a-IRR-table tr:nth-child(odd) td {
+    background-color: transparent !important;
+}
+
+table.a-IRR-table tbody td {
+    padding: 11px 14px !important;
+    font-size: 13.5px;
+    color: var(--koku-text-primary);
+    border-bottom: 1px solid var(--koku-border-subtle) !important;
+    border-right: 1px solid var(--koku-border-subtle) !important;
+    vertical-align: middle;
+}
+
+table.a-IRR-table tbody tr:hover td {
+    background-color: var(--koku-hover-row) !important;
+}
+
+table.a-IRR-table tbody td a {
+    color: var(--koku-accent-deep);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+table.a-IRR-table tbody td a:hover {
+    text-decoration: underline;
+}
+
+/* Bil. & Numeric Monospace Columns */
+td.koku-bil-col,
+.koku-mono {
+    font-family: var(--koku-font-mono) !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 12.5px !important;
+}
+
+td.koku-bil-col {
+    color: var(--koku-text-tertiary) !important;
+    font-weight: 600;
+    width: 56px;
+}
+
+/* Rightmost Tindakan Edit Icon Button */
+table.a-IRR-table td a .fa-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--koku-radius-pill);
+    color: var(--koku-accent-deep);
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+table.a-IRR-table td a:hover .fa-edit {
+    background-color: var(--koku-accent-sky);
+    color: var(--koku-accent-nav-text);
+}
+
+/* Pagination Bar */
+.a-IRR-paginationWrap {
+    background: var(--koku-bg-card-solid) !important;
+    border-top: 1px solid var(--koku-border) !important;
+    padding: 10px 16px !important;
+}
+
+.a-IRR-pagination-label {
+    font-family: var(--koku-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--koku-text-secondary);
+}
+
+.a-IRR-button--pagination {
+    border-radius: var(--koku-radius-sm) !important;
+    width: 32px;
+    height: 32px;
+    padding: 0 !important;
+}
+
+.a-IRR-noDataMsg {
+    padding: 28px 20px !important;
+    color: var(--koku-text-secondary);
+    font-size: 13.5px;
+}
+
+/* ---------- Semantic Pastel Pill Badges ---------- */
+.koku-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: var(--koku-radius-pill);
+    border: 1px solid transparent;
+    font-family: var(--koku-font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.45;
+    white-space: nowrap;
+}
+
+.koku-pill--success {
+    background-color: var(--koku-pill-success-bg);
+    border-color: var(--koku-pill-success-border);
+    color: var(--koku-pill-success-text);
+}
+
+.koku-pill--warning {
+    background-color: var(--koku-pill-warning-bg);
+    border-color: var(--koku-pill-warning-border);
+    color: var(--koku-pill-warning-text);
+}
+
+.koku-pill--danger {
+    background-color: var(--koku-pill-danger-bg);
+    border-color: var(--koku-pill-danger-border);
+    color: var(--koku-pill-danger-text);
+}
+
+.koku-pill--sky {
+    background-color: var(--koku-pill-sky-bg);
+    border-color: var(--koku-pill-sky-border);
+    color: var(--koku-pill-sky-text);
+}
+
+.koku-pill--teal {
+    background-color: var(--koku-pill-teal-bg);
+    border-color: var(--koku-pill-teal-border);
+    color: var(--koku-pill-teal-text);
+}
+
+.koku-pill--lavender {
+    background-color: var(--koku-pill-lavender-bg);
+    border-color: var(--koku-pill-lavender-border);
+    color: var(--koku-pill-lavender-text);
+}
+
+.koku-pill--neutral {
+    background-color: var(--koku-pill-neutral-bg);
+    border-color: var(--koku-pill-neutral-border);
+    color: var(--koku-pill-neutral-text);
+}
+
+/* ---------- Buttons ---------- */
+.t-Button:not(.a-IRR-button):not(.t-Button--headerTree):not(.t-Button--noUI):not(.fc-button) {
+    border-radius: var(--koku-radius-pill) !important;
+    font-family: var(--koku-font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 18px;
+    border: 1px solid var(--koku-border);
+    background-color: var(--koku-bg-card-solid);
+    color: var(--koku-text-primary);
+    box-shadow: none;
+    transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.t-Button:not(.a-IRR-button):not(.t-Button--headerTree):not(.t-Button--noUI):not(.fc-button):hover {
+    background-color: var(--koku-bg-subtle);
+    border-color: var(--koku-border-strong);
+}
+
+.t-Button.t-Button--hot {
+    background-color: var(--koku-cta-primary) !important;
+    border-color: var(--koku-cta-primary) !important;
+    color: var(--koku-cta-text) !important;
+}
+
+.t-Button.t-Button--hot:hover {
+    background-color: var(--koku-cta-primary-hover) !important;
+    border-color: var(--koku-cta-primary-hover) !important;
+}
+
+.t-Button.t-Button--danger {
+    background-color: transparent !important;
+    border-color: var(--koku-pill-danger-border) !important;
+    color: #b91c1c !important;
+}
+
+html.koku-dark .t-Button.t-Button--danger {
+    color: #fca5a5 !important;
+}
+
+.t-Button.t-Button--danger:hover {
+    background-color: var(--koku-pill-danger-bg) !important;
+    color: var(--koku-pill-danger-text) !important;
+}
+
+/* ---------- Form Inputs & Selects ---------- */
+.apex-item-text,
+.apex-item-select,
+.apex-item-textarea,
+.apex-item-number,
+.apex-item-datepicker-jet,
+input[type="text"],
+input[type="password"],
+input[type="email"],
+select,
+textarea {
+    border-radius: var(--koku-radius-input) !important;
+    border-color: var(--koku-border) !important;
+    background-color: var(--koku-bg-card-solid) !important;
+    color: var(--koku-text-primary) !important;
+    font-family: var(--koku-font-sans);
+}
+
+.apex-item-text:focus,
+.apex-item-select:focus,
+.apex-item-textarea:focus,
+.apex-item-number:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--koku-accent-mid) !important;
+    box-shadow: 0 0 0 3px rgba(78, 119, 158, 0.2) !important;
+}
+
+.t-Form-label {
+    color: var(--koku-text-secondary);
+    font-weight: 600;
+}
+
+/* ---------- Modal Dialogs ---------- */
+.ui-dialog.t-Dialog-page {
+    border-radius: var(--koku-radius-card) !important;
+    border: 1px solid var(--koku-border-strong) !important;
+    box-shadow: var(--koku-shadow-float) !important;
+    overflow: hidden;
+    background-color: var(--koku-bg-card-solid) !important;
+}
+
+.ui-dialog .ui-dialog-titlebar {
+    background-color: var(--koku-bg-sidebar) !important;
+    border-bottom: 1px solid var(--koku-border) !important;
+    padding: 16px 20px !important;
+}
+
+.ui-dialog .ui-dialog-title {
+    font-family: var(--koku-font-sans);
+    font-weight: 700;
+    color: var(--koku-text-primary) !important;
+}
+
+.t-Dialog-body,
+.t-Dialog-page--standard {
+    background-color: var(--koku-bg-card-solid) !important;
+    color: var(--koku-text-primary) !important;
+}
+
+.t-Dialog-footer {
+    background-color: var(--koku-bg-sidebar) !important;
+    border-top: 1px solid var(--koku-border) !important;
+    padding: 12px 20px !important;
+}
+
+/* ---------- Alerts & Preview Mode Banner ---------- */
+.t-Alert--warning {
+    background-color: var(--koku-alert-warn-bg) !important;
+    border: 1px solid var(--koku-alert-warn-border) !important;
+    border-radius: 16px !important;
+    color: var(--koku-alert-warn-text) !important;
+    margin: 12px 24px 0;
+    box-shadow: var(--koku-shadow-card);
+}
+
+.t-Alert--warning .t-Alert-icon .t-Icon,
+.t-Alert--warning .t-Alert-body,
+.t-Alert--warning .t-Alert-title {
+    color: var(--koku-alert-warn-text) !important;
+}
+
+/* ---------- Timeline (Page 107 Sejarah Murid) ---------- */
+.koku-timeline-region .t-Timeline-item {
+    background: var(--koku-bg-card-solid);
+    border: 1px solid var(--koku-border);
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--koku-shadow-card);
+}
+
+.koku-timeline-region .t-Timeline-typeWrap {
+    background-color: var(--koku-accent-sky);
+    color: var(--koku-cta-primary);
+}
+
+html.koku-dark .koku-timeline-region .t-Timeline-typeWrap {
+    color: var(--koku-accent-deep);
+}
+
+.koku-timeline-region .t-Timeline-date {
+    font-family: var(--koku-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--koku-text-tertiary);
+}
+
+/* ---------- Calendar (Pages 52 & 103) ---------- */
+.fc {
+    font-family: var(--koku-font-sans);
+    color: var(--koku-text-primary);
+}
+
+.fc .fc-col-header-cell {
+    background-color: var(--koku-bg-subtle);
+    color: var(--koku-text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 8px 4px;
+}
+
+.fc .fc-event {
+    background-color: var(--koku-cta-primary) !important;
+    border-color: var(--koku-cta-primary) !important;
+    border-radius: var(--koku-radius-pill) !important;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.fc .fc-button {
+    border-radius: var(--koku-radius-pill) !important;
+    background-color: var(--koku-bg-card-solid) !important;
+    border-color: var(--koku-border) !important;
+    color: var(--koku-text-primary) !important;
+    font-weight: 600;
+}
+
+.fc .fc-button-active {
+    background-color: var(--koku-cta-primary) !important;
+    border-color: var(--koku-cta-primary) !important;
+    color: var(--koku-cta-text) !important;
+}
+
+/* ---------- Login Page (Page 9999) ---------- */
+.t-PageBody--login {
+    background: radial-gradient(circle at 20% 20%, #dce8f4 0%, #e8eef5 48%, #f1f5f9 100%) !important;
+}
+
+html.koku-dark .t-PageBody--login {
+    background: radial-gradient(circle at 20% 20%, #223244 0%, #161f2b 55%, #111822 100%) !important;
+}
+
+.t-Login-region {
+    background: var(--koku-bg-card) !important;
+    border: 1px solid var(--koku-border) !important;
+    border-radius: var(--koku-radius-card) !important;
+    box-shadow: var(--koku-shadow-float) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 36px 32px !important;
+}
+
+.t-Login-title {
+    font-family: var(--koku-font-sans);
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: -0.025em;
+    color: var(--koku-text-primary) !important;
+}
+
+.koku-login-sub {
+    text-align: center;
+    margin: 4px 0 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--koku-text-secondary);
+}
+
+.t-Login-region .t-Button--hot {
+    width: 100%;
+    padding: 11px 20px;
+    font-size: 14px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .t-Body-contentInner {
+        padding: 14px 12px 24px;
+    }
+
+    .t-BreadcrumbRegion,
+    .koku-hero-banner.t-HeroRegion,
+    .t-Alert--warning {
+        margin-left: 12px;
+        margin-right: 12px;
+    }
+}

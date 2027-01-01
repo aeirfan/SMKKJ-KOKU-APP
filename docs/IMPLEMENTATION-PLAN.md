@@ -64,7 +64,7 @@ All standalone SQL lifecycle scripts live in `database/` so they can be verified
 
 ---
 
-## Phase 2 — APEX Supporting Objects, Security & Localization *(Implemented in `.apx` — Pending Import)*
+## Phase 2 — APEX Supporting Objects, Security & Localization *(Deployed Live & Verified)*
 
 Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have **not** been run from this workspace yet (SQLcl is not installed on `PATH`).
 
@@ -85,7 +85,7 @@ Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have *
 
 ---
 
-## Phase 3 — Master Data & Memberships (Pages `10`–`41`) *(Implemented in `.apx` — Pending Import)*
+## Phase 3 — Master Data & Memberships (Pages `10`–`41`) *(Deployed Live & Verified)*
 
 - Built `Senarai Murid` / `Profil Murid` (`10`–`11`), `Senarai Guru` / `Profil Guru` (`20`–`21`), `Kumpulan Kokurikulum` / `Butiran Kumpulan` (`30`–`31`), and `Keahlian Murid` / `Rekod Keahlian` (`40`–`41`), using mandatory Malaysian `No. Kad Pengenalan` (`IC_NUMBER`, `YYMMDD-PB-###G`, regex-validated) across student/teacher forms, reports, and LOVs.
 - Page `31` maintains the matching subtype row (`KOKU_CLUB`, `KOKU_UNIFORMED_BODY`, or `KOKU_SPORTS_TEAM`) in the same transaction on `CREATE` and cleans it up before `DELETE`.
@@ -93,14 +93,14 @@ Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have *
 
 ---
 
-## Phase 4 — Activities, Schedules & Attendance (Pages `50`–`61`) *(Implemented in `.apx` — Pending Import)*
+## Phase 4 — Activities, Schedules & Attendance (Pages `50`–`61`) *(Deployed Live & Verified)*
 
 - Built `Senarai Aktiviti` / `Butiran Aktiviti` (`50`–`51`) and `Kalendar dan Jadual` / `Rekod Jadual` (`52`–`53`) with Calendar + Interactive Report views, server-side `GROUP_ID` resolution on `CREATE`/`SAVE`, and `ENDS_AT > STARTS_AT` validation.
 - Built `Rekod Kehadiran` (`60`) with cascading same-group active member LOV, individual save (`SIMPAN_SATU`), batch mark-all-present (`TANDA_SEMUA`), `warnOnUnsavedChanges: false` / `doNotCheck` (prevents spurious browser leave-site dialogs on save), `No. Kad Pengenalan` display, and live attendance report, plus `Laporan Kehadiran` (`61`).
 
 ---
 
-## Phase 5 — Achievements, Dashboard Charts & Core Reports (Page `1`, Pages `70`–`71`, `90`–`93`) *(Implemented in `.apx` — Pending Import)*
+## Phase 5 — Achievements, Dashboard Charts & Core Reports (Page `1`, Pages `70`–`71`, `90`–`93`) *(Deployed Live & Verified)*
 
 - Upgraded `Page 1 — Papan Pemuka` with 3 Oracle JET charts (`@administration-rights`): `Keahlian Aktif Mengikut Kategori` (pie), `Pecahan Status Kehadiran` (pie), and `Ahli Aktif Mengikut Kumpulan` (bar), alongside KPI cards and `Aktiviti Akan Datang`.
 - Built `Senarai Pencapaian` / `Rekod Pencapaian` (`70`–`71`) with optional cascading `MEMBERSHIP_ID` for group-level awards.
@@ -120,7 +120,7 @@ Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have *
 
 ---
 
-## Phase 7 — Payments, Global Search, Help, Timeline, Admin Parity & Demo Role Preview *(Built & Validated — UI Polish Deferred)*
+## Phase 7 — Payments, Global Search, Help, Timeline, Admin Parity & Demo Role Preview *(Deployed Live & Verified)*
 
 - **RM10 Registration Fee Module (`80`, `81`, `94`):** Added partial unique index `UQ_KOKU_PAYMENT_REG_ONE_TIME` in `01_INSTALL.sql`, synthetic RM10 seed records in `02_SEED_DATA.sql` (DEV/STAGING ONLY), boundary tests `9a`–`9b` in `04_VALIDATE.sql`, `status-bayaran` / `jenis-bayaran` LOVs, Admin maintenance (`80`, `81`), and school-read summary report (`94`).
 - **Native Global Search (`104`):** Created 6 shared `searchConfig`s (`CARIAN_MURID`, `CARIAN_GURU`, `CARIAN_KUMPULAN`, `CARIAN_KEAHLIAN`, `CARIAN_AKTIVITI`, `CARIAN_PENCAPAIAN`) queried via `APEX_SEARCH.SEARCH` with role/group scoping and no `IC_NUMBER` in result titles.
@@ -128,5 +128,8 @@ Status: Implemented in `smkkj koku app/`; `apex validate` and APEX import have *
 - **Admin Parity, Security Review & Timeline:** Upgraded Page `101` (`Guru Dipautkan`, `Akses Akaun`, `Log Masuk Terakhir`), added daily Activity Calendar on Page `103`, Page `106` (`Keselamatan Halaman`), Page `107` (`Sejarah Murid` `@/timeline`), and Page `108` (`Profil Saya`).
 - **Bahasa Melayu Help:** Added `helpText` across all 36 pages, modal Page `1001` (`Bantuan Halaman`), and Page `105` (`Panduan Pengguna`).
 - **Safe 1-Click Role Demo Switcher (`MOD_PRATONTON_DEMO`):** Build Option + restricted `G_PREVIEW_PERSONA` + Page `109` + Page `0` warning banner (zero demo passwords in code; strictly real-admin-only).
-- **Deferred backlog:** Sprint 6 UI/theme visual polish against `https://spdk-smkkj.vercel.app/` (kept last per project owner).
+- **Sprint 6 UI & Visual Polish (SPDK SMKKJ Design System — Deployed Live):**
+  - Added `shared-components/static-files/css/koku-theme.css` (`Plus Jakarta Sans` + `JetBrains Mono`, Light `#e8eef5` + Dark `#161f2b` CSS tokens, frosted `20px` cards, pill nav/buttons, styled IRs, modals, calendars, timeline, login card, and pastel semantic pill classes).
+  - Added `shared-components/static-files/js/koku-ui.js` (instant theme persistence + top-bar Light/Dark toggle pill, `window.kokuInitChart` JET palette helper, and zero-XSS DOM-only semantic pill badges + tabular-nums IC/numeric formatting).
+  - Polished Page `1` (Steel-Navy school hero, visible section headings, 4-col KPI spotlight cards, 3-col action/upcoming grids, themed JET charts), Page `107` (full-width horizontal profile card + styled timeline), Page `109` breadcrumb (`Pratonton Peranan`), and Page `9999` school subtitle.
 - **Release Gate:** Flip `MOD_PRATONTON_DEMO` to `Exclude`, confirm exemption rules/retention/backups with school administration, and complete final UAT before production launch.

@@ -1,34 +1,13 @@
 list navigation-bar (
     name: Navigation Bar
 
-    entry carian-global (
-        label: Carian
-        icon {
-            imageIconCssClasses: fa-search
-        }
-        layout {
-            sequence: 5
-        }
-        link {
-            target: {
-                page: 104
-            }
-        }
-        security {
-            authorizationScheme: @advisor-or-admin-rights
-        }
-        serverSideCondition {
-            type: userIsAuthenticated
-        }
-    )
-
     entry pratonton-peranan (
         label: Pratonton Peranan
         icon {
             imageIconCssClasses: fa-eye
         }
         layout {
-            sequence: 7
+            sequence: 5
         }
         link {
             target: {
@@ -46,13 +25,31 @@ list navigation-bar (
         }
     )
 
+    entry panduan-pengguna (
+        label: Panduan
+        icon {
+            imageIconCssClasses: fa-book
+        }
+        layout {
+            sequence: 6
+        }
+        link {
+            target: {
+                page: 105
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
     entry bantuan-halaman (
         label: Bantuan
         icon {
             imageIconCssClasses: fa-question-circle-o
         }
         layout {
-            sequence: 8
+            sequence: 7
         }
         link {
             target: {
@@ -64,6 +61,30 @@ list navigation-bar (
         }
         serverSideCondition {
             type: userIsAuthenticated
+        }
+    )
+
+    entry carian-global (
+        label: Carian
+        icon {
+            imageIconCssClasses: fa-search
+        }
+        layout {
+            sequence: 8
+        }
+        link {
+            target: {
+                page: 104
+            }
+        }
+        security {
+            authorizationScheme: @advisor-or-admin-rights
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+        userDefinedAttributes {
+            2: koku-nav-search
         }
     )
 

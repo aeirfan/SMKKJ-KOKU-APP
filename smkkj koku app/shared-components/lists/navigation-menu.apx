@@ -212,19 +212,4 @@ list navigation-menu (
         }
     )
 
-    entry panduan-pengguna (
-        label: Panduan Pengguna
-        icon {
-            imageIconCssClasses: fa-question-circle
-        }
-        layout {
-            sequence: 120
-        }
-        link {
-            target: {
-                page: 105
-            }
-        }
-    )
-
 )
